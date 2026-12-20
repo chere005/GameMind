@@ -24,7 +24,7 @@ import shutil
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = {"name": "GameMind", "slug": "gamemind", "bundle_id": "com.seancheren.sudokumind", "user_dir": "SudokuMind"}
-FOLDERS = ("core", "ui", "data", "palette", "export", "tests", "tools")
+FOLDERS = ("core", "ui", "data", "fonts", "palette", "export", "tests", "tools")
 FILES = ("main.tscn", "project.godot", "export_presets.cfg", "icon.svg", "icon.svg.import")
 # Checkout-only tools and their test.
 LEFT_OUT = {"tools/words.py", "tools/mini.py", "tools/stage.py", "tests/test_editions.py"}

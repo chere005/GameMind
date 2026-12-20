@@ -90,6 +90,8 @@ class Editions(unittest.TestCase):
             self.assertFalse((g / rel).exists(), rel)
         self.assertFalse((g / ".git").exists() or (g / ".godot").exists() or (g / "build").exists())
         self.assertTrue((g / "export/icons/.gdignore").exists() and (g / "tools/linux.sh").exists())
+        for f in ("body.ttf", "title.ttf", "LICENSE-body.txt", "LICENSE-title.txt"):
+            self.assertTrue((g / "fonts" / f).exists(), f)
 
     def test_overlay_files_additions_removals_and_names(self):
         t, o = self.test, self.overlay
