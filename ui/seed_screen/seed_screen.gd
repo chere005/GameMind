@@ -117,6 +117,7 @@ func _resize(column: VBoxContainer) -> void:
 			continue
 		var role := &"display" if child == _seed else &"heading" if child == _title else &"label" if child is Button else &"small" if child == _help and _short else &"body"
 		child.add_theme_font_size_override("font_size", roundi(Style.px(self, role)))
+		child.add_theme_font_override("font", Style.font(&"head" if child == _title else false))
 		if child is Button:
 			child.custom_minimum_size.y = 2.2 * Style.px(self, &"label")
 

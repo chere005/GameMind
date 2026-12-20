@@ -94,7 +94,7 @@ func _draw() -> void:
 	var title := "%s history" % NAMES[id]
 	if Style.strong_width(title, px) > title_room:
 		title = NAMES[id]
-	Style.say(self, Vector2((left + size.x - 0.6 * px) / 2, bh / 2), title, px, Style.color(&"heading-1"), title_room, 1, true)
+	Style.say(self, Vector2((left + size.x - 0.6 * px) / 2, bh / 2), title, px, Style.color(&"heading-1"), title_room, 1, &"head")
 	draw_line(Vector2(0, bh), Vector2(size.x, bh), Style.color(&"line"))
 	var total := count()
 	var e := entry()

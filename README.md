@@ -24,7 +24,7 @@ The downloads are listed on seancheren.com/installers/ from `/gamemind/downloads
 
 The picker and games use purple light and dark themes that follow the system appearance. Word Guess keeps green and amber clues, and Sudoku shows conflicts in red.
 
-**Text:** every string comes from one type scale in `ui/style.gd` (`Style.TYPE`: small, body, label, heading, display), sized from the window (a 24th of its width or a 40th of its height, at least 15 points), so all screens agree and text grows from phone to TV. Text that does not fit wraps (clues: two lines), shrinks no smaller than the small size, then ends in `…`. Letters and digits on game pieces (tiles, cells, keys, hexagons) are sized to fill their piece.
+**Text:** every string comes from one type scale in `ui/style.gd` (`Style.TYPE`: small, body, label, heading, display), sized from the window (a 24th of its width or a 40th of its height, at least 15 points), so all screens agree and text grows from phone to TV. Text that does not fit wraps (clues: two lines), shrinks no smaller than the small size, then ends in `…`. Letters and digits on game pieces (tiles, cells, keys) are sized to fill their piece. Fonts: Lexend (`fonts/body.ttf`) for all text, Regular, and SemiBold on pieces and bold labels; the title font (`fonts/title.ttf`, Fredoka) for the app's name (SemiBold) and screen headings (Medium). Both are variable fonts pinned to a weight in `Style`; an edition swaps `fonts/title.ttf` and `fonts/LICENSE-title.txt` from its overlay.
 
 **Screen size:** every screen lays itself out from its window (minus a phone's safe area), so boards and pieces grow from phone to TV. Tall windows stack board and keys; wide ones (at least 1.2 times as wide as tall) put them side by side: Word Guess and Tiny Crossword put the keyboard right of the grid (only when its keys come out at least 9 in 10 of the stacked keys' size or 48 points, so windows just past square, up to about 1.45 wide, stay stacked; a keyboard beside the grid takes the width 48-point keys need when the window has it, and on a phone on its side the Word Guess tiles and the Mini clue give up room so the keys reach 44 points; where a Mini keyboard cannot, its grid shrinks until a square is about as wide as a key), 2048 puts Score and Best either side of the board (both left of it in a near-square window), and Sudoku (unless clearly portrait) puts the keypad right of the board, giving it the spare width (up to 7 cells wide). A stacked keyboard may be up to 1.2 window heights wide; stacked Word Guess keys take 9% of the height, up to 10% where that keeps them at 44 points. A near-square window puts the Mini clue right of the grid, both above the keys. A tall phone gives Sudoku's spare height to a 3 × 3 keypad. Sudoku's Undo, Erase and Notes shrink to fit their keys rather than being cut. Stacked Tiny Crossword keeps the clue's room first, so the clue and its arrows never cover the grid or the keys. The game picker goes to two columns when that keeps its rows at least 75% as tall, so landscape and mid-size desktop windows use the width; the Seed button stays at least 44 points tall, a short window closing the gaps between rows first. The level screen keeps its title under the bar, closing the gaps between its buttons in a short window. Buttons, the quit window's included, stay at least 2.2 label sizes (about 44 points) tall. In a short window the Seed screen widens its column, sets the help as a caption, packs the rows and lets a message take the help's place, so it fits without scrolling down to the smallest window (320x400 points). `tests/test.gd` checks fill, fit, overlap and touch size at 390x844, 390x763 and 750x369 (an iPhone inside its safe area), 844x390, 852x393, 667x375, 768x1024, 960x800, 1100x800, 1024x600, 1280x800, 1920x1080, 2560x1080, 2560x1440, and the smallest window as 640x800 pixels on Retina, 320x400 and 640x800 at 1x (`Style.force_scale` sets the display scale in tests), and taps still land after ten mid-game resizes.
 
@@ -92,6 +92,7 @@ core/                rules and state; knows nothing of ui/
   tiles.gd           Tiles: one 2048 game: slide and merge, score, best, save/load
   history.gd         History: the capped list of finished puzzles every model keeps, entry checks, time and date text (pure static)
   lists/             tame.gd: Word Guess answers (an edition brings its own)
+fonts/               body.ttf (Lexend), title.ttf (Fredoka), LICENSE-body.txt and LICENSE-title.txt (SIL OFL 1.1)
 data/                words.txt (every accepted word), LICENSE-words.txt (dictionary licence)
   mini.txt           Clue bank: 3-5 letter answers and clues (an edition may append clues; ! marks an edition's flagged clue)
   mini_*.txt         Generated grids, 730 per deck (tools/mini.py)
@@ -130,7 +131,7 @@ tests/lane.sh        lane checks: Linux packaging and verification, presets, wha
 tests/test.gd        headless checks, including damaged saves and settings (the app opens on the picker and Escape leaves every game); runs in any stage too
 tests/test_editions.py  stage checks: GameMind stages as it is, an overlay brings its files, additions, removals and names; the checkout holds GameMind's deck only; opaque RGB iOS icon
 tools/mini.py        Rebuild data/mini_tame.txt from data/mini.txt (an edition's flagged clues and grids: --flagged FILE --flagged-out FILE)
-tools/notices.gd     prints the engine's licence notices
+tools/notices.gd     prints the engine's licence notices and the fonts' (fonts/LICENSE-*.txt)
 tools/words.py       builds data/words.txt from a Hunspell en_US dictionary (words left out: --blocklist FILE, an overlay's; --extra-out FILE) and checks the answer lists
 tools/windows/installer.nsi  NSIS script for the per-user Windows setup (same file in every Mind app)
 tools/linux.sh       packages and verifies the Linux tar.gz downloads
@@ -205,7 +206,7 @@ openssl pkey -in ~/.mindgames/update-key.pem -pubout -out data/update-key.pub.pe
 
 1. Runs the tests.
 2. Exports the `Web` and `macOS` presets from `export_presets.cfg` into `build/` (ignored by git and, through `.gdignore`, by Godot).
-3. Writes Godot's licence notices to `COPYRIGHT.txt` and ships them with both builds.
+3. Writes Godot's and the fonts' licence notices to `COPYRIGHT.txt` and ships them with both builds.
 4. Signs the universal (Apple Silicon and Intel) Mac app with the Developer ID certificate. It is not notarized: it is installed on this Mac, not distributed.
 5. Publishes the web build to https://seancheren.com/gamemind/ (an edition: its slug): uploads beside the live folder, checks it on the host, swaps, keeps one previous copy, then checks that the site serves the bytes just built.
 6. Installs the Mac app in `/Applications`, tags, and pushes `main` with the tag.

@@ -26,7 +26,7 @@ func _draw() -> void:
 		Style.say(self, Vector2(size.x / 2, r.position.y - 0.9 * r.size.y), question, Style.px(self, &"body"), Style.color(&"text"), r.size.x, 2)
 	else:
 		var first := rects[0]
-		Style.say(self, Vector2(size.x / 2, title_y()), "Sudoku", Style.px(self, &"heading"), Style.color(&"heading-1"), 0.9 * size.x, 1, true)
+		Style.say(self, Vector2(size.x / 2, title_y()), "Sudoku", Style.px(self, &"heading"), Style.color(&"heading-1"), 0.9 * size.x, 1, &"head")
 	for k in rects.size():
 		var primary := _has_continue() and k == 0
 		var r := rects[k]

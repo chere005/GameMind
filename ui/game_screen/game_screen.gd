@@ -33,7 +33,7 @@ func _draw() -> void:
 	var t := _title_parts(px)
 	var name: String = t["name"]
 	var tpx: float = t["px"]
-	Style.title(self, Vector2(t["x"] + Style.strong_width(name, tpx) / 2, bh / 2), name, tpx, Style.color(&"heading-1"))
+	Style.title(self, Vector2(t["x"] + Style.strong_width(name, tpx, &"head") / 2, bh / 2), name, tpx, Style.color(&"heading-1"), INF, &"head")
 	draw_line(Vector2(0, bh), Vector2(size.x, bh), Style.color(&"line"))
 	_body()
 
@@ -134,11 +134,11 @@ func _title_parts(px: float) -> Dictionary:
 	var room := _title_room(px)
 	var name := _title()
 	var tpx := px
-	var total := Style.strong_width(name, tpx)
+	var total := Style.strong_width(name, tpx, &"head")
 	if total > room:
 		tpx = maxf(Style.px(self, &"small"), tpx * room / total)
-		name = Style.clip(name, tpx, room, true)
-		total = Style.strong_width(name, tpx)
+		name = Style.clip(name, tpx, room, &"head")
+		total = Style.strong_width(name, tpx, &"head")
 	var left: float = _hits[0][0].end.x + 0.3 * px
 	var x := clampf((size.x - total) / 2, left, maxf(left, _history_hit.position.x - 0.3 * px - total))
 	return {"name": name, "px": tpx, "x": x, "total": total}
@@ -162,7 +162,7 @@ func _title_room(px: float) -> float:
 ## The longest history label that takes no more than a third of the bar and leaves the title its full size (a phone
 ## gets the clock and keeps "Word Guess"); the clock when none does.
 func _history_label(px: float) -> String:
-	var title := Style.strong_width(_title(), px)
+	var title := Style.strong_width(_title(), px, &"head")
 	var right := maxf(Style.width("Sure?", px), Style.width(_top_action(), px)) + 1.2 * px
 	var start := Style.width(_BACK, px) + 1.2 * px
 	for label: String in Style.HISTORY:

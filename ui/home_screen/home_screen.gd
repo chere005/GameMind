@@ -32,7 +32,7 @@ func _draw() -> void:
 	var h := rows[0].size.y
 	var mid := Vector2(size.x / 2, seed_rect().position.y - 0.45 * h)
 	Art.mark(self, mid + Vector2(-1.4 * h, 0), 0.53 * h)
-	Style.say(self, mid + Vector2(0.36 * h, 0), Edition.NAME, minf(Style.px(self, &"display"), 0.5 * h), Style.color(&"heading-1"), minf(0.9 * size.x - 0.72 * h, 3.4 * h), 1, true)
+	Style.say(self, mid + Vector2(0.36 * h, 0), Edition.NAME, minf(Style.px(self, &"display"), 0.5 * h), Style.color(&"heading-1"), minf(0.9 * size.x - 0.72 * h, 3.4 * h), 1, &"brand")
 	for k in rows.size():
 		_game_row(k, rows[k])
 	var seed := seed_rect()

@@ -23,9 +23,9 @@ func _draw() -> void:
 	# with room; left out only when the gap is under 3 em.
 	var gap := name_gap(right)
 	if gap.size.x >= 3 * px:
-		var w := minf(Style.strong_width(_NAME, px), gap.size.x)
+		var w := minf(Style.strong_width(_NAME, px, &"head"), gap.size.x)
 		var cx := clampf(size.x / 2, gap.position.x + w / 2, gap.end.x - w / 2)
-		Style.say(self, Vector2(cx, size.y / 2), _NAME, px, Style.color(&"heading-1"), w + 1, 1, true)
+		Style.say(self, Vector2(cx, size.y / 2), _NAME, px, Style.color(&"heading-1"), w + 1, 1, &"head")
 
 ## The label role, kept inside the bar (one cell high).
 func _px() -> float:
