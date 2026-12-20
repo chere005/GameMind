@@ -26,6 +26,7 @@ func _initialize() -> void:
 	_tiles_core()
 	_history_core()
 	_type_scale()
+	_notices()
 	for size in [Vector2i(393, 852), Vector2i(1920, 1080)]:
 		await _ui(size)
 		await _seed_ui(size)
@@ -33,6 +34,7 @@ func _initialize() -> void:
 		await _mini_ui(size)
 		await _tiles_ui(size)
 		await _quit_ui(size)
+		await _licences_ui(size)
 		await _history_ui(size)
 		await _damaged_ui(size)
 	# [pixels, display scale]: phones in points (both ways up, and inside the safe area), tablets, desktop windows
@@ -401,6 +403,10 @@ func _damaged_ui(size: Vector2i) -> void:
 		_check(where + "the Seed screen opens over %s settings" % label, _only(app, "SeedScreen"))
 		_key(KEY_ESCAPE)
 		_check(where + "Escape leaves the Seed screen", _only(app, "HomeScreen"))
+		app._show(app.get_node("LicencesScreen"))
+		_check(where + "the Licences screen opens over %s settings" % label, _only(app, "LicencesScreen"))
+		_key(KEY_ESCAPE)
+		_check(where + "Escape leaves the Licences screen", _only(app, "HomeScreen"))
 		app.queue_free()
 		await process_frame
 	for name: String in files:
@@ -411,6 +417,51 @@ func _damaged_ui(size: Vector2i) -> void:
 	Mini.save_path = ""
 	App.start_path = ""
 	SeedState.save_path = ""
+
+func _notices() -> void:
+	var text := Notices.text()
+	_check("the notices carry Godot's licence, its components and the fonts'", text.contains("Godot Engine") and text.contains("Lexend") and text.contains("SIL OPEN FONT LICENSE") and text.contains("== Font: fonts/title.ttf") and text.length() > 50000)
+
+# The info button on the picker opens the Licences screen; Escape and its button leave; it scrolls by keys and wheel.
+func _licences_ui(size: Vector2i) -> void:
+	var where := "at %dx%d: " % [size.x, size.y]
+	root.size = size
+	var app := await _open()
+	var home: Control = app.get_node("HomeScreen")
+	var screen: Control = app.get_node("LicencesScreen")
+	_check(where + "the Licences screen is not built before it is shown", not screen._built and not screen.visible)
+	_click(home, home.info_rect().get_center())
+	await process_frame
+	await process_frame
+	_check(where + "the info button opens the Licences screen with the notices", _only(app, "LicencesScreen") and screen._built and screen._labels.size() > 1 and screen._labels[0].text.contains("Godot Engine"))
+	_check(where + "the notices are readable: body size or larger, Lexend, wrapped inside the window", screen._labels[0].get_theme_font_size("font_size") >= Style.px(screen, &"small") - 1 and screen._labels[0].get_theme_font("font") == Style.font(false) and screen._labels[0].size.x <= screen.size.x and screen._labels[0].size.y > 0)
+	_check(where + "the back button keeps its touch height", screen.back_rect().size.y >= 2.2 * Style.px(screen, &"label") - 0.5)
+	_key(KEY_PAGEDOWN)
+	await process_frame
+	var first: int = screen.scrolled()
+	_check(where + "PageDown scrolls the notices (%d)" % first, first > 0)
+	_key(KEY_DOWN)
+	await process_frame
+	_check(where + "Down scrolls further", screen.scrolled() > first)
+	_key(KEY_PAGEUP)
+	_key(KEY_UP)
+	await process_frame
+	_check(where + "Up and PageUp scroll back", screen.scrolled() < first)
+	_key(KEY_HOME)
+	await process_frame
+	_check(where + "Home returns to the top", screen.scrolled() == 0)
+	_click(screen, screen.body_rect().get_center(), MOUSE_BUTTON_WHEEL_DOWN)
+	await process_frame
+	_check(where + "the mouse wheel scrolls (%d)" % screen.scrolled(), screen.scrolled() > 0)
+	_key(KEY_ESCAPE)
+	_check(where + "Escape leaves the Licences screen for the picker", _only(app, "HomeScreen"))
+	_click(home, home.info_rect().get_center())
+	await process_frame
+	_check(where + "the screen opens at the top again", _only(app, "LicencesScreen") and screen.scrolled() == 0)
+	_click(screen, screen.back_rect().get_center())
+	_check(where + "its back button returns to the picker", _only(app, "HomeScreen"))
+	app.queue_free()
+	await process_frame
 
 # True if `name` is the one screen showing.
 func _only(app: Control, name: String) -> bool:
@@ -1227,6 +1278,8 @@ func _fit_ui(size: Vector2i) -> void:
 		_check(where + "a wide picker takes most of the width (two columns, %.0f%%)" % (100 * _union(rows).size.x / size.x), _union(rows).size.x >= 0.75 * size.x)
 	var target := 44 * Style.scale() - 0.5
 	_check(where + "the seed button keeps its touch height (%.0f)" % home.seed_rect().size.y, home.seed_rect().size.y >= target)
+	var info: Rect2 = home.info_rect()
+	_check(where + "the info button fits the window, keeps most of its touch size and overlaps no game or seed button (%s)" % info, window.encloses(info) and info.size.x >= 0.75 * target and info.size.y >= 0.75 * target and not _overlaps(rows + [home.seed_rect()], [info]))
 	home.asking = "wordle"
 	var dialog: Array = home.dialog_rects()
 	_check(where + "the quit window fits and its buttons keep their touch height", window.encloses(dialog[0]) and dialog[0].encloses(dialog[1]) and dialog[0].encloses(dialog[2]) and dialog[1].size.y >= touch and not dialog[1].intersects(dialog[2]))

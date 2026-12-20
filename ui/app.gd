@@ -26,6 +26,7 @@ var _history_from: Control  ## the screen the history screen goes back to
 
 @onready var _seed_screen = $SeedScreen
 @onready var _history: HistoryScreen = $HistoryScreen
+@onready var _licences: Control = $LicencesScreen
 @onready var _home: HomeScreen = $HomeScreen
 @onready var _wordle: WordleScreen = $WordleScreen
 @onready var _mini: MiniScreen = $MiniScreen
@@ -41,6 +42,8 @@ func _ready() -> void:
 	_restore_games()
 	_load_mini()
 	_home.seed_chosen.connect(_open_seed)
+	_home.licences_chosen.connect(_show.bind(_licences))
+	_licences.back_pressed.connect(_show.bind(_home))
 	_seed_screen.back_pressed.connect(_show.bind(_home))
 	_history.back_pressed.connect(func() -> void: _show(_history_from))
 	_seed_screen.new_seed_pressed.connect(_set_seed.bind(""))
@@ -156,7 +159,7 @@ func refresh() -> void:
 	if Style.color(&"bg") != _boot_bg:
 		_remember()
 	queue_redraw()
-	for screen: Control in [_home, _level, _wordle, _tiles, _mini, _seed_screen, _history]:
+	for screen: Control in [_home, _level, _wordle, _tiles, _mini, _seed_screen, _history, _licences]:
 		screen.queue_redraw()
 	_play.refresh()
 	_updater.refresh()
@@ -243,7 +246,7 @@ func _quit_chosen(which: String) -> void:
 	refresh()
 
 func _show(screen: Control) -> void:
-	for s: Control in [_home, _level, _play, _wordle, _tiles, _mini, _seed_screen, _history]:
+	for s: Control in [_home, _level, _play, _wordle, _tiles, _mini, _seed_screen, _history, _licences]:
 		s.visible = s == screen
 	refresh()
 
@@ -283,6 +286,6 @@ func _layout() -> void:
 	var area := Rect2(Vector2.ZERO, size)
 	if OS.has_feature("mobile"):
 		area = area.intersection(Rect2(DisplayServer.get_display_safe_area()))
-	for screen: Control in [_home, _level, _play, _wordle, _tiles, _mini, _seed_screen, _history]:
+	for screen: Control in [_home, _level, _play, _wordle, _tiles, _mini, _seed_screen, _history, _licences]:
 		screen.position = area.position
 		screen.size = area.size

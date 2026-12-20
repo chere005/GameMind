@@ -1,5 +1,5 @@
 ## Screen: pick a game; a quit window for games in progress. The app has one deck (Edition.TONE), so no deck choice.
-## Emits game_chosen/quit_chosen/seed_chosen; never changes the games.
+## Emits game_chosen/quit_chosen/seed_chosen/licences_chosen (the small ⓘ at the bottom right); never changes the games.
 extends Control
 
 const Art := preload("res://ui/art.gd")
@@ -7,6 +7,7 @@ const Art := preload("res://ui/art.gd")
 signal game_chosen(name: String)
 signal quit_chosen(name: String)
 signal seed_chosen
+signal licences_chosen
 
 ## [id, title, rules]
 const GAMES: Array = [
@@ -38,8 +39,32 @@ func _draw() -> void:
 	var seed := seed_rect()
 	Style.panel(self, seed, Style.color(&"key"), seed.size.y * 0.25, Style.color(&"line"))
 	Style.say(self, seed.get_center(), "Seed " + SharedSeed.display(seeds.code), minf(Style.px(self, &"label"), 0.5 * seed.size.y), Style.color(&"link"), seed.size.x * 0.9, 1, true)
+	_draw_info()
 	if asking != "":
 		_draw_window()
+
+## The ⓘ: a thin circle with a lowercase i, 1.1 small-text sizes across, in the dim colour; its touch target is info_rect().
+func _draw_info() -> void:
+	var c := info_rect().get_center()
+	var px := Style.px(self, &"small")
+	var ink := Style.color(&"dim")
+	draw_arc(c, 0.55 * px, 0, TAU, 32, ink, maxf(1.0, 0.09 * px), true)
+	Style.text(self, c, "i", 0.85 * px, ink)
+
+## Touch target of the ⓘ button: a touch-size square in the bottom right corner, inset a little. In a window so
+## short that the rows reach the corner it is cut back to the free space beside or below them (never under 3/4 of a touch size).
+func info_rect() -> Rect2:
+	var touch := 44 * Style.scale()
+	var inset := 0.25 * Style.px(self, &"small")
+	var r := Rect2(size.x - touch - inset, size.y - touch - inset, touch, touch)
+	var blocks := button_rects()
+	blocks.append(seed_rect())
+	for block in blocks:
+		if r.intersects(block):
+			var below := Rect2(r.position.x, block.end.y, r.size.x, r.end.y - block.end.y)
+			var beside := Rect2(block.end.x, r.position.y, r.end.x - block.end.x, r.size.y)
+			r = below if below.size.y >= beside.size.x else beside
+	return r
 
 func _game_row(k: int, r: Rect2) -> void:
 	var live := _in_progress(k)
@@ -79,6 +104,9 @@ func _gui_input(event: InputEvent) -> void:
 		return
 	if asking == "" and seed_rect().has_point(b.position):
 		seed_chosen.emit()
+		return
+	if asking == "" and info_rect().has_point(b.position):
+		licences_chosen.emit()
 		return
 	if asking != "":
 		var dialog := dialog_rects()

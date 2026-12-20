@@ -30,6 +30,8 @@ The picker and games use purple light and dark themes that follow the system app
 
 **Game picker:** the app always opens on it; a game in progress says `Continue` and is kept. Its `Quit` (right end of its button) opens a window, `Quit <game>?` with `Keep playing` (Enter, Escape) and `Quit`, which drops that game; 2048 keeps its best score. The title is the app's name (`Edition.NAME`). There is no deck choice, and a game's top bar shows no deck. Tap a game or press 1-4; `‹ Games` (top left; Escape on every game screen, the level screen and the Seed screen) returns to the picker.
 
+**Licences:** a small ⓘ (a thin circle with an `i`, 44 points to touch) sits at the bottom right of the picker and opens the Licences screen: Godot's licence and third-party notices and the fonts' licences (`Notices.text()`, the same text as `COPYRIGHT.txt`; the licence files `fonts/*.txt` are in every export). `‹ Games` (top left) and Escape return to the picker; it scrolls by touch, wheel, Up/Down, PageUp/PageDown, Home/End. In a window so short that the rows reach the corner the button is cut back to the space left.
+
 **Seed:** one seed, exactly six digits (000000-999999, leading zeros kept) shown as `123 456`, decides the puzzles of every game. It always exists: the first run makes one and it is kept in `user://shared-sequence.cfg` (a missing or damaged file, or any saved seed that is not exactly six digits, gets a fresh seed). The picker's top button shows it and opens the Seed screen: the seed, `New seed`, `Copy`, a field to enter or paste a seed (`Paste`, `Use seed` or Enter) and `‹ Games`. The field asks phones for the number pad (the web build too) and you type the six digits; spaces and hyphens are ignored. Only six-digit seeds exist: a seed saved by an older version (letters such as `K7M-4QX`, or `G2-` and hex) (also an all-digit one saved as `123-456`) is replaced by a fresh six-digit seed on the next launch, its puzzle counts cleared. The field takes digits, spaces and hyphens only: typing or pasting anything else empties it and says older seeds with letters no longer work, so what is left of an old code is never read as another seed. An entry that is not a seed says so. A new or entered seed restarts every game at its first puzzle (2048 keeps its best score); while a game is under way the first press only asks, and a second press does it. Each game counts the puzzles it has dealt; puzzle number n of a game is `SharedSeed.sequence(seed, game, n)`. Two players with the same seed, the same level or deck and the same number get the same puzzle in every game; progress stays on each device. For 2048 the same moves give the same tiles. Use the same GameMind version on both devices.
 
 **Next puzzle:** a solved puzzle stays on screen for 2.5 s, then the next one of that game is dealt: Sudoku solved, Word Guess won, Tiny Crossword solved. Word Guess lost and 2048 with no move left wait, so the answer and the board stay readable. In all of them the top-right button reads `Next ›` instead of `New` once the puzzle is over and deals the next puzzle at once (no `Sure?`). 2048 has no pause: reaching 2048 says so, play goes on, and `Next ›` is offered. A game opened on a finished puzzle deals the next one. The counter only moves when a puzzle is dealt, so quitting and relaunching resumes the unsolved puzzle rather than skipping it; `New`, a level choice and Quit drop the current puzzle and the next one comes from the counter. Sudoku keeps the level, and the word games use the app's deck.
@@ -75,7 +77,7 @@ Difficulty is the number of givens, nothing more. Every puzzle has exactly one s
 
 ```
 project.godot        project settings
-main.tscn            the one scene: App > HomeScreen, LevelScreen, PlayScreen > TopBar, Board, Keypad; WordleScreen, TilesScreen, MiniScreen, SeedScreen, HistoryScreen
+main.tscn            the one scene: App > HomeScreen, LevelScreen, PlayScreen > TopBar, Board, Keypad; WordleScreen, TilesScreen, MiniScreen, SeedScreen, HistoryScreen, LicencesScreen
 icon.svg             source mark for tools/icons.gd and export/icons/ (GameMind)
 palette/palette.json light and dark colours shared by all screens
 export/              files read at export time, never packed: ios-launch.png (1x1 transparent, so only the launch background colour shows), icons/ (from tools/icons.gd)
@@ -90,6 +92,7 @@ core/                rules and state; knows nothing of ui/
   shared_seed.gd     SharedSeed: seed text, `sequence(seed, game, n)` and the seeded random helpers (pure static)
   seed_state.gd      SeedState: the one seed and each game's puzzle counter, saved in user://shared-sequence.cfg
   tiles.gd           Tiles: one 2048 game: slide and merge, score, best, save/load
+  notices.gd         Notices: `text()`, the engine's, its components' and the fonts' licence notices (no nodes; the Licences screen and COPYRIGHT.txt)
   history.gd         History: the capped list of finished puzzles every model keeps, entry checks, time and date text (pure static)
   lists/             tame.gd: Word Guess answers (an edition brings its own)
 fonts/               body.ttf (Lexend), title.ttf (Fredoka), LICENSE-body.txt and LICENSE-title.txt (SIL OFL 1.1)
@@ -101,9 +104,11 @@ ui/                  everything drawn or touched
   art.gd             Picker illustrations and honeycomb geometry
   app.gd             App: owns the games, background, safe area, which screen is shown, saving, boot settings (user://start.cfg)
   home_screen/
-    home_screen.gd   HomeScreen: the app's name, Seed button and one button per game
+    home_screen.gd   HomeScreen: the app's name, Seed button, one button per game and the small ⓘ (Licences)
   level_screen/
     level_screen.gd  LevelScreen: Continue and one button per level
+  licences_screen/
+    licences_screen.gd LicencesScreen: Notices.text() in a scrolling list (touch drag, wheel, Up/Down, PageUp/PageDown, Home/End), built when first shown
   seed_screen/
     seed_screen.gd   SeedScreen: the seed, New seed, Copy, enter or paste a seed
   game_screen/
@@ -131,7 +136,7 @@ tests/lane.sh        lane checks: Linux packaging and verification, presets, wha
 tests/test.gd        headless checks, including damaged saves and settings (the app opens on the picker and Escape leaves every game); runs in any stage too
 tests/test_editions.py  stage checks: GameMind stages as it is, an overlay brings its files, additions, removals and names; the checkout holds GameMind's deck only; opaque RGB iOS icon
 tools/mini.py        Rebuild data/mini_tame.txt from data/mini.txt (an edition's flagged clues and grids: --flagged FILE --flagged-out FILE)
-tools/notices.gd     prints the engine's licence notices and the fonts' (fonts/LICENSE-*.txt)
+tools/notices.gd     prints Notices.text(): the engine's licence notices and the fonts' (fonts/LICENSE-*.txt)
 tools/words.py       builds data/words.txt from a Hunspell en_US dictionary (words left out: --blocklist FILE, an overlay's; --extra-out FILE) and checks the answer lists
 tools/windows/installer.nsi  NSIS script for the per-user Windows setup (same file in every Mind app)
 tools/linux.sh       packages and verifies the Linux tar.gz downloads

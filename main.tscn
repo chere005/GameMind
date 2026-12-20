@@ -16,6 +16,7 @@
 [ext_resource type="Script" path="res://ui/seed_screen/seed_screen.gd" id="12"]
 [ext_resource type="Script" path="res://ui/updater.gd" id="13"]
 [ext_resource type="Script" path="res://ui/history_screen/history_screen.gd" id="14"]
+[ext_resource type="Script" path="res://ui/licences_screen/licences_screen.gd" id="15"]
 
 [node name="App" type="Control"]
 layout_mode = 3
@@ -58,6 +59,10 @@ script = ExtResource("12")
 [node name="HistoryScreen" type="Control" parent="."]
 visible = false
 script = ExtResource("14")
+
+[node name="LicencesScreen" type="Control" parent="."]
+visible = false
+script = ExtResource("15")
 
 [node name="Updater" type="Control" parent="."]
 visible = false
