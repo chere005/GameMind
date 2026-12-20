@@ -39,7 +39,7 @@ func _draw() -> void:
 		var ink := &"bg" if on else (&"dim" if used_up else &"text")
 		var side := minf(r.size.x, r.size.y)
 		if not used_up or on:
-			Style.panel(self, r, fill, 0.19 * side, Style.color(&"line"))
+			Style.panel(self, r, fill, 0.28 * side)
 		if d > 0:
 			Style.title(self, r.get_center(), str(d), 0.54 * side, Style.color(ink), r.size.x * 0.9)
 		else:

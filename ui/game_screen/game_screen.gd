@@ -203,7 +203,7 @@ func _clear() -> void:
 	pass
 
 func _button(r: Rect2, label: String, fill: Color, ink: Color, border: Color = Color.TRANSPARENT) -> void:
-	Style.panel(self, r, fill, 0.21 * minf(r.size.x, r.size.y), border)
+	Style.panel(self, r, fill, 0.44 * minf(r.size.x, r.size.y), Color.TRANSPARENT if border == Style.color(&"line") else border)
 	Style.say(self, r.get_center(), label, minf(Style.px(self, &"label"), 0.5 * r.size.y), ink, 0.86 * r.size.x, 1, true)
 
 

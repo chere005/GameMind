@@ -115,7 +115,7 @@ func _body() -> void:
 			if wrong:
 				draw_line(r.position+Vector2(0.15,0.87)*side,r.position+Vector2(0.8,0.87)*side,Style.color(&"conflict"),maxf(2,side*0.055))
 	var h := _clue.size.y
-	Style.panel(self,_clue,Style.color(&"key"),0.2*h,Style.color(&"line"))
+	Style.panel(self,_clue,Style.color(&"key"),0.35*h)
 	for key in [&"prev",&"next"]:
 		var rect: Rect2 = _hits[-2 if key==&"prev" else -1][0]
 		Style.title(self,rect.get_center(),"‹" if key==&"prev" else "›",0.65*h,Style.color(&"entry"))

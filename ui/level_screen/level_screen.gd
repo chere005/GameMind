@@ -30,7 +30,7 @@ func _draw() -> void:
 	for k in rects.size():
 		var primary := _has_continue() and k == 0
 		var r := rects[k]
-		Style.panel(self, r, Style.color(&"entry" if primary else &"key"), 0.23 * r.size.y, Color.TRANSPARENT if primary else Style.color(&"line"))
+		Style.panel(self, r, Style.color(&"entry" if primary else &"key"), 0.5 * r.size.y)
 		# Level dots sit left of the label, so it keeps clear of them.
 		Style.say(self, r.get_center(), labels[k], minf(Style.px(self, &"label"), 0.45 * r.size.y), Style.color(&"bg" if primary else &"text"), r.size.x - 2 * 0.95 * r.size.y, 1, true)
 		if not primary and asking == "":

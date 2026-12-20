@@ -37,7 +37,7 @@ func _draw() -> void:
 	for k in rows.size():
 		_game_row(k, rows[k])
 	var seed := seed_rect()
-	Style.panel(self, seed, Style.color(&"key"), seed.size.y * 0.25, Style.color(&"line"))
+	Style.panel(self, seed, Style.color(&"key"), seed.size.y * 0.5)
 	Style.say(self, seed.get_center(), "Seed " + SharedSeed.display(seeds.code), minf(Style.px(self, &"label"), 0.5 * seed.size.y), Style.color(&"link"), seed.size.x * 0.9, 1, true)
 	_draw_info()
 	if asking != "":
@@ -73,7 +73,7 @@ func _game_row(k: int, r: Rect2) -> void:
 	var h := r.size.y
 	var fill := Style.color(&"key").lerp(accent, 0.055)
 	var mid := r.get_center()
-	Style.panel(self, r, fill, h * 0.23, Style.color(&"line").lerp(accent, 0.25))
+	Style.panel(self, r, fill, h * 0.32)
 	Art.icon(self, k, Vector2(r.position.x + 0.62 * h, mid.y), h * 0.82)
 	var left := r.position.x + 1.21 * h
 	var right := quit_rect(k).position.x if live else r.end.x - 0.46 * h
@@ -208,7 +208,7 @@ func _draw_window() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color(Style.color(&"bg"), 0.85))
 	var rects := dialog_rects()
 	var h := rects[1].size.y
-	Style.panel(self, rects[0], Style.color(&"key"), 0.32 * h, Style.color(&"line"))
+	Style.panel(self, rects[0], Style.color(&"key"), 0.42 * h)
 	var title := "Quit %s?" % _game_title(asking)
 	var w := 0.9 * rects[0].size.x
 	Style.say(self, rects[0].position + Vector2(rects[0].size.x / 2, 0.8 * h), title, minf(Style.px(self, &"heading"), 0.6 * h), Style.color(&"text"), w, 1, true)

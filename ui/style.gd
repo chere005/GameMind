@@ -99,11 +99,20 @@ static func mark(item: CanvasItem, r: Rect2, mark: int) -> void:
 	elif mark == WordGuess.NEAR:
 		item.draw_circle(Vector2(r.end.x - 0.12 * s, r.position.y + 0.12 * s), maxf(2.0, 0.055 * s), color(&"near_text"))
 
-static func panel(item: CanvasItem, r: Rect2, fill: Color, radius: float, edge: Color) -> void:
-	var depth := clampf(roundf(radius * 0.18), 1, 4)
-	var shadow := Rect2(r.position + Vector2.DOWN * depth, r.size)
-	box(item, shadow, Color(color(&"shadow"), 0.38 if _dark else 0.13), radius)
-	box(item, r, fill, radius, edge, roundf(clampf(scale(), 1, 2)))
+## Controls have a soft, downwards shadow. Puzzle markings keep their own edges.
+static func panel(item: CanvasItem, r: Rect2, fill: Color, radius: float, edge: Color = Color.TRANSPARENT) -> void:
+	var surface := StyleBoxFlat.new()
+	surface.bg_color = fill
+	surface.set_corner_radius_all(roundi(minf(radius, minf(r.size.x, r.size.y) / 2)))
+	surface.corner_detail = clampi(ceili(radius / 2), 8, 24)
+	if edge.a > 0:
+		surface.set_border_width_all(roundi(clampf(scale(), 1, 2)))
+		surface.border_color = edge
+	var depth := clampf(minf(r.size.x, r.size.y) * 0.09, 2, 12 * scale())
+	surface.shadow_color = Color(color(&"shadow"), 0.26 if _dark else 0.12)
+	surface.shadow_size = ceili(depth)
+	surface.shadow_offset = Vector2.DOWN * depth * 0.42
+	item.draw_style_box(surface, r)
 
 ## Type scale: every string a screen draws (bars, buttons, labels, hints, messages, scores) takes one role. Its size is
 ## the role's share of unit(), which comes from the window, so all screens agree and text grows from phone to TV.
@@ -221,7 +230,7 @@ static func fit_label(labels: Array, px: float, room: float) -> String:
 			return label
 	return labels[-1]
 
-## A rounded outlined button: the history control, and the buttons of the history screen. `live` false dims it.
+## A filled pill button: the history control, and the buttons of the history screen. `live` false dims it.
 static func pill(item: CanvasItem, r: Rect2, label: String, px: float, live := true) -> void:
-	panel(item, r, color(&"key"), 0.24 * r.size.y, color(&"line"))
+	panel(item, r, color(&"key"), 0.5 * r.size.y)
 	text(item, r.get_center(), label, px, color(&"link" if live else &"dim"))

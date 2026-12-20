@@ -314,9 +314,7 @@ func _restyle() -> void:
 	var ink := Style.color(&"text")
 	var bar := StyleBoxFlat.new()
 	bar.bg_color = Style.color(&"cell")
-	bar.border_color = Style.color(&"dim")
-	bar.set_border_width_all(1)
-	bar.set_corner_radius_all(12)
+	bar.set_corner_radius_all(20)
 	bar.set_content_margin_all(8)
 	_bar.add_theme_stylebox_override("panel", bar)
 	_label.add_theme_color_override("font_color", ink)
@@ -328,7 +326,7 @@ func _restyle() -> void:
 		for state in ["normal", "hover", "pressed", "disabled"]:
 			var box := StyleBoxFlat.new()
 			box.bg_color = Style.color(&"key" if state == "normal" else &"key_down")
-			box.set_corner_radius_all(8)
+			box.set_corner_radius_all(24)
 			b.add_theme_stylebox_override(state, box)
 
 func _place() -> void:

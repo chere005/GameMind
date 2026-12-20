@@ -231,13 +231,13 @@ func _draw() -> void:
 		for state in ["normal", "hover", "pressed", "disabled"]:
 			var box := StyleBoxFlat.new()
 			box.bg_color = Style.color(&"key" if state == "normal" else &"key_down")
-			box.set_corner_radius_all(10)
+			box.set_corner_radius_all(24)
 			button.add_theme_stylebox_override(state, box)
 	_field.add_theme_color_override("font_color", ink)
 	_field.add_theme_color_override("font_placeholder_color", Style.color(&"dim"))
 	var field := StyleBoxFlat.new()
 	field.bg_color = Style.color(&"cell")
-	field.set_corner_radius_all(10)
+	field.set_corner_radius_all(18)
 	field.set_content_margin_all(10)
 	_field.add_theme_stylebox_override("normal", field)
 	for label in find_children("*", "Label", true, false):

@@ -116,7 +116,7 @@ func _body() -> void:
 	Style.say(self, _status_at, status, Style.px(self, &"body"), ink, 0.95 * size.x)
 
 func _stat(r: Rect2, label: String, value: int) -> void:
-	Style.panel(self, r, Style.color(&"key"), 0.22 * r.size.y, Style.color(&"line"))
+	Style.panel(self, r, Style.color(&"key"), 0.38 * r.size.y)
 	Style.text(self, r.get_center() + Vector2(0, -0.22 * r.size.y), label, minf(Style.px(self, &"small"), 0.3 * r.size.y), Style.color(&"dim"))
 	var px := 0.42 * r.size.y
 	px *= minf(1.0, 0.9 * r.size.x / maxf(1.0, Style.width(str(value), px)))

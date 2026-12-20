@@ -98,14 +98,13 @@ func _draw_keys(marks := {}) -> void:
 			label = "Enter"
 			fill = Style.color(&"guess_fill")
 			ink = Style.color(&"deep")
-		var edge := Style.color(&"line") if fill == Style.color(&"key") else Color.TRANSPARENT
 		if a is String:
-			Style.panel(self, r, fill, 0.21 * minf(r.size.x, r.size.y), edge)
+			Style.panel(self, r, fill, 0.29 * minf(r.size.x, r.size.y))
 			Style.letter(self, r.get_center(), label, key_letter_px(r), ink)
 			if marks.has(a):
 				Style.mark(self, r, marks[a])
 		else:  # Enter shares the letters' size where it fits, else fills its key
-			Style.panel(self, r, fill, 0.21 * minf(r.size.x, r.size.y), edge)
+			Style.panel(self, r, fill, 0.29 * minf(r.size.x, r.size.y))
 			if label != "":
 				Style.title(self, r.get_center(), label, 0.75 * key_letter_px(r), ink, 0.86 * r.size.x)
 		if a == &"delete":
