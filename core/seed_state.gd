@@ -7,7 +7,7 @@ extends RefCounted
 static var save_path: String = "user://shared-sequence.cfg"
 
 var code := ""  ## six digits, "123456"; always set
-var counts := {}  ## game id -> puzzles dealt with this seed (Mini Crossword: finished)
+var counts := {}  ## game id -> puzzles dealt with this seed (Tiny Crossword: finished)
 
 static func restore() -> SeedState:
 	var s := SeedState.new()
@@ -29,7 +29,7 @@ func set_code(text: String) -> bool:
 func count(game: String) -> int:
 	return int(counts.get(game, 0))
 
-## The puzzle `game` is to deal (Mini Crossword: is on): seed, game and counter alone decide it, so the same on every device.
+## The puzzle `game` is to deal (Tiny Crossword: is on): seed, game and counter alone decide it, so the same on every device.
 func value(game: String) -> int:
 	return SharedSeed.sequence(SharedSeed.number(code), game, count(game))
 

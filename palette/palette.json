@@ -134,7 +134,7 @@
       "light": "#ffffff",
       "dark": "#ffffff"
     },
-    "hive": {
+    "mini": {
       "light": "#80299c",
       "dark": "#e1a3ff"
     },
@@ -146,7 +146,7 @@
       "light": "#a3a5ff",
       "dark": "#aeb2ff"
     },
-    "hive_fill": {
+    "mini_fill": {
       "light": "#e69ff2",
       "dark": "#efadff"
     },

@@ -1,4 +1,4 @@
-## Base of the Word Guess, Word Hive and 2048 screens: top bar, hit list, mouse and keyboard input, two-step "New".
+## Base of the Word Guess and 2048 screens: top bar, hit list, mouse and keyboard input, two-step "New".
 ## Subclasses fill `_hits` in _layout_body(), draw in _body(), handle _act(). Emits back_pressed/new_pressed (New, or Next once the puzzle is over); no model changes except subclass moves.
 extends Control
 
@@ -160,7 +160,7 @@ func _title_room(px: float) -> float:
 	return _history_hit.position.x - _hits[0][0].end.x - 0.6 * px
 
 ## The longest history label that takes no more than a third of the bar and leaves the title its full size (a phone
-## gets the clock and keeps "Word Hive"); the clock when none does.
+## gets the clock and keeps "Word Guess"); the clock when none does.
 func _history_label(px: float) -> String:
 	var title := Style.strong_width(_title(), px)
 	var right := maxf(Style.width("Sure?", px), Style.width(_top_action(), px)) + 1.2 * px

@@ -6,13 +6,9 @@ const NAME := "GameMind"
 const TONE := "tame"
 ## The update feed UpdateCheck derives from config/name (tests check that they agree).
 const FEED := "https://seancheren.com/gamemind/downloads/release.json"
-## Word Guess answers and Word Hive seed words of TONE.
+## Word Guess answers of TONE.
 const Lists := preload("res://core/lists/tame.gd")
 
 ## Word Guess answers (space separated) for `roll` (0-4, from the seed; -1: all of them).
 static func wordle_pool(_roll: int) -> String:
 	return Lists.WORDLE
-
-## Word Hive seed words (space separated) for `roll`, as wordle_pool().
-static func bee_pool(_roll: int) -> String:
-	return Lists.BEE

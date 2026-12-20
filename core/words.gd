@@ -1,6 +1,6 @@
 ## The dictionary (data/words.txt) and this app's answer lists, read on first use. Static; knows nothing of the games
 ## or ui/. Each app has one deck, Edition.TONE: data/words.txt is every word it accepts (an edition's stage may add
-## words to it), and Edition gives the Word Guess answers and Word Hive seed words.
+## words to it), and Edition gives the Word Guess answers.
 class_name Words
 
 ## The deck this app plays: a saved game of another deck is not restored.
@@ -22,10 +22,6 @@ static func words() -> Array:
 ## Word Guess answers of this app's deck; `roll` (0-4, from the seed) may pick a part of them, -1 all.
 static func wordle_answers(roll := -1) -> PackedStringArray:
 	return _list(Edition.wordle_pool(roll))
-
-## Word Hive seed words of this app's deck; `roll` as for wordle_answers().
-static func bee_seeds(roll := -1) -> PackedStringArray:
-	return _list(Edition.bee_pool(roll))
 
 static func _list(text: String) -> PackedStringArray:
 	return text.replace("\n", " ").split(" ", false)

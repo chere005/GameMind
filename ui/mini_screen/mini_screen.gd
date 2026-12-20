@@ -9,7 +9,7 @@ var _label_at := Vector2.ZERO  ## puzzle and entry line above the grid
 var _label_w := 0.0
 
 func _title() -> String:
-	return "Mini Crossword"
+	return "Tiny Crossword"
 
 func _finished() -> bool:
 	return game.solved()
@@ -103,7 +103,7 @@ func _body() -> void:
 		var current := i==game.cell
 		var fill := Style.color(&"mini_active" if i in line else &"mini_cell")
 		if current:
-			fill = Style.color(&"hive_fill")
+			fill = Style.color(&"mini_fill")
 		var ink := Style.color(&"deep" if current else &"text")
 		Style.box(self,r,fill,side*0.07)
 		var n := game.starts.find(i)

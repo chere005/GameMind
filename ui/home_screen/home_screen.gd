@@ -12,14 +12,12 @@ signal seed_chosen
 const GAMES: Array = [
 	["sudoku", "Sudoku", "Complete the 9 × 9 grid."],
 	["wordle", "Word Guess", "Five letters, six tries."],
-	["bee", "Word Hive", "Build words with 7 letters."],
 	["tiles", "2048", "Slide and merge tiles."],
-	["mini", "Mini Crossword", "Solve a 5 × 5 crossword."],
+	["mini", "Tiny Crossword", "Solve a 5 × 5 crossword."],
 ]
 
 var game: Game
 var wordle: Wordle
-var bee: Bee
 var tiles: Tiles
 var mini: Mini
 var seeds: SeedState
@@ -113,7 +111,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		if n >= 1 and n <= GAMES.size():
 			game_chosen.emit(GAMES[n - 1][0])
 
-## One column of games, or two (the last one centred) when they make the rows at least about as tall: the window's
+## One column of games, or two when they make the rows at least about as tall: the window's
 ## height limits both, and two columns use its width.
 func button_rects() -> Array[Rect2]:
 	var fit := _fit()
@@ -150,15 +148,15 @@ func _fit() -> Dictionary:
 			seed = maxf(0.55 * h, touch)
 			total = (0.85 + rows + (rows - 1) * gap) * h + seed
 		var fit := {"cols": cols, "h": h, "gap": gap, "seed": seed, "top": (size.y - total) / 2 + 0.85 * h + seed}
-		if best.is_empty() or h >= 0.95 * best["h"]:
+		if best.is_empty() or h >= 0.75 * best["h"]:
 			best = fit
 	return best
 
 ## Row height that fills the window in `cols` columns.
 func _row_height(cols: int) -> float:
 	if cols == 1:
-		return minf(size.y / 8.8, size.x / 4.6)
-	return minf(size.y / 6.6, 0.45 * size.x / 5.4)
+		return minf(size.y / (GAMES.size() + 3.8), size.x / 4.6)
+	return minf(size.y / (ceili(GAMES.size() / 2.0) + 3.6), 0.45 * size.x / 5.4)
 
 ## Right end of button k; empty unless in progress.
 func quit_rect(k: int) -> Rect2:
@@ -202,6 +200,5 @@ func _in_progress(k: int) -> bool:
 	match GAMES[k][0]:
 		"sudoku": return game.in_progress()
 		"wordle": return wordle.in_progress()
-		"bee": return bee.in_progress()
 		"mini": return mini.in_progress()
 		_: return tiles.in_progress()

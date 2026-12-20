@@ -2,7 +2,7 @@
 class_name SharedSeed
 extends RefCounted
 
-const GAMES := ["sudoku", "wordle", "bee", "tiles", "mini"]
+const GAMES := ["sudoku", "wordle", "tiles", "mini"]
 
 ## The seed from what a player typed or pasted; "" if it is not a seed.
 ## A seed is exactly six digits (000000-999999, leading zeros kept); spaces and hyphens a player types are ignored.

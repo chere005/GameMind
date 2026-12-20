@@ -3,17 +3,13 @@
 ## being played.
 extends RefCounted
 
-const Art := preload("res://ui/art.gd")
-
-## Draws `e` of game `id` in `area`; returns how many lines of its list (Word Hive) are out of sight below `scroll`.
-static func draw(item: CanvasItem, id: String, area: Rect2, e: Dictionary, scroll := 0) -> int:
+## Draws `e` of game `id` in `area`.
+static func draw(item: CanvasItem, id: String, area: Rect2, e: Dictionary) -> void:
 	match id:
 		"sudoku": _sudoku(item, area, e)
 		"wordle": _wordle(item, area, e)
 		"tiles": _tiles(item, area, e)
 		"mini": _mini(item, area, e)
-		"bee": return _bee(item, area, e, scroll)
-	return 0
 
 ## A square of side `side` at the top middle of `area`.
 static func _square(area: Rect2, side: float) -> Rect2:
@@ -157,70 +153,3 @@ static func _mini_grid(item: CanvasItem, r: Rect2, grid: String) -> void:
 		if n >= 0:
 			Style.text(item, cell.position + Vector2.ONE * side * 0.17, str(m.numbers[n]), side * 0.25, Style.color(&"text"))
 		Style.title(item, cell.get_center(), grid[i].to_upper(), side * 0.53, Style.color(&"text"))
-
-## Word Hive: the seven letters, then every word of the puzzle's list, found ones bright (pangrams in the hive colour)
-## and missed ones dim. A list longer than its room scrolls; returns how many lines are below the ones shown.
-static func _bee(item: CanvasItem, area: Rect2, e: Dictionary, scroll: int) -> int:
-	var wide := area.size.x >= 1.3 * area.size.y
-	var spacing := 1.06
-	var tall := 2 * spacing * sqrt(3.0) + 2.0
-	var across := 2 * spacing * sqrt(3.0) + sqrt(3.0)
-	var comb: Rect2
-	var list: Rect2
-	var gap := 0.03 * minf(area.size.x, area.size.y)
-	if wide:
-		var radius := minf(area.size.y * 0.8 / tall, 0.34 * area.size.x / across)
-		comb = Rect2(area.position, Vector2(across * radius, tall * radius))
-		var left := area.position.x + maxf(0.0, (area.size.x - comb.size.x - gap - minf(area.size.x - comb.size.x - gap, 36 * Style.px(item, &"body"))) / 2)
-		comb.position = Vector2(left, area.position.y + (area.size.y - comb.size.y) / 2)
-		list = Rect2(comb.end.x + gap, area.position.y, minf(area.end.x - comb.end.x - gap, 36 * Style.px(item, &"body")), area.size.y)
-	else:
-		var radius := minf(0.3 * area.size.y / tall, area.size.x * 0.6 / across)
-		comb = Rect2(area.position.x + (area.size.x - across * radius) / 2, area.position.y, across * radius, tall * radius)
-		list = Rect2(area.position.x, comb.end.y + gap, area.size.x, area.end.y - comb.end.y - gap)
-	var r := comb.size.y / tall
-	var step := spacing * sqrt(3.0) * r
-	var centre := comb.get_center()
-	var letters: Array = [e["center"]] + e["outer"]
-	for k in 7:
-		var at := centre if k == 0 else centre + Vector2.from_angle(deg_to_rad(60.0 * (k - 1))) * step
-		var fill := Style.color(&"hive" if k == 0 else &"key")
-		Art.hexagon(item, at + Vector2.DOWN * 0.05 * r, r, fill.darkened(0.26) if k == 0 else Style.color(&"line"))
-		Art.hexagon(item, at, r - 1.5, fill)
-		Style.title(item, at, String(letters[k]).to_upper(), 0.73 * r, Style.color(&"bg" if k == 0 else &"text"))
-	var possible: Array = e["possible"]
-	var found: Array = e["found"]
-	var px := Style.px(item, &"body")
-	var small := Style.px(item, &"small")
-	var head := "Found %d of %d words" % [found.size(), possible.size()]
-	Style.text(item, Vector2(list.position.x + Style.width(head, small) / 2, list.position.y + small * 0.6), head, small, Style.color(&"dim"))
-	# Flow the words into lines.
-	var line_h := 1.4 * px
-	var lines := []
-	var current := []
-	var x := 0.0
-	for w: String in possible:
-		var width := Style.width(w, px)
-		if x + width > list.size.x and not current.is_empty():
-			lines.append(current)
-			current = []
-			x = 0.0
-		current.append([w, x])
-		x += width + 0.8 * px
-	if not current.is_empty():
-		lines.append(current)
-	var top := list.position.y + small * 1.6 + line_h * 0.5
-	var visible := maxi(1, int((list.end.y - top + line_h * 0.5) / line_h))
-	var hidden := maxi(0, lines.size() - visible)
-	var first := clampi(scroll, 0, hidden)
-	for n in range(first, mini(lines.size(), first + visible)):
-		var y := top + (n - first) * line_h
-		for p: Array in lines[n]:
-			var w: String = p[0]
-			var got := w in found
-			var ink := Style.color(&"hive" if Bee.is_pangram(w) else &"text") if got else Style.color(&"dim")
-			Style.text(item, Vector2(list.position.x + p[1] + Style.width(w, px) / 2, y), w, px, ink)
-	if hidden > 0:
-		var more := "%d more lines: scroll" % (hidden - first) if first < hidden else "end of list"
-		Style.text(item, Vector2(list.end.x - Style.width(more, small) / 2, list.position.y + small * 0.6), more, small, Style.color(&"dim"))
-	return hidden

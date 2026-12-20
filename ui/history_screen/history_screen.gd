@@ -7,7 +7,7 @@ extends Control
 signal back_pressed
 
 const Boards := preload("res://ui/history_screen/history_boards.gd")
-const NAMES := {"sudoku": "Sudoku", "wordle": "Word Guess", "bee": "Word Hive", "tiles": "2048", "mini": "Mini Crossword"}
+const NAMES := {"sudoku": "Sudoku", "wordle": "Word Guess", "tiles": "2048", "mini": "Tiny Crossword"}
 const _BACK := ["‹ Current puzzle", "‹ Current", "‹ Back"]
 const _OLDER := "‹ Previous"
 const _NEWER := "Next ›"
@@ -15,17 +15,14 @@ const _NEWER := "Next ›"
 var models := {}  ## game id -> model with `shown_history()`; set by App
 var id := "wordle"  ## the game shown
 var index := 0  ## 0 is the newest
-var scroll := 0  ## first line of Word Hive's word list
 var _hits: Array = []  ## [Rect2, action]
 var _body := Rect2()
 var _meta := Rect2()
-var _max_scroll := 0
 
 ## Shows game `game` from its newest puzzle.
 func open(game: String) -> void:
 	id = game
 	index = 0
-	scroll = 0
 	queue_redraw()
 
 func _list() -> Array:
@@ -45,7 +42,6 @@ func step(by: int) -> void:
 	var to := clampi(index + by, 0, maxi(0, count() - 1))
 	if to != index:
 		index = to
-		scroll = 0
 		queue_redraw()
 
 func bar_height() -> float:
@@ -114,8 +110,7 @@ func _draw() -> void:
 		return
 	Style.say(self, mid, "%d of %d" % [index + 1, total], px, Style.color(&"text"), room, 1, true)
 	_draw_meta(e)
-	_max_scroll = Boards.draw(self, id, _body, e, scroll)
-	scroll = clampi(scroll, 0, _max_scroll)
+	Boards.draw(self, id, _body, e)
 
 # State and date on the first line, the details under it.
 func _draw_meta(e: Dictionary) -> void:
@@ -153,11 +148,6 @@ static func describe(game: String, e: Dictionary) -> Dictionary:
 			details.append("%d of %d guesses" % [e["guesses"].size(), Wordle.TRIES])
 			if e["state"] == "won":
 				state = "Solved in %d" % e["guesses"].size()
-		"bee":
-			state = "Complete" if e["state"] == History.SOLVED else state
-			_deck(details, e)
-			details.append("%s" % e["rank"])
-			details.append("%d of %d points" % [int(e["score"]), int(e["total"])])
 		"tiles":
 			details.append("Score %d" % int(e["score"]))
 			details.append("Top tile %d" % int(e["top"]))
@@ -178,11 +168,7 @@ func _gui_input(event: InputEvent) -> void:
 	var b := event as InputEventMouseButton
 	if b == null or not b.pressed:
 		return
-	if b.button_index == MOUSE_BUTTON_WHEEL_DOWN:
-		_scroll(1)
-	elif b.button_index == MOUSE_BUTTON_WHEEL_UP:
-		_scroll(-1)
-	elif b.button_index == MOUSE_BUTTON_LEFT:
+	if b.button_index == MOUSE_BUTTON_LEFT:
 		_layout()
 		for h: Array in _hits:
 			if h[0].has_point(b.position):
@@ -193,15 +179,13 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	var k := event as InputEventKey
 	if k == null or not is_visible_in_tree() or not k.pressed or k.alt_pressed or k.is_command_or_control_pressed():
 		return
-	if k.keycode not in [KEY_ESCAPE, KEY_LEFT, KEY_RIGHT, KEY_BRACKETLEFT, KEY_BRACKETRIGHT, KEY_UP, KEY_DOWN, KEY_HOME, KEY_END]:
+	if k.keycode not in [KEY_ESCAPE, KEY_LEFT, KEY_RIGHT, KEY_BRACKETLEFT, KEY_BRACKETRIGHT, KEY_HOME, KEY_END]:
 		return
 	get_viewport().set_input_as_handled()  # leaving this screen must not press the same key on the one it shows
 	match k.keycode:
 		KEY_ESCAPE: _press(&"back")
 		KEY_LEFT, KEY_BRACKETLEFT: _press(&"older")
 		KEY_RIGHT, KEY_BRACKETRIGHT: _press(&"newer")
-		KEY_UP: _scroll(-1)
-		KEY_DOWN: _scroll(1)
 		KEY_HOME: step(-count())
 		KEY_END: step(count())
 
@@ -210,7 +194,3 @@ func _press(action: StringName) -> void:
 		&"back": back_pressed.emit()
 		&"older": step(1)
 		&"newer": step(-1)
-
-func _scroll(by: int) -> void:
-	scroll = clampi(scroll + by, 0, _max_scroll)
-	queue_redraw()

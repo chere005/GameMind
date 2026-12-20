@@ -9,7 +9,6 @@
 
 [ext_resource type="Script" path="res://ui/home_screen/home_screen.gd" id="7"]
 [ext_resource type="Script" path="res://ui/wordle_screen/wordle_screen.gd" id="8"]
-[ext_resource type="Script" path="res://ui/bee_screen/bee_screen.gd" id="9"]
 [ext_resource type="Script" path="res://ui/tiles_screen/tiles_screen.gd" id="10"]
 
 [ext_resource type="Script" path="res://ui/mini_screen/mini_screen.gd" id="11"]
@@ -45,9 +44,6 @@ script = ExtResource("6")
 
 [node name="WordleScreen" type="Control" parent="."]
 script = ExtResource("8")
-
-[node name="BeeScreen" type="Control" parent="."]
-script = ExtResource("9")
 
 [node name="TilesScreen" type="Control" parent="."]
 script = ExtResource("10")

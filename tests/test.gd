@@ -13,7 +13,6 @@ func _initialize() -> void:
 	SeedState.save_path = ""
 	Game.save_path = ""
 	Wordle.save_path = ""
-	Bee.save_path = ""
 	Mini.save_path = ""
 	Tiles.save_path = ""
 	App.start_path = ""
@@ -24,7 +23,6 @@ func _initialize() -> void:
 	_game()
 	_words()
 	_wordle()
-	_bee()
 	_tiles_core()
 	_history_core()
 	_type_scale()
@@ -334,15 +332,6 @@ func _opening(size: Vector2i) -> void:
 	await process_frame
 	DirAccess.remove_absolute(Wordle.save_path)
 	Wordle.save_path = ""
-	Bee.save_path = _path + ".b"
-	var b := Bee.new()
-	b.new_game()
-	app = await _open()
-	_check(where + "a Word Hive in progress opens on the picker with the same puzzle kept", app.get_node("HomeScreen").visible and app.bee.center == b.center and app.bee.outer == b.outer and app.bee.tone == Edition.TONE)
-	app.queue_free()
-	await process_frame
-	DirAccess.remove_absolute(Bee.save_path)
-	Bee.save_path = ""
 	Tiles.save_path = _path + ".t"
 	var t := Tiles.new()
 	t.new_game()
@@ -364,7 +353,7 @@ func _opening(size: Vector2i) -> void:
 	app._game_chosen("wordle")
 	_check(where + "a deck saved by an older version is ignored: Word Guess deals this app's deck", app.wordle.tone == Edition.TONE and app.wordle.answer in Words.wordle_answers())
 	app._game_chosen("mini")
-	_check(where + "and so does Mini Crossword", app.mini.tone == Edition.TONE)
+	_check(where + "and so does Tiny Crossword", app.mini.tone == Edition.TONE)
 	app._show(app.get_node("HomeScreen"))
 	app.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
 	_check(where + "saving settings writes no deck", cfg.load(App.start_path) == OK and cfg.get_value("gamemind", "tone") == other and cfg.get_value("puzzlemind", "tone") == other)
@@ -378,11 +367,10 @@ func _opening(size: Vector2i) -> void:
 func _damaged_ui(size: Vector2i) -> void:
 	var where := "at %dx%d: " % [size.x, size.y]
 	var files := {}
-	for name: String in ["game", "wordle", "bee", "tiles", "mini", "start", "seed"]:
+	for name: String in ["game", "wordle", "tiles", "mini", "start", "seed"]:
 		files[name] = OS.get_cache_dir().path_join("gamemind-%d-damaged-%s" % [OS.get_process_id(), name])
 	Game.save_path = files.game
 	Wordle.save_path = files.wordle
-	Bee.save_path = files.bee
 	Tiles.save_path = files.tiles
 	Mini.save_path = files.mini
 	App.start_path = files.start
@@ -395,14 +383,14 @@ func _damaged_ui(size: Vector2i) -> void:
 		"binary": char(0) + char(255) + "{",
 		"wrong kinds": JSON.stringify({"level": 5, "givens": "x", "grid": {}, "notes": 3, "tone": [1], "answer": 4, "guesses": 7, "center": 9, "outer": "z", "found": 2, "score": "a", "best": null}),
 	}
-	var screens := {"sudoku": "LevelScreen", "wordle": "WordleScreen", "bee": "BeeScreen", "tiles": "TilesScreen", "mini": "MiniScreen"}
+	var screens := {"sudoku": "LevelScreen", "wordle": "WordleScreen", "tiles": "TilesScreen", "mini": "MiniScreen"}
 	for label: String in junk:
 		for name: String in files:
 			var file := FileAccess.open(files[name], FileAccess.WRITE)
 			file.store_string(junk[label])
 			file.close()
 		var app := await _open()
-		_check(where + "%s saves and settings open on the picker only" % label, _only(app, "HomeScreen") and not app.game.in_progress() and not app.wordle.in_progress() and not app.bee.in_progress() and not app.tiles.in_progress())
+		_check(where + "%s saves and settings open on the picker only" % label, _only(app, "HomeScreen") and not app.game.in_progress() and not app.wordle.in_progress() and not app.tiles.in_progress())
 		for game: String in screens:
 			app._game_chosen(game)
 			_check(where + "%s opens %s from the picker after %s files" % [game, screens[game], label], _only(app, screens[game]))
@@ -419,7 +407,6 @@ func _damaged_ui(size: Vector2i) -> void:
 		DirAccess.remove_absolute(files[name])
 	Game.save_path = ""
 	Wordle.save_path = ""
-	Bee.save_path = ""
 	Tiles.save_path = ""
 	Mini.save_path = ""
 	App.start_path = ""
@@ -446,29 +433,21 @@ func _words() -> void:
 	_check("the edition names this app", Edition.NAME == ProjectSettings.get_setting("application/config/name"))
 	_check("the edition's feed is the one the updater reads", Edition.FEED == UpdateCheck.feed_url())
 	_check("the deck's lists and crossword grids are in the project", FileAccess.file_exists("res://core/lists/%s.gd" % Edition.TONE) and FileAccess.file_exists("res://data/mini_%s.txt" % Edition.TONE))
-	# The edition's pools drive both word games; each roll draws a part of the whole deck.
+	# The edition's pools drive the word game; each roll draws a part of the whole deck.
 	var all := Words.wordle_answers()
-	var hives := Words.bee_seeds()
-	_check("the word games draw from the edition's lists", all == Words._list(Edition.wordle_pool(-1)) and hives == Words._list(Edition.bee_pool(-1)))
+	_check("the word games draw from the edition's lists", all == Words._list(Edition.wordle_pool(-1)))
 	for roll in 5:
 		var guess := Words.wordle_answers(roll)
-		var hive := Words.bee_seeds(roll)
-		var inside := not guess.is_empty() and not hive.is_empty()
+		var inside := not guess.is_empty()
 		for w in guess:
 			inside = inside and w in all
-		for w in hive:
-			inside = inside and w in hives
-		_check("roll %d draws its answers and hives from the deck" % roll, inside)
+		_check("roll %d draws its answers from the deck" % roll, inside)
 	var ok := all.size() >= 100
 	var seen := {}
 	for w in all:
 		ok = ok and w.length() == 5 and Words.valid(w) and not seen.has(w)
 		seen[w] = true
 	_check("%s: Word Guess answers (%d) are five letters, valid and unique" % [Edition.TONE, all.size()], ok)
-	ok = hives.size() >= 20
-	for w in hives:
-		ok = ok and Words.valid(w) and Bee.is_pangram(w)
-	_check("%s: Word Hive seeds (%d) are valid pangrams" % [Edition.TONE, hives.size()], ok)
 	_check("a nonsense word is refused", not Words.valid("qzxqz"))
 	_check("the dictionary holds every word, 4 to 15 letters", Words.words().size() > 50000 and Words.valid("puzzle") and not Words.valid("abc"))
 
@@ -519,57 +498,6 @@ func _wordle() -> void:
 	DirAccess.remove_absolute(Wordle.save_path)
 	Wordle.save_path = ""
 
-func _bee() -> void:
-	_check("a four-letter word scores 1, a longer one its length", Bee.points("tool") == 1 and Bee.points("tools") == 5)
-	_check("a pangram scores 7 more", Bee.points("chapter") == 7 + 7 and Bee.is_pangram("chapter") and not Bee.is_pangram("pangram"))
-	for tone in Words.TONES:
-		var b := Bee.new()
-		b.new_game()
-		_check("%s: a puzzle has 7 distinct letters, enough words and enough points" % tone, b.outer.size() == 6 and not (b.center in b.outer) and b.possible.size() >= Bee.MIN_WORDS and b.total >= Bee.MIN_POINTS)
-		var pangrams := 0
-		var fits := true
-		for w in b.possible:
-			pangrams += 1 if Bee.is_pangram(w) else 0
-			fits = fits and b.center in w and w.length() >= 4 and Words.valid(w)
-		_check("%s: every word of the puzzle uses the middle letter and is valid; at least one pangram" % tone, fits and pangrams >= 1)
-		var word: String = b.possible[0]
-		_check("%s: a word is taken once" % tone, b.submit(word)["ok"] and b.score() == Bee.points(word) and not b.submit(word)["ok"] and b.found == [word])
-		_check("%s: a short word is refused" % tone, not b.submit("abc")["ok"])
-		var no_centre := ""
-		for l: String in b.outer:
-			no_centre += l
-		_check("%s: a word without the middle letter is refused" % tone, not b.submit(no_centre + no_centre)["ok"])
-		var outside := ""
-		for c in "abcdefghijklmnopqrstuvwxyz":
-			if c != b.center and c not in b.outer:
-				outside = c
-				break
-		_check("%s: a word with a letter outside the hive is refused" % tone, b.submit(b.center + b.center + b.center + outside)["message"] == "Bad letters.")
-		for w in b.possible:
-			b.submit(w)
-		_check("%s: finding every word completes it" % tone, b.score() == b.total and b.rank() == "Complete" and not b.in_progress())
-	var tame := Bee.new()
-	tame.new_game()
-	var outside := false
-	for w in tame.possible:
-		outside = outside or not Words.valid(w)
-	_check("a puzzle's words all come from the app's dictionary", not outside)
-	_check("a new Word Hive is of this app's deck, from its seed words", tame.tone == Edition.TONE)
-	Bee.save_path = _path + ".b"
-	tame.found = []
-	tame.submit(tame.possible[1])
-	tame.save()
-	var r := Bee.restore()
-	_check("save and restore round trip", r.center == tame.center and r.outer == tame.outer and r.found == tame.found and r.possible == tame.possible and r.tone == Edition.TONE)
-	DirAccess.remove_absolute(Bee.save_path)
-	Bee.save_path = ""
-	var letters := tame.outer.duplicate()
-	letters.sort()
-	tame.shuffle()
-	var after := tame.outer.duplicate()
-	after.sort()
-	_check("shuffle keeps the six letters", after == letters)
-
 func _word_ui(size: Vector2i) -> void:
 	var where := "at %dx%d: " % [size.x, size.y]
 	root.size = size
@@ -577,18 +505,17 @@ func _word_ui(size: Vector2i) -> void:
 	var app := await _open()
 	var home: Control = app.get_node("HomeScreen")
 	var ws: Control = app.get_node("WordleScreen")
-	var bs: Control = app.get_node("BeeScreen")
 	var rects: Array[Rect2] = home.button_rects()
 	var fits := true
 	for r in rects:
 		fits = fits and window.encloses(r)
 	for k in rects.size() - 1:
 		fits = fits and not rects[k].intersects(rects[k + 1])
-	_check(where + "the picker's five buttons fit and do not overlap", fits and rects.size() == 5)
+	_check(where + "the picker's four buttons fit and do not overlap", fits and rects.size() == 4)
 	_check(where + "the picker has no deck switch", not home.has_method("switch_rects") and not home.has_signal("tone_chosen") and not "tone" in home and not "tone" in app)
 	_key(KEY_S)
 	_key(KEY_T)
-	_check(where + "S and T choose nothing on the picker", home.visible and not ws.visible and not bs.visible)
+	_check(where + "S and T choose nothing on the picker", home.visible and not ws.visible)
 	_click(home, home.button_rects()[1].get_center())
 	_check(where + "Word Guess starts a game of this app's deck", ws.visible and app.wordle.in_progress() and app.wordle.tone == Edition.TONE and app.wordle.answer in Words.wordle_answers())
 	_check(where + "the Word Guess bar shows no deck tag", ws.title_shown() == "Word Guess" and not ws.has_method("_tone"))
@@ -654,48 +581,6 @@ func _word_ui(size: Vector2i) -> void:
 	_check(where + "the picker continues a game in progress", ws.visible and app.wordle.guesses.is_empty())
 	_click(home, Vector2(-5, -5))
 	_click(ws, ws.hit_rect(&"back").get_center())
-	_click(home, home.button_rects()[2].get_center())
-	_check(where + "Word Hive starts a game of this app's deck", bs.visible and app.bee.in_progress() and app.bee.tone == Edition.TONE)
-	ok = true
-	all = []
-	for a in [app.bee.center] + app.bee.outer + [&"delete", &"shuffle", &"enter", &"new", &"back"]:
-		var r: Rect2 = bs.hit_rect(a)
-		ok = ok and window.encloses(r) and r.size.x > 20 and r.size.y > 20
-		for o: Rect2 in all:
-			ok = ok and not o.intersects(r)
-		all.append(r)
-	_check(where + "Word Hive has Delete left of Enter", bs.hit_rect(&"delete").end.x < bs.hit_rect(&"enter").position.x)
-	_check(where + "Word Hive hexagons and buttons fit, are tappable and do not overlap", ok)
-	var bee: Bee = app.bee
-	var word: String = bee.possible[0]
-	for c in word:
-		_click(bs, bs.hit_rect(c).get_center())
-	_check(where + "taps type the word", bs.typed == word)
-	_click(bs, bs.hit_rect(&"enter").get_center())
-	_check(where + "Enter scores it", bee.found == [word] and bee.score() == Bee.points(word) and bs.typed == "" and bs.message.begins_with("+") or bs.message.begins_with("Pangram"))
-	for c in word:
-		_click(bs, bs.hit_rect(c).get_center())
-	_click(bs, bs.hit_rect(&"enter").get_center())
-	_check(where + "the same word again is refused", bs.message == "Already found." and bee.found.size() == 1)
-	var outside := ""
-	for c in "abcdefghijklmnopqrstuvwxyz":
-		if c != bee.center and c not in bee.outer:
-			outside = c
-			break
-	_key(outside.to_upper().unicode_at(0) as Key)
-	_check(where + "a letter outside the hive is refused", bs.typed == "" and bs.message == "Not a letter of the hive.")
-	var before := bee.outer.duplicate()
-	var changed := false
-	for i in 10:
-		_click(bs, bs.hit_rect(&"shuffle").get_center())
-		changed = changed or bee.outer != before
-	_check(where + "Shuffle reorders the outer letters", changed and bee.center != "")
-	_click(bs, bs.hit_rect(&"new").get_center())
-	_check(where + "New asks first while words are found", bs._sure and bee.found.size() == 1)
-	_click(bs, bs.hit_rect(&"new").get_center())
-	_check(where + "the second New deals a new puzzle", bee.found.is_empty() and not bs._sure)
-	_click(bs, bs.hit_rect(&"back").get_center())
-	_check(where + "‹ Games returns to the picker from Word Hive", home.visible)
 	app.queue_free()
 	await process_frame
 
@@ -773,8 +658,8 @@ func _tiles_ui(size: Vector2i) -> void:
 		fits = fits and window.encloses(r)
 	for k in rects.size() - 1:
 		fits = fits and not rects[k].intersects(rects[k + 1])
-	_check(where + "the picker's five buttons fit and do not overlap", fits and rects.size() == 5)
-	_click(home, home.button_rects()[3].get_center())
+	_check(where + "the picker's four buttons fit and do not overlap", fits and rects.size() == 4)
+	_click(home, home.button_rects()[2].get_center())
 	_check(where + "2048 starts a game", ts.visible and app.tiles.in_progress() and app.tiles.score == 0)
 	var board: Rect2 = ts.board_rect()
 	var ok: bool = window.encloses(board) and absf(board.size.x - board.size.y) < 1.0 and board.position.y > ts.bar_height() and board.size.x > 150
@@ -822,12 +707,11 @@ func _quit_ui(size: Vector2i) -> void:
 	_check(where + "no game in progress: no Quit area", ok)
 	app.game.new_game("Easy")
 	app.wordle.new_game()
-	app.bee.new_game()
 	app.tiles.new_game()
 	await process_frame
 	var rects: Array[Rect2] = []
 	ok = true
-	for k in 4:
+	for k in 3:
 		var q: Rect2 = home.quit_rect(k)
 		ok = ok and window.encloses(q) and q.size.x > 40 and home.button_rects()[k].encloses(q)
 		rects.append(q)
@@ -835,7 +719,7 @@ func _quit_ui(size: Vector2i) -> void:
 	_click(home, rects[1].get_center())
 	var dialog: Array[Rect2] = home.dialog_rects()
 	_check(where + "Quit opens the window and quits nothing yet", home.asking == "wordle" and app.wordle.in_progress() and window.encloses(dialog[0]) and dialog[0].encloses(dialog[1]) and dialog[0].encloses(dialog[2]) and not dialog[1].intersects(dialog[2]) and home.visible)
-	_click(home, home.button_rects()[3].get_center())
+	_click(home, home.button_rects()[2].get_center())
 	_check(where + "while asking, other presses do nothing", home.asking == "wordle" and home.visible and app.tiles.in_progress())
 	_click(home, dialog[1].get_center())
 	_check(where + "Keep playing closes the window and keeps the game", home.asking == "" and app.wordle.in_progress())
@@ -844,11 +728,11 @@ func _quit_ui(size: Vector2i) -> void:
 	_check(where + "Escape keeps the game", home.asking == "" and app.wordle.in_progress())
 	_click(home, rects[1].get_center())
 	_click(home, dialog[2].get_center())
-	_check(where + "Quit in the window quits that game only", home.asking == "" and not app.wordle.in_progress() and app.game.in_progress() and app.bee.in_progress() and app.tiles.in_progress() and home.quit_rect(1) == Rect2())
-	for k in [0, 2, 3]:
+	_check(where + "Quit in the window quits that game only", home.asking == "" and not app.wordle.in_progress() and app.game.in_progress() and app.tiles.in_progress() and home.quit_rect(1) == Rect2())
+	for k in [0, 2]:
 		_click(home, home.quit_rect(k).get_center())
 		_click(home, dialog[2].get_center())
-	_check(where + "Sudoku, Word Hive and 2048 quit the same way", not app.game.in_progress() and not app.bee.in_progress() and not app.tiles.in_progress() and app.tiles.best >= 0)
+	_check(where + "Sudoku and 2048 quit the same way", not app.game.in_progress() and not app.tiles.in_progress() and app.tiles.best >= 0)
 	_click(home, home.button_rects()[1].get_center())
 	_check(where + "a quit game starts afresh from the picker", app.get_node("WordleScreen").visible and app.wordle.in_progress() and app.wordle.guesses.is_empty())
 	app.queue_free()
@@ -859,16 +743,13 @@ func _quit_ui(size: Vector2i) -> void:
 	var w := Wordle.new()
 	w.new_game()
 	w.clear()
-	var b := Bee.new()
-	b.new_game()
-	b.clear()
 	var t := Tiles.new()
 	t.new_game()
 	t.move(Tiles.LEFT)
 	t.move(Tiles.UP)
 	var best := t.best
 	t.clear()
-	_check("clear() leaves nothing in progress", not g.in_progress() and not w.in_progress() and not b.in_progress() and not t.in_progress() and t.best == best)
+	_check("clear() leaves nothing in progress", not g.in_progress() and not w.in_progress() and not t.in_progress() and t.best == best)
 
 func _palette() -> void:
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://palette/palette.json"))
@@ -886,7 +767,7 @@ func _palette() -> void:
 		for fill in [&"cell", &"select", &"same", &"peer"]:
 			for ink in [&"given", &"entry", &"note", &"conflict"]:
 				readable = readable and _contrast(ink, fill) >= 4.5
-		for fill in [&"entry", &"guess", &"hive"]:
+		for fill in [&"entry", &"guess", &"mini"]:
 			readable = readable and _contrast(&"bg", fill) >= 4.5
 		for fill in [&"key", &"key_down", &"miss", &"same"]:
 			readable = readable and _contrast(&"text", fill) >= 4.5
@@ -903,16 +784,16 @@ func _contrast(ink: StringName, fill: StringName) -> float:
 func _mini_core() -> void:
 	var m := Mini.new()
 	m.load_puzzle(0)
-	_check("Mini Crossword plays this app's deck", m.tone == Edition.TONE)
+	_check("Tiny Crossword plays this app's deck", m.tone == Edition.TONE)
 	var shape := Mini.new()
 	shape.grid = "#abcd" + "efghi".repeat(3) + "jklm#"
-	_check("Mini Crossword numbers any grid shape", shape.starts == [1,5,10,15,20,1,2,3,4,5] and shape.numbers == [1,5,6,7,8,1,2,3,4,5] and shape.across == 5 and shape.cells(0) == [1,2,3,4] and shape.cells(9) == [5,10,15,20] and shape.cells(5) == [1,6,11,16,21])
+	_check("Tiny Crossword numbers any grid shape", shape.starts == [1,5,10,15,20,1,2,3,4,5] and shape.numbers == [1,5,6,7,8,1,2,3,4,5] and shape.across == 5 and shape.cells(0) == [1,2,3,4] and shape.cells(9) == [5,10,15,20] and shape.cells(5) == [1,6,11,16,21])
 	shape.letters = ".".repeat(25)
 	shape.select_entry(0)
 	shape.select(6)
-	_check("Mini Crossword picks the entry under a tapped cell", shape.entry == 1 and shape.cell == 6)
+	_check("Tiny Crossword picks the entry under a tapped cell", shape.entry == 1 and shape.cell == 6)
 	shape.select(6)
-	_check("Mini Crossword switches direction on the same cell", shape.entry == 5)
+	_check("Tiny Crossword switches direction on the same cell", shape.entry == 5)
 	for deck in Words.DECKS:
 		var path := "res://data/mini_%s.txt" % deck
 		_check(deck + " grids are here exactly when it is this app's deck", FileAccess.file_exists(path) == (deck == Edition.TONE))
@@ -944,20 +825,20 @@ func _mini_core() -> void:
 	other.set_value("sick" if Edition.TONE == "tame" else "tame", "letters", "abcde".repeat(5))
 	other.save(Mini.save_path)
 	m.load_puzzle(15,2)
-	_check("Mini Crossword never shows the other deck's letters",not m.in_progress() and m.letters==".".repeat(25))
+	_check("Tiny Crossword never shows the other deck's letters",not m.in_progress() and m.letters==".".repeat(25))
 	var start := m.grid
 	var first := m.starts[0]
 	m.type_letter(start[first])
 	m.load_puzzle(15,2)
-	_check("Mini Crossword resumes",m.letters[first]==start[first] and m.number==2)
+	_check("Tiny Crossword resumes",m.letters[first]==start[first] and m.number==2)
 	m.load_puzzle(16,3)
-	_check("Mini Crossword moves on to another puzzle",not m.in_progress() and m.grid!=start)
+	_check("Tiny Crossword moves on to another puzzle",not m.in_progress() and m.grid!=start)
 	m.load_puzzle(15,2)
 	var file := FileAccess.open(Mini.save_path,FileAccess.WRITE)
 	file.store_string("[%s]\npuzzle=15\nletters=\"AB\"\n" % Edition.TONE)
 	file.close()
 	m.load_puzzle(15,2)
-	_check("Mini Crossword ignores damaged letters",not m.in_progress() and m.letters==".".repeat(25))
+	_check("Tiny Crossword ignores damaged letters",not m.in_progress() and m.letters==".".repeat(25))
 	DirAccess.remove_absolute(Mini.save_path)
 	Mini.save_path=""
 
@@ -966,19 +847,19 @@ func _mini_ui(size: Vector2i) -> void:
 	var app := await _open()
 	var home: Control = app.get_node("HomeScreen")
 	var mini: Control = app.get_node("MiniScreen")
-	_click(home,home.button_rects()[4].get_center())
-	_check("Mini Crossword opens",mini.visible)
+	_click(home,home.button_rects()[3].get_center())
+	_check("Tiny Crossword opens",mini.visible)
 	_click(mini,mini.hit_rect(app.mini.cell).get_center())
-	_check("Mini Crossword direction switches",app.mini.entry>=app.mini.across)
+	_check("Tiny Crossword direction switches",app.mini.entry>=app.mini.across)
 	_click(mini,mini.hit_rect(&"new").get_center())
-	_check("Mini Crossword check",mini.checks)
+	_check("Tiny Crossword check",mini.checks)
 	for i in 25-app.mini.grid.count("#"):
 		_click(mini,mini.hit_rect(app.mini.grid[app.mini.cell]).get_center())
-	_check("Mini Crossword solved",app.mini.solved())
+	_check("Tiny Crossword solved",app.mini.solved())
 	var before: int = app.mini.value
-	_check("Mini Crossword offers Next once solved",mini._top_action()=="Next ›")
+	_check("Tiny Crossword offers Next once solved",mini._top_action()=="Next ›")
 	_click(mini,mini.hit_rect(&"new").get_center())
-	_check("Mini Crossword Next brings up another crossword",not app.mini.solved() and not app.mini.in_progress() and app.mini.value!=before and app.mini.number==2 and mini._top_action()=="Check")
+	_check("Tiny Crossword Next brings up another crossword",not app.mini.solved() and not app.mini.in_progress() and app.mini.value!=before and app.mini.number==2 and mini._top_action()=="Check")
 	app.queue_free()
 	await process_frame
 
@@ -1001,7 +882,7 @@ func _seed_core() -> void:
 	_check("a seed has a number", SharedSeed.number("012345") == 12345 and SharedSeed.number("999999") == 999999)
 	_check("Sequence repeats across devices", SharedSeed.sequence(42, "mini", 1) == SharedSeed.sequence(42, "mini", 1))
 	_check("Sequence advances", SharedSeed.sequence(42, "mini", 1) != SharedSeed.sequence(42, "mini", 0))
-	_check("Sequence differs per game", SharedSeed.sequence(42, "bee", 0) != SharedSeed.sequence(42, "wordle", 0))
+	_check("Sequence differs per game", SharedSeed.sequence(42, "tiles", 0) != SharedSeed.sequence(42, "wordle", 0))
 	# the state: first run, persistence, damaged and old files
 	SeedState.save_path = _path + ".seed"
 	DirAccess.remove_absolute(SeedState.save_path)
@@ -1010,10 +891,10 @@ func _seed_core() -> void:
 	_check("a restart keeps the seed", SeedState.restore().code == s.code)
 	s.advance("wordle")
 	s.advance("wordle")
-	s.advance("bee")
+	s.advance("mini")
 	var back := SeedState.restore()
-	_check("a restart keeps every game's counter", back.counts == {"wordle": 2, "bee": 1} and back.count("sudoku") == 0 and back.count("wordle") == 2)
-	_check("the next puzzle follows the counter", s.value("wordle") == SharedSeed.sequence(SharedSeed.number(s.code), "wordle", 2) and s.value("tiles") == SharedSeed.sequence(SharedSeed.number(s.code), "tiles", 0) and s.value("wordle") != s.value("bee"))
+	_check("a restart keeps every game's counter", back.counts == {"wordle": 2, "mini": 1} and back.count("sudoku") == 0 and back.count("wordle") == 2)
+	_check("the next puzzle follows the counter", s.value("wordle") == SharedSeed.sequence(SharedSeed.number(s.code), "wordle", 2) and s.value("tiles") == SharedSeed.sequence(SharedSeed.number(s.code), "tiles", 0) and s.value("wordle") != s.value("mini"))
 	_check("a seed is entered, and every counter starts over", s.set_code("001 234") and s.code == "001234" and s.counts.is_empty() and SeedState.restore().code == "001234" and SeedState.restore().counts.is_empty())
 	s.advance("tiles")
 	_check("a bad seed changes nothing", not s.set_code("G2-xyz") and not s.set_code("K7M-4QX") and not s.set_code("") and s.code == "001234" and s.count("tiles") == 1)
@@ -1047,7 +928,7 @@ func _seed_core() -> void:
 	file.close()
 	_check("a seed saved as a six-digit number keeps its counts", SeedState.restore().code == "123456" and SeedState.restore().counts == {"wordle": 3})
 	file = FileAccess.open(SeedState.save_path, FileAccess.WRITE)
-	file.store_string("[sequence]\nseed=\"043981\"\ncounts={\n\"wordle\": \"x\",\n\"nonsense\": 2,\n\"bee\": -1,\n\"tiles\": 2.5,\n\"mini\": 3\n}\n")
+	file.store_string("[sequence]\nseed=\"043981\"\ncounts={\n\"wordle\": \"x\",\n\"nonsense\": 2,\n\"bee\": 2,\n\"tiles\": 2.5,\n\"mini\": 3\n}\n")
 	file.close()
 	_check("odd counters are dropped, good ones kept", SeedState.restore().counts == {"mini": 3})
 	DirAccess.remove_absolute(SeedState.save_path)
@@ -1077,20 +958,13 @@ func _seed_core() -> void:
 		w2.new_game(b.value("wordle"))
 		w3.new_game(next.value("wordle"))
 		_check("Word Guess %s: same seed, same word; next number, another" % deck, w.answer == w2.answer and w.answer != w3.answer)
-		var h := Bee.new()
-		var h2 := Bee.new()
-		var h3 := Bee.new()
-		h.new_game(a.value("bee"))
-		h2.new_game(b.value("bee"))
-		h3.new_game(next.value("bee"))
-		_check("Word Hive %s: same seed, same hive; next number, another" % deck, h.center == h2.center and h.outer == h2.outer and (h.center != h3.center or h.outer != h3.outer))
 		var m := Mini.new()
 		var m2 := Mini.new()
 		var m3 := Mini.new()
 		m.load_puzzle(a.value("mini"))
 		m2.load_puzzle(b.value("mini"))
 		m3.load_puzzle(next.value("mini"))
-		_check("Mini Crossword %s: same seed, same grid; next number, another" % deck, m.grid == m2.grid and m.grid != m3.grid)
+		_check("Tiny Crossword %s: same seed, same grid; next number, another" % deck, m.grid == m2.grid and m.grid != m3.grid)
 	var t := Tiles.new()
 	var u := Tiles.new()
 	var v := Tiles.new()
@@ -1128,13 +1002,12 @@ func _seed_ui(size: Vector2i) -> void:
 	root.size = size
 	_quiet_failed = 0
 	var files := {}
-	for name: String in ["seed", "game", "wordle", "bee", "tiles", "mini"]:
+	for name: String in ["seed", "game", "wordle", "tiles", "mini"]:
 		files[name] = OS.get_cache_dir().path_join("gamemind-%d-seeded-%s" % [OS.get_process_id(), name])
 		DirAccess.remove_absolute(files[name])
 	SeedState.save_path = files.seed
 	Game.save_path = files.game
 	Wordle.save_path = files.wordle
-	Bee.save_path = files.bee
 	Tiles.save_path = files.tiles
 	Mini.save_path = files.mini
 	var app := await _open()
@@ -1188,8 +1061,6 @@ func _seed_ui(size: Vector2i) -> void:
 	level.new_game("Easy", SharedSeed.sequence(number, "sudoku", 0))
 	var deck := Wordle.new()
 	deck.new_game(SharedSeed.sequence(number, "wordle", 0))
-	var hive := Bee.new()
-	hive.new_game(SharedSeed.sequence(number, "bee", 0))
 	var start := Tiles.new()
 	start.new_game("", SharedSeed.sequence(number, "tiles", 0))
 	var cross := Mini.new()
@@ -1197,11 +1068,11 @@ func _seed_ui(size: Vector2i) -> void:
 	app._game_chosen("sudoku")
 	_check(where + "Sudoku asks for a level first", _only(app, "LevelScreen"))
 	app._level_chosen("Easy")
-	for game: String in ["wordle", "bee", "tiles", "mini"]:
+	for game: String in ["wordle", "tiles", "mini"]:
 		app._show(home)
 		app._game_chosen(game)
-	_check(where + "every game opens on puzzle 1 of the seed", app.game.givens == level.givens and app.wordle.answer == deck.answer and app.bee.center == hive.center and app.bee.outer == hive.outer and app.tiles.grid == start.grid and app.mini.grid == cross.grid and app.mini.number == 1)
-	_check(where + "each game counted one puzzle", app.seeds.counts == {"sudoku": 1, "wordle": 1, "bee": 1, "tiles": 1})
+	_check(where + "every game opens on puzzle 1 of the seed", app.game.givens == level.givens and app.wordle.answer == deck.answer and app.tiles.grid == start.grid and app.mini.grid == cross.grid and app.mini.number == 1)
+	_check(where + "each game counted one puzzle", app.seeds.counts == {"sudoku": 1, "wordle": 1, "tiles": 1})
 	# solving brings up the next puzzle of that game (the tame deck, the chosen level)
 	var givens: PackedInt32Array = app.game.givens
 	var solution := Puzzle.solve(givens)
@@ -1219,12 +1090,6 @@ func _seed_ui(size: Vector2i) -> void:
 	await _later()
 	deck.new_game(SharedSeed.sequence(number, "wordle", 1))
 	_check(where + "Word Guess brings up the next word of the seed", app.wordle.answer == deck.answer and app.wordle.answer != answer and app.wordle.guesses.is_empty() and app.seeds.count("wordle") == 2)
-	for w: String in app.bee.possible.duplicate():
-		app.bee.submit(w)
-	_check(where + "a completed Word Hive is finished", app.bee.finished() and not app.bee.in_progress())
-	await _later()
-	hive.new_game(SharedSeed.sequence(number, "bee", 1))
-	_check(where + "Word Hive brings up the next hive of the seed", app.bee.center == hive.center and app.bee.outer == hive.outer and app.bee.found.is_empty() and app.seeds.count("bee") == 2)
 	app.tiles.grid.assign([2, 4, 2, 4, 4, 2, 4, 2, 2, 4, 2, 4, 4, 2, 4, 2])
 	app.tiles.changed.emit()
 	_check(where + "a stuck 2048 is over", app.tiles.over())
@@ -1241,11 +1106,11 @@ func _seed_ui(size: Vector2i) -> void:
 	var puzzle: int = app.mini.value
 	app.mini.letters = app.mini.grid.replace("#", ".")
 	app.mini.type_letter(".")
-	_check(where + "a finished Mini Crossword is solved", app.mini.solved())
+	_check(where + "a finished Tiny Crossword is solved", app.mini.solved())
 	await _later()
 	cross.load_puzzle(SharedSeed.sequence(number, "mini", 1))
-	_check(where + "Mini Crossword brings up the next crossword of the seed", app.mini.value == cross.value and app.mini.value != puzzle and app.mini.grid == cross.grid and not app.mini.solved() and app.mini.number == 2 and app.seeds.count("mini") == 1)
-	_check(where + "the games after solving are not left on a finished board", not app.wordle.finished() and not app.bee.finished() and not app.tiles.over() and not app.game.solved() and not app.mini.solved())
+	_check(where + "Tiny Crossword brings up the next crossword of the seed", app.mini.value == cross.value and app.mini.value != puzzle and app.mini.grid == cross.grid and not app.mini.solved() and app.mini.number == 2 and app.seeds.count("mini") == 1)
+	_check(where + "the games after solving are not left on a finished board", not app.wordle.finished() and not app.tiles.over() and not app.game.solved() and not app.mini.solved())
 	# a lost Word Guess keeps its answer until Next; Next deals now, and the pause then deals nothing more
 	var lost: String = app.wordle.answer
 	var wrong := ""
@@ -1267,8 +1132,6 @@ func _seed_ui(size: Vector2i) -> void:
 	_check(where + "the Next button deals the next word at once", app.wordle.answer == deck.answer and app.wordle.answer != gone and app.seeds.count("wordle") == 3)
 	# a restart resumes the unsolved puzzles and moves on from the saved counters
 	var sudoku_before: PackedInt32Array = app.game.givens
-	var hive_found: Array[String] = [app.bee.possible[0]]
-	app.bee.submit(hive_found[0])
 	app.mini.type_letter(app.mini.grid[app.mini.cell])
 	app.game.save()
 	app.mini.save()
@@ -1280,9 +1143,8 @@ func _seed_ui(size: Vector2i) -> void:
 	await process_frame
 	app = await _open()
 	_check(where + "a restart opens on the picker with the same seed and counters", _only(app, "HomeScreen") and app.seeds.code == seed_code and app.seeds.counts == counts)
-	_check(where + "a restart resumes each unsolved puzzle", app.game.givens == sudoku_before and app.wordle.answer == open_answer and app.bee.found == hive_found and app.mini.letters == mini_letters and app.mini.value == cross.value and app.mini.number == 2)
+	_check(where + "a restart resumes each unsolved puzzle", app.game.givens == sudoku_before and app.wordle.answer == open_answer and app.mini.letters == mini_letters and app.mini.value == cross.value and app.mini.number == 2)
 	app._game_chosen("wordle")
-	app._game_chosen("bee")
 	_check(where + "opening a game in progress deals nothing", app.seeds.counts == counts and app.wordle.answer == open_answer)
 	app.next_delay = 0.0
 	app.wordle.guess(app.wordle.answer)
@@ -1311,7 +1173,7 @@ func _seed_ui(size: Vector2i) -> void:
 	_check(where + "changing the seed asks first while a game is under way", app.seeds.code == old_seed and seed_screen._message.text != "")
 	seed_screen._new()
 	_check(where + "pressing again changes it", app.seeds.code != old_seed)
-	_check(where + "a new seed clears every game and counter", app.seeds.counts.is_empty() and not app.game.in_progress() and app.wordle.answer == "" and app.bee.center == "" and app.tiles.grid.is_empty() and not app.mini.in_progress() and app.mini.number == 1)
+	_check(where + "a new seed clears every game and counter", app.seeds.counts.is_empty() and not app.game.in_progress() and app.wordle.answer == "" and app.tiles.grid.is_empty() and not app.mini.in_progress() and app.mini.number == 1)
 	app._set_seed("001234")
 	app._game_chosen("wordle")
 	deck.new_game(SharedSeed.sequence(number, "wordle", 0))
@@ -1323,7 +1185,6 @@ func _seed_ui(size: Vector2i) -> void:
 	SeedState.save_path = ""
 	Game.save_path = ""
 	Wordle.save_path = ""
-	Bee.save_path = ""
 	Tiles.save_path = ""
 	Mini.save_path = ""
 
@@ -1394,40 +1255,6 @@ func _fit_ui(size: Vector2i) -> void:
 	var key: Vector2 = ws.key_size(true)
 	_check(where + "stacked Word Guess keys are a tenth of the window tall, or 44 points (%s)" % key, ws.wide() or key.y >= minf(minf(0.1 * size.y, 1.5 * key.x), 44 * Style.scale()) - 0.5)
 	_check(where + "Word Guess tiles grow with the window, beside or above the keyboard (tile %.0f, uses %s)" % [tiles[0].size.x, board.merge(kb).size], window.encloses(board.merge(kb)) and tiles[0].size.x >= short / (14 if ws.wide() else 12) and not board.intersects(kb) and kb.position.y > ws.bar_height() and maxf(board.merge(kb).size.x / size.x, board.merge(kb).size.y / size.y) >= 0.75)
-	var bs: Control = app.get_node("BeeScreen")
-	app._game_chosen("bee")
-	bs._layout()
-	var hits: Array = []
-	for h: Array in bs._hits.slice(2):
-		hits.append(h[0])
-	var comb := hits.slice(0, 7)
-	var buttons := hits.slice(7)
-	_check(where + "the Word Hive grows with the window and keeps its buttons tall (radius %.0f, buttons %s)" % [bs._radius, buttons[0]], window.encloses(_union(hits).merge(bs._list)) and bs._radius >= short / (15 if least else 12) and buttons[0].size.y >= touch and not _overlaps(comb, buttons) and not _overlaps(comb + buttons, [bs._list, bs._bar]))
-	var whole := true
-	for k in 3:
-		var b: Rect2 = buttons[k]
-		whole = whole and Style.strong_width(["Delete", "Shuffle", "Enter"][k], minf(Style.px(bs, &"label"), 0.5 * b.size.y)) <= 0.86 * b.size.x
-	_check(where + "the Word Hive buttons show whole labels", whole)
-	var lines: Array = bs.rules_lines()
-	var ranked := lines.filter(func(l: Array) -> bool: return l[2] != "")
-	var inside_list := lines.all(func(l: Array) -> bool: return l[1] + 0.7 * l[3] <= bs._list.end.y and Style.width(l[0], l[3]) <= bs._list.size.x + 0.5)
-	_check(where + "a fresh Word Hive shows the rules where the found words go", app.bee.found.is_empty() and not lines.is_empty() and inside_list and (size.x < 1.2 * size.y or " ".join(lines.slice(0, lines.size() - ranked.size()).map(func(l: Array) -> String: return l[0])) == " ".join(bs.RULES)))
-	if size.x >= 1.2 * size.y and size.y >= 600:
-		_check(where + "a fresh wide Word Hive also lists the points each rank needs (%d ranks, to y %.0f of %.0f)" % [ranked.size(), lines[-1][1], bs._list.end.y], ranked.size() == Bee.RANKS.size() - 1 and ranked[-1][2] == str(app.bee.total))
-	var said := true
-	for text in ["Not a letter of the hive.", "Missing the middle letter.", "Not in the word list.", "Already found.", "Pangram! +14"]:
-		said = said and Style.width(text, Style.px(bs, &"body")) <= bs._say_w
-	_check(where + "every Word Hive message fits whole", said)
-	for w: String in app.bee.possible:
-		app.bee.submit(w)
-	var shown: Dictionary = bs.found_places()
-	var inside := true
-	for place: Array in shown["words"]:
-		inside = inside and bs._list.grow(0.5).encloses(Rect2(place[1], place[2] - 0.5 * Style.px(bs, &"body"), Style.width(place[0], Style.px(bs, &"body")), Style.px(bs, &"body")))
-	var hidden: int = app.bee.found.size() - shown["words"].size()
-	var more_end: float = shown["more_at"].x + Style.width(shown["more"], Style.px(bs, &"small"))
-	_check(where + "every found word is shown or counted in +N more (%d shown, %s)" % [shown["words"].size(), shown["more"]], inside and not shown["words"].is_empty() and (shown["more"] == ("+%d more" % hidden if hidden > 0 else "")) and more_end <= bs._list.end.x + 0.5)
-	app.bee.clear()
 	var ts: Control = app.get_node("TilesScreen")
 	app._game_chosen("tiles")
 	var square: Rect2 = ts.board_rect()
@@ -1436,7 +1263,7 @@ func _fit_ui(size: Vector2i) -> void:
 	app._game_chosen("mini")
 	kb = ms.keyboard_rect()
 	var grid := Rect2(ms._origin, Vector2.ONE * ms._side)
-	_check(where + "the Mini Crossword grid grows with the window, clear of the clue and keyboard (%s, clue %s, keys %s)" % [grid, ms._clue, kb], window.encloses(grid.merge(ms._clue).merge(kb)) and grid.size.x >= (0.42 if least else 0.5 if size.x >= 1.6 * size.y else 0.55) * short and not _overlaps([grid, ms._clue], [kb]) and not grid.intersects(ms._clue) and grid.position.y > ms.bar_height())
+	_check(where + "the Tiny Crossword grid grows with the window, clear of the clue and keyboard (%s, clue %s, keys %s)" % [grid, ms._clue, kb], window.encloses(grid.merge(ms._clue).merge(kb)) and grid.size.x >= (0.42 if least else 0.5 if size.x >= 1.6 * size.y else 0.55) * short and not _overlaps([grid, ms._clue], [kb]) and not grid.intersects(ms._clue) and grid.position.y > ms.bar_height())
 	await _history_fit(app, where, window, touch)
 	app._open_seed()
 	await process_frame
@@ -1512,10 +1339,9 @@ func _resize_ui() -> void:
 	var app := await _open()
 	root.min_size = Vector2i.ZERO
 	var ws: Control = app.get_node("WordleScreen")
-	var bs: Control = app.get_node("BeeScreen")
 	var ms: Control = app.get_node("MiniScreen")
 	var play: Control = app.get_node("PlayScreen")
-	var landed := {"Word Guess keys": 0, "Word Hive letters and Delete": 0, "Mini squares and keys": 0, "Sudoku squares and keys": 0}
+	var landed := {"Word Guess keys": 0, "Mini squares and keys": 0, "Sudoku squares and keys": 0}
 	for size: Vector2i in chain:
 		root.size = size
 		app._game_chosen("wordle")
@@ -1527,17 +1353,6 @@ func _resize_ui() -> void:
 		if ws.typed == "qazm":
 			landed["Word Guess keys"] += 1
 		ws.typed = ""
-		app._game_chosen("bee")
-		await process_frame
-		bs.typed = ""
-		var first: String = app.bee.center
-		var second: String = app.bee.outer[2]
-		_click(bs, bs.hit_rect(first).get_center())
-		_click(bs, bs.hit_rect(second).get_center())
-		_click(bs, bs.hit_rect(&"delete").get_center())
-		if bs.typed == first:
-			landed["Word Hive letters and Delete"] += 1
-		bs.typed = ""
 		app._game_chosen("mini")
 		await process_frame
 		var cell := -1
@@ -1651,22 +1466,6 @@ func _history_core() -> void:
 	_check("history: a Word Guess dropped after a guess is kept as given up", w.history.size() == 3 and w.history[-1]["state"] == "gave_up" and w.history[-1]["tone"] == Edition.TONE and w.history[-1]["guesses"].size() == 1)
 	w.clear()
 	_check("history: clearing an untouched Word Guess adds nothing", w.history.size() == 3)
-	# Word Hive
-	var b := Bee.new()
-	b.new_game(31, origin)
-	b.submit(b.possible[0])
-	_check("history: a Word Hive in progress is not in history", b.history.is_empty())
-	for word in b.possible:
-		b.submit(word)
-	e = b.history[-1] if not b.history.is_empty() else {}
-	_check("history: a complete Word Hive keeps its letters, found words and full list", b.history.size() == 1 and e["state"] == "solved" and e["found"] == e["possible"] and e["center"] == b.center and e["outer"] == Array(b.outer) and e["score"] == b.total and e["total"] == b.total and e["rank"] == "Complete")
-	var list := b.possible.duplicate()
-	b.new_game(32, origin)
-	b.submit(b.possible[2])
-	var puzzle := b.possible.duplicate()
-	b.new_game(33, origin)
-	e = b.history[-1]
-	_check("history: a Word Hive dropped with words found is kept as given up with the full list", b.history.size() == 2 and e["state"] == "gave_up" and e["found"].size() == 1 and e["possible"] == Array(puzzle) and e["score"] < e["total"] and list.size() > 0)
 	# 2048
 	var t := Tiles.new()
 	t.new_game("", 41, origin)
@@ -1682,19 +1481,19 @@ func _history_core() -> void:
 	t.new_game("", 44, origin)
 	t.new_game("", 45, origin)
 	_check("history: an untouched 2048 dropped is not kept", t.history.size() == 2)
-	# Mini Crossword
+	# Tiny Crossword
 	var m := Mini.new()
 	m.seed_code = "123456"
 	m.load_puzzle(15, 4)
 	m.type_letter(m.grid[0])
-	_check("history: a Mini Crossword in progress is not in history", m.history.is_empty())
+	_check("history: a Tiny Crossword in progress is not in history", m.history.is_empty())
 	_solve_mini(m)
 	e = m.history[-1] if not m.history.is_empty() else {}
-	_check("history: a solved Mini Crossword keeps its grid, deck and number", m.solved() and m.history.size() == 1 and e["state"] == "solved" and e["grid"] == m.grid and e["tone"] == Edition.TONE and e["origin"] == {"seed": "123456", "n": 4} and e["started"] > 0)
+	_check("history: a solved Tiny Crossword keeps its grid, deck and number", m.solved() and m.history.size() == 1 and e["state"] == "solved" and e["grid"] == m.grid and e["tone"] == Edition.TONE and e["origin"] == {"seed": "123456", "n": 4} and e["started"] > 0)
 	m.type_letter("a")
 	m.select(0)
 	m.type_letter(m.grid[0])
-	_check("history: typing on a solved Mini Crossword adds nothing", m.history.size() == 1)
+	_check("history: typing on a solved Tiny Crossword adds nothing", m.history.size() == 1)
 	_history_replay()
 	_history_saves()
 
@@ -1720,13 +1519,6 @@ func _history_replay() -> void:
 	_check("history: the same Word Guess dealt again hides the entry with its answer", w.answer == answer and w.history.size() == 1 and w.history[-1]["answer"] == answer and w.shown_history().is_empty())
 	w.new_game(32, origin)
 	_check("history: an untouched replay dropped shows the old entry again", w.shown_history().size() == 1)
-	var b := Bee.new()
-	b.new_game(31, origin)
-	var hive := b.center + "".join(b.outer)
-	b.submit(b.possible[0])
-	b.clear()
-	b.new_game(31, origin)
-	_check("history: the same Word Hive dealt again hides the entry with its word list", b.center + "".join(b.outer) == hive and b.history.size() == 1 and b.shown_history().is_empty())
 	var t := Tiles.new()
 	t.new_game("", 31, origin)
 	t.grid.assign([2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
@@ -1749,7 +1541,6 @@ func _history_saves() -> void:
 	# Round trip: each model saves its history and restores it.
 	Game.save_path = _path + ".hg"
 	Wordle.save_path = _path + ".hw"
-	Bee.save_path = _path + ".hb"
 	Tiles.save_path = _path + ".ht"
 	Mini.save_path = _path + ".hm"
 	var g := Game.new()
@@ -1760,10 +1551,6 @@ func _history_saves() -> void:
 	w.new_game(21, origin)
 	w.guess(w.answer)
 	w.new_game(22, origin)
-	var b := Bee.new()
-	b.new_game(31, origin)
-	for word in b.possible:
-		b.submit(word)
 	var t := Tiles.new()
 	t.new_game("", 41, origin)
 	_play_out(t)
@@ -1771,7 +1558,7 @@ func _history_saves() -> void:
 	m.seed_code = "123456"
 	m.load_puzzle(5, 3)
 	_solve_mini(m)
-	_check("history: every game saves its history and restores it", Game.restore().history == g.history and Wordle.restore().history == w.history and Bee.restore().history == b.history and Tiles.restore().history == t.history and _mini_history_back() == m.history and not g.history.is_empty() and not m.history.is_empty())
+	_check("history: every game saves its history and restores it", Game.restore().history == g.history and Wordle.restore().history == w.history and Tiles.restore().history == t.history and _mini_history_back() == m.history and not g.history.is_empty() and not m.history.is_empty())
 	var back := Wordle.restore()
 	_check("history: a restored Word Guess goes on with its puzzle and adds no copy of it", back.answer == w.answer and back.origin == origin and back.history.size() == 1 and back.started == w.started)
 	var won := Wordle.new()
@@ -1783,12 +1570,11 @@ func _history_saves() -> void:
 	_check("history: a finished puzzle restored is not logged a second time", again.history.size() == 1 and Wordle.restore().history.size() == 1)
 	# Mini: a new seed wipes the letters but keeps the history.
 	Mini.wipe()
-	_check("history: a new seed wipes Mini Crossword letters but keeps its history", _mini_history_back() == m.history and not FileAccess.get_file_as_string(Mini.save_path).contains("letters"))
+	_check("history: a new seed wipes Tiny Crossword letters but keeps its history", _mini_history_back() == m.history and not FileAccess.get_file_as_string(Mini.save_path).contains("letters"))
 	# Old saves carry no history and load as an empty list.
 	var legacy := {
 		Game.save_path: {"level": "Easy", "givens": Array(g.givens), "grid": Array(g.grid), "notes": Array(g.notes)},
 		Wordle.save_path: {"tone": Edition.TONE, "answer": "crane", "guesses": ["slate"]},
-		Bee.save_path: {"tone": Edition.TONE, "center": b.center, "outer": Array(b.outer), "found": []},
 		Tiles.save_path: {"grid": [2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "score": 4, "best": 8},
 	}
 	for path: String in legacy:
@@ -1797,16 +1583,15 @@ func _history_saves() -> void:
 		file.close()
 	var old_game := Game.restore()
 	var old_wordle := Wordle.restore()
-	var old_bee := Bee.restore()
 	var old_tiles := Tiles.restore()
-	_check("history: old saves without history load with an empty history", old_game.history.is_empty() and not old_game.givens.is_empty() and old_wordle.history.is_empty() and old_wordle.answer == "crane" and old_bee.history.is_empty() and old_bee.center == b.center and old_tiles.history.is_empty() and old_tiles.score == 4)
+	_check("history: old saves without history load with an empty history", old_game.history.is_empty() and not old_game.givens.is_empty() and old_wordle.history.is_empty() and old_wordle.answer == "crane" and old_tiles.history.is_empty() and old_tiles.score == 4)
 	_check("history: an old save still has no origin or start time", old_wordle.origin.is_empty() and old_wordle.started == 0)
 	var file := FileAccess.open(Mini.save_path, FileAccess.WRITE)
 	file.store_string("[%s]\npuzzle=15\nletters=\"%s\"\n" % [Edition.TONE, ".".repeat(25)])
 	file.close()
 	var old_mini := Mini.new()
 	old_mini.load_puzzle(15, 2)
-	_check("history: an old Mini Crossword save without history loads with an empty history", old_mini.history.is_empty())
+	_check("history: an old Tiny Crossword save without history loads with an empty history", old_mini.history.is_empty())
 	# Damaged history: bad entries are dropped, the live puzzle loads.
 	var good := Wordle.restore()
 	good.new_game(5, origin)
@@ -1851,15 +1636,14 @@ func _history_saves() -> void:
 	file.close()
 	var trimmed := Wordle.restore()
 	_check("history: an over-long saved history loads as its newest %d" % History.CAP, trimmed.history.size() == History.CAP and trimmed.history[-1]["origin"]["n"] == History.CAP + 30 and trimmed.history[0]["origin"]["n"] == 31)
-	for path: String in [Game.save_path, Wordle.save_path, Bee.save_path, Tiles.save_path, Mini.save_path]:
+	for path: String in [Game.save_path, Wordle.save_path, Tiles.save_path, Mini.save_path]:
 		DirAccess.remove_absolute(path)
 	Game.save_path = ""
 	Wordle.save_path = ""
-	Bee.save_path = ""
 	Tiles.save_path = ""
 	Mini.save_path = ""
 
-# The Mini Crossword history as another Mini loads it from the save.
+# The Tiny Crossword history as another Mini loads it from the save.
 func _mini_history_back() -> Array:
 	var m := Mini.new()
 	m.load_puzzle(1, 1)
@@ -1882,13 +1666,6 @@ func _fill_history(app: Control) -> void:
 	w.new_game(2, origin)
 	w.guess(Words.wordle_answers()[0] if Words.wordle_answers()[0] != w.answer else Words.wordle_answers()[1])
 	w.new_game(3, {"seed": "123456", "n": 3})
-	var b: Bee = app.bee
-	b.new_game(1, origin)
-	for word in b.possible:
-		b.submit(word)
-	b.new_game(2, origin)
-	b.submit(b.possible[0])
-	b.new_game(3, {"seed": "123456", "n": 3})
 	var t: Tiles = app.tiles
 	t.new_game("", 1, origin)
 	_play_out(t)
@@ -1905,7 +1682,7 @@ func _fill_history(app: Control) -> void:
 	m.load_puzzle(3, 3)
 	m.type_letter(m.grid[0])
 
-const _SCREENS := {"sudoku": "PlayScreen", "wordle": "WordleScreen", "bee": "BeeScreen", "tiles": "TilesScreen", "mini": "MiniScreen"}
+const _SCREENS := {"sudoku": "PlayScreen", "wordle": "WordleScreen", "tiles": "TilesScreen", "mini": "MiniScreen"}
 
 ## The control that opens the history from game `id`'s screen, as a point to click.
 func _history_click(app: Control, id: String) -> void:
@@ -1934,12 +1711,12 @@ func _history_ui(size: Vector2i) -> void:
 		_key(KEY_ESCAPE)
 		_check(where + "%s: Escape returns to the current puzzle" % id, _only(app, _SCREENS[id]))
 	_fill_history(app)
-	var current := {"sudoku": app.game.givens, "wordle": app.wordle.answer, "bee": Array(app.bee.possible), "tiles": Array(app.tiles.grid), "mini": app.mini.grid}
+	var current := {"sudoku": app.game.givens, "wordle": app.wordle.answer, "tiles": Array(app.tiles.grid), "mini": app.mini.grid}
 	for id: String in _SCREENS:
 		app._game_chosen(id)
 		if id == "sudoku":
 			_check(where + "sudoku: the puzzle in progress is shown on its own screen", _only(app, "PlayScreen"))
-		var model: Object = {"sudoku": app.game, "wordle": app.wordle, "bee": app.bee, "tiles": app.tiles, "mini": app.mini}[id]
+		var model: Object = {"sudoku": app.game, "wordle": app.wordle, "tiles": app.tiles, "mini": app.mini}[id]
 		var list: Array = model.history
 		var before: Array = list.duplicate()
 		_history_click(app, id)
@@ -1970,7 +1747,6 @@ func _history_ui(size: Vector2i) -> void:
 			match id:
 				"sudoku": leaked = leaked or e["givens"] == History.digits(current["sudoku"])
 				"wordle": leaked = leaked or e["answer"] == current["wordle"]
-				"bee": leaked = leaked or e["possible"] == current["bee"]
 				"tiles": leaked = leaked or e["grid"] == current["tiles"]
 				"mini": leaked = leaked or e["grid"] == current["mini"]
 		_check(where + "%s: stepping changes no game and shows no puzzle in progress" % id, model.history == before and not leaked)
@@ -1996,7 +1772,7 @@ func _history_ui(size: Vector2i) -> void:
 	_key(KEY_5)
 	_check(where + "arrow and digit keys in the Sudoku history change no selection or entry", play.selected == -1 and app.game.grid == app.game.givens)
 	_key(KEY_ESCAPE)
-	_check(where + "the games go on after the history", app.wordle.answer == current["wordle"] and Array(app.bee.possible) == current["bee"] and Array(app.tiles.grid) == current["tiles"] and app.mini.grid == current["mini"])
+	_check(where + "the games go on after the history", app.wordle.answer == current["wordle"] and Array(app.tiles.grid) == current["tiles"] and app.mini.grid == current["mini"])
 	# What it says about a puzzle.
 	var info: Dictionary = history.describe("wordle", app.wordle.history[-2])
 	var decks := func(details: Array) -> Array: return details.filter(func(d: Variant) -> bool: return String(d).ends_with(" deck"))

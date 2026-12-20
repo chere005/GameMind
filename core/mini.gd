@@ -1,4 +1,4 @@
-## Mini Crossword: a 5x5 crossword of this app's deck picked by the seed, entry selection and progress (kept per deck).
+## Tiny Crossword: a 5x5 crossword of this app's deck picked by the seed, entry selection and progress (kept per deck).
 ## A grid is 25 letters or "#" (black); its entries are the runs of 3+ letters, across ones first, numbered as in print.
 ## No nodes/ui; only App and MiniScreen call it.
 class_name Mini
