@@ -46,7 +46,7 @@ core/                rules and state; knows nothing of ui/
   shared_seed.gd     SharedSeed: seed text, `sequence(seed, game, n)` and the seeded random helpers (pure static)
   seed_state.gd      SeedState: the one seed and each game's puzzle counter, saved in user://shared-sequence.cfg
   tiles.gd           Tiles: one 2048 game: slide and merge, score, best, save/load
-  notices.gd         Notices: `text()`, the app's own notice and licence (Edition), the engine's, its components' and the fonts' licence notices (no nodes; the attribution reader and COPYRIGHT.txt)
+  notices.gd         Notices: `text()`, the app's own notice and licence (Edition), the engine's, its components' and the font and dictionary licence notices (no nodes; the attribution reader and COPYRIGHT.txt)
   history.gd         History: the capped list of finished puzzles every model keeps, entry checks, time and date text (pure static)
   lists/             tame.gd: Word Guess answers (an edition brings its own)
 LICENSE              AGPL-3.0 full text (GameMind's licence; shipped in every export)
@@ -132,4 +132,4 @@ No flash at launch: `project.godot` sets `config/project_settings_override` to `
 
 ## Licence
 
-GameMind is © 2026 Sean Cheren, licensed under the GNU Affero General Public License v3.0 or later (`LICENSE`). Every build shows that notice and the full licence first under ⓘ → Attribution and in `COPYRIGHT.txt`, with a link to this source. Sean is the only copyright holder, which lets him also publish the app under the App Store's and Google Play's terms; outside contributions are not accepted without a contributor licence agreement assigning or licensing those rights to him. An edition (an overlay) states its own notice and licence in its `core/edition.gd`.
+GameMind is © 2026 Sean Cheren, licensed under the GNU Affero General Public License v3.0 or later (`LICENSE`). Every build shows that notice and the full licence first under ⓘ → Attribution and in `COPYRIGHT.txt`, with a link to this source. Attribution includes the [English dictionary notices](../data/LICENSE-words.txt) alongside the Godot and Source Sans 3 notices. Sean is the only copyright holder, which lets him also publish the app under the App Store's and Google Play's terms; outside contributions are not accepted without a contributor licence agreement assigning or licensing those rights to him. An edition (an overlay) states its own notice and licence in its `core/edition.gd`.

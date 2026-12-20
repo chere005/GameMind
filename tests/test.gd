@@ -424,6 +424,8 @@ func _notices() -> void:
 	_check("the notices open with this app's own notice", text.begins_with(Edition.NOTICE) and (Edition.LICENSE_FILE == "" or text.contains(FileAccess.get_file_as_string(Edition.LICENSE_FILE))))
 	if Edition.NAME == "GameMind":
 		_check("GameMind's notice is AGPL-3.0-or-later with a source link and the full licence", text.contains("AGPL-3.0-or-later") and text.contains("https://github.com/chere005/GameMind") and text.contains("GNU AFFERO GENERAL PUBLIC LICENSE"))
+	var dictionary := FileAccess.get_file_as_string("res://data/LICENSE-words.txt")
+	_check("the full dictionary notices are available in Attribution and in the release notices", dictionary.contains("SCOWL") and text.contains(dictionary))
 	_check("the notices carry Godot's licence, its components and the fonts'", text.contains("Godot Engine") and text.contains("Source Sans 3") and text.contains("SIL OPEN FONT LICENSE") and text.contains("Reserved Font Name") and text.length() > 50000)
 
 # GameMind opens Info before Attribution; Escape and its button leave; it scrolls by keys and wheel.
