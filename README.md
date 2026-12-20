@@ -201,16 +201,15 @@ $G --headless --path . -s tools/notices.gd > COPYRIGHT.txt   # engine licence no
 
 **Updates (Windows, Mac and Linux; never the web build or iOS).** At launch and every 6 hours the app reads `https://seancheren.com/gamemind/release.json`. A newer version shows a small bar at the bottom, "Update to X.Y.Z", with Install and Later (Later hides it until the next launch); play is never blocked. Install downloads `SHA256SUMS.txt` and `SHA256SUMS.txt.sig`, checks the signature with the public key built into the app, downloads the setup (Windows), the zip for this Mac's architecture or the tar.gz for this Linux's, and checks its SHA-256 against the signed list. Any failure shows a short message and runs nothing. Windows then runs the setup with `/S /UPDATE` and quits; on the Mac the app unzips, checks `codesign --verify --deep --strict` and that the Team ID equals the running app's, and a detached script swaps the `.app` after the app exits (old aside, new in, old deleted; old back if anything fails) and reopens it. On Linux the app untars and a detached script copies the folder's files (`UpdateCheck.linux_plan`: binary, .desktop, icon, README, notices) in beside the old ones after the app exits, swaps them (old back if anything fails) and starts it again. Downloads sit in the user cache folder and are deleted for good afterwards. `MIND_UPDATE_FEED` points the check at another feed (tests; plain http only on 127.0.0.1). Without `data/update-key.pub.pem` in the build no update is ever offered.
 
-**The key.** The lane signs `SHA256SUMS.txt` with an RSA-3072 private key kept outside every repo: `~/.mindgames/update-key.pem` or `$MIND_UPDATE_KEY`. Create it once on the release Mac:
+**The key.** The lane signs `SHA256SUMS.txt` with the original RSA-3072 updater key in `~/.mindgames/update-key.pem` or `$MIND_UPDATE_KEY`. When moving release machines, restore the existing private key outside all repositories. The lane checks it against `data/update-key.pub.pem`. Changing that public key breaks updates for installed copies.
 
-```
-mkdir -p ~/.mindgames && chmod 700 ~/.mindgames
-openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:3072 -out ~/.mindgames/update-key.pem && chmod 600 ~/.mindgames/update-key.pem
-openssl pkey -in ~/.mindgames/update-key.pem -pubout -out data/update-key.pub.pem   # commit this file
-```
-
-`tools/dtp.sh` stops with these steps when the key is missing or does not match the committed public key, and it needs `makensis` (`brew install makensis`). Losing the key means shipping a new public key in a build by hand; apps already installed cannot update to it. Signing is `openssl dgst -sha256 -sign key SHA256SUMS.txt`; the app verifies PKCS#1 v1.5 SHA-256.
 ## Release
+
+Run `tools/dtp.sh --check-signing` on any branch to check the Keychain, read notarization history and compare the updater key before building. This performs no signing, upload or deployment. Add `--edition <overlay>` for an edition. Private editions only require the Mac identity.
+
+`tools/signing.sh` selects one valid Developer ID Application certificate. Pin its fingerprint or full name with `MIND_SIGN_IDENTITY` (then `CODESIGN_IDENTITY`, then `MAC_SIGN_IDENTITY` in priority order). Selection must be unique and match `APPLE_TEAM_ID` when set. Both Mac downloads and the local universal build use the same fingerprint. The iOS build inherits the team and uses Apple Development. Set `MIND_BUILD_AREA` to the mounted APFS build volume for Xcode if it differs from the default.
+
+Both downloads use the same notarytool Keychain profile (`MIND_NOTARY_PROFILE`, then `NOTARY_PROFILE`, default `DisplayMind`). The lane validates each stapled ticket and checks the signature before packaging. `tests/signing.sh` exercises selection and preflight with local fixtures.
 
 `tools/dtp.sh [--edition <overlay>]` (GameMind without one), from a clean `main` (and a clean overlay). Bump `config/version` in `project.godot` first (every release is a minor: `x.y.0`); the tag is that version. The lane stages the app with `tools/stage.py` in a temp folder and does every step below from the stage, which it deletes at the end; a stage with `tests/edition.gd` (an edition's own checks) runs that too. Only the GameMind run tags and pushes. An edition ships the same version from the same `main` to its own slug and `/Applications/<Name>.app`. A private edition (`"private": true` in its `edition.json`, which also removes `data/update-key.pub.pem` so the updater never fetches anything) publishes nothing: no web build, downloads, feed or installers row; it installs `/Applications/<Name>.app` and the iPhone app and tags its overlay repo with the version.
 

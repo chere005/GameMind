@@ -10,7 +10,11 @@ here=$PWD
 cd "$(dirname "$0")/.."
 
 godot=${GODOT:-/Applications/Godot.app/Contents/MacOS/Godot}
-area=$HOME/Library/Developer/ClaudeDev
+area=${MIND_BUILD_AREA:-$HOME/Library/Developer/ClaudeDev}
+. tools/signing.sh
+if [ -z "${APPLE_TEAM_ID:-}" ]; then select_developer_id; fi
+team=$APPLE_TEAM_ID
+[[ "$team" =~ ^[A-Z0-9]{10}$ ]] || { echo "Invalid APPLE_TEAM_ID" >&2; exit 1; }
 
 overlay= patch_only=0 args=()
 while [ $# -gt 0 ]; do
@@ -27,7 +31,7 @@ dir=${args[0]:-$area/$edition/ios}
 case "$dir" in /*) ;; *) dir=$here/$dir ;; esac  # the export runs from the stage
 
 if [ -z "${args[0]:-}" ]; then
-  mount | grep -q " on $area (apfs" || { echo "ClaudeDev build image is not mounted at $area" >&2; exit 1; }
+  mount | grep -q " on $area (apfs" || { echo "APFS build image is not mounted at $area" >&2; exit 1; }
 fi
 
 echo "== stage $edition"
@@ -41,8 +45,6 @@ grep -q "^config/name=\"$edition\"$" project.godot || { echo "this project is no
 echo "== export"
 rm -rf "$dir/$edition" "$dir/$edition.xcodeproj" && mkdir -p "$dir"
 # The team id is not in the repo: the iOS preset gets it for this export only, then is put back.
-team=${APPLE_TEAM_ID:-$(security find-identity -v -p codesigning | sed -n 's/.*"Developer ID Application: .* (\([A-Z0-9]\{10\}\))".*/\1/p' | head -1)}
-[ -n "$team" ] || { echo "no Apple team id: set APPLE_TEAM_ID or install the Developer ID certificate" >&2; exit 1; }
 presets=$(mktemp)
 cp export_presets.cfg "$presets"
 trap 'rm -f "$presets"; rm -rf "$proj_root"' EXIT
