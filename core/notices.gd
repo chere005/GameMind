@@ -2,9 +2,12 @@
 ## Shown on the Licences screen and written to COPYRIGHT.txt by tools/notices.gd.
 class_name Notices
 
-## All notices as one text: engine licence, each third-party component, each licence text, then fonts/<part>.ttf's.
+## All notices as one text: this app's own notice (Edition.NOTICE) and licence, then the engine licence, each third-party component, each licence text, then fonts/<part>.ttf's.
 static func text() -> String:
-	var out := PackedStringArray([Engine.get_license_text()])
+	var out := PackedStringArray([Edition.NOTICE])
+	if Edition.LICENSE_FILE != "":
+		out.append("\n" + FileAccess.get_file_as_string(Edition.LICENSE_FILE))
+	out.append("\n== Godot Engine\n" + Engine.get_license_text())
 	for component: Dictionary in Engine.get_copyright_info():
 		out.append("\n== " + component["name"])
 		for part: Dictionary in component["parts"]:

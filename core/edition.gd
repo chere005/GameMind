@@ -4,6 +4,9 @@ class_name Edition
 
 const NAME := "GameMind"
 const TONE := "tame"
+## This app's own copyright and licence, first in Notices.text(); LICENSE_FILE is its licence's full text ("" for none).
+const NOTICE := "GameMind © 2026 Sean Cheren. Licensed under the GNU Affero General Public License v3.0 or later (AGPL-3.0-or-later); the full text follows.\nSource code: https://github.com/chere005/GameMind"
+const LICENSE_FILE := "res://LICENSE"
 ## The update feed UpdateCheck derives from config/name (tests check that they agree).
 const FEED := "https://seancheren.com/gamemind/downloads/release.json"
 ## Word Guess answers of TONE.

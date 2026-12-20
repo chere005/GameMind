@@ -53,7 +53,7 @@ func label(k: int) -> String:
 func label_px(k: int) -> float:
 	var r := key_rects()[k]
 	var px := minf(Style.px(self, &"label"), 0.45 * r.size.y)
-	return minf(px, px * 0.88 * r.size.x / maxf(1.0, Style.strong_width(label(k), px)))
+	return floorf(minf(px, px * 0.88 * r.size.x / maxf(1.0, Style.strong_width(label(k), px))))  # drawn at a whole size
 
 ## In _IDS order; for drawing and hit-testing.
 func key_rects() -> Array[Rect2]:
