@@ -71,6 +71,7 @@ check "dtp: exports both Linux presets" 'grep -q -- "--export-release Linux \"bu
 check "dtp: packages and verifies each Linux arch" 'grep -q "for arch in x86_64 arm64; do" tools/dtp.sh && grep -q "tools/linux.sh package \"\$name\"" tools/dtp.sh && grep -q "tools/linux.sh verify" tools/dtp.sh'
 check "dtp: GameMind by default, an edition from --edition <overlay>, each from its own stage" 'grep -q -- "--edition) \[ -d" tools/dtp.sh && grep -q "tools/stage.py --info \${overlay:+--edition \"\$overlay\"}" tools/dtp.sh && grep -q "tools/stage.py \${overlay:+--edition \"\$overlay\"} \"\$proj_root/\$name\"" tools/dtp.sh'
 check "dtp: only the GameMind run tags and pushes" 'grep -B3 "git tag \"\$version\"" tools/dtp.sh | grep -q "if \[ -z \"\$overlay\" \]; then"'
+check "dtp: a private edition publishes nothing and tags only its overlay" 'grep -q "\"private\", False" tools/dtp.sh && grep -q "private edition: no downloads, no publish" tools/dtp.sh && grep -q "git -C \"\$overlay\" tag \"\$version\"" tools/dtp.sh'
 check "dtp: runs an edition's own tests when the stage has them" 'grep -q "tests/edition.gd" tools/dtp.sh'
 check "ios: takes an overlay, stages it, checks the export-compliance key" 'grep -q -- "--edition) \[ -d" tools/ios.sh && grep -q "tools/stage.py \${overlay:+--edition \"\$overlay\"}" tools/ios.sh && grep -q "ITSAppUsesNonExemptEncryption" tools/ios.sh'
 check "stage: GameMind by default (checkout only: a stage has no stage.py)" '[ ! -f tools/stage.py ] || [ "$(python3 -I tools/stage.py --info)" = "GameMind gamemind com.seancheren.sudokumind" ]'

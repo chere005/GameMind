@@ -56,8 +56,8 @@ func _ready() -> void:
 	if env != "":
 		feed = env
 		_loose = true
-	if not UpdateCheck.supported(os_name) or DisplayServer.get_name() == "headless":
-		return  # web, iOS, tests: never
+	if not UpdateCheck.supported(os_name) or DisplayServer.get_name() == "headless" or UpdateCheck.public_key() == "":
+		return  # web, iOS, tests, and builds without the key (a private edition): never
 	wipe(cache_dir)  # what an earlier update left (a running setup is skipped, the next launch gets it)
 	if automatic:
 		var timer := Timer.new()

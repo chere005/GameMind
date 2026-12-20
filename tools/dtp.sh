@@ -7,7 +7,7 @@
 # and the update signing key (default ~/.mindgames/update-key.pem or $MIND_UPDATE_KEY; README: Updates).
 # Downloads + release.json (read by the seancheren.com installers page) sit in /<slug>/downloads/ (slug: gamemind, or
 # the overlay's edition.json); GitHub serves none. Only the GameMind run tags and pushes; an edition ships the same
-# version from the same main (and a clean overlay).
+# version from the same main (and a clean overlay). A private edition publishes nothing and tags its overlay.
 # Rollback: restore /home/protected/<slug>-previous-<version> to /home/public/<slug>.
 set -euo pipefail
 
@@ -19,6 +19,12 @@ case "${1:-}" in
 esac
 cd "$(dirname "$0")/.."
 read -r name slug bundle < <(python3 -I tools/stage.py --info ${overlay:+--edition "$overlay"})
+# A private edition ("private": true in edition.json) is never published: no web build, downloads, feed or
+# installers row; it is built, installed here and on the phone, and its overlay repo gets the tag.
+private=0
+if [ -n "$overlay" ]; then
+  private=$(python3 -I -c 'import json, sys; print(int(bool(json.load(open(sys.argv[1])).get("private", False))))' "$overlay/edition.json")
+fi
 [ -n "$bundle" ] || { echo "no edition settings" >&2; exit 1; }
 
 godot=${GODOT:-/Applications/Godot.app/Contents/MacOS/Godot}
@@ -35,6 +41,9 @@ version=$(sed -n 's/^config\/version="\(.*\)"$/\1/p' project.godot)
 [ "$(git branch --show-current)" = main ] || { echo "release from main" >&2; exit 1; }
 [ -z "$(git status --porcelain)" ] || { echo "commit or remove local changes first" >&2; exit 1; }
 [ -z "$overlay" ] || [ -z "$(git -C "$overlay" status --porcelain)" ] || { echo "commit or remove the overlay's local changes first" >&2; exit 1; }
+if [ "$private" = 1 ] && git -C "$overlay" rev-parse -q --verify "refs/tags/$version" >/dev/null; then
+  echo "$name $version is already tagged in the overlay: bump config/version" >&2; exit 1
+fi
 if [ -z "$overlay" ] && git rev-parse -q --verify "refs/tags/$version" >/dev/null; then
   echo "$version is already tagged: bump config/version" >&2; exit 1
 fi
@@ -110,8 +119,12 @@ lipo "$app/Contents/MacOS/$name" -verify_arch arm64 x86_64
 codesign --force --options runtime --timestamp --sign "$identity" "$app"
 codesign --verify --deep --strict "$app"
 
-echo "== downloads"
 dl=build/web/downloads
+if [ "$private" = 1 ]; then
+  echo "== private edition: no downloads, no publish"
+  test ! -e data/update-key.pub.pem || { echo "a private edition must not ship the update key (edition.json remove)" >&2; exit 1; }
+else
+echo "== downloads"
 # One signed app per arch, cut from the universal build.
 for arch in arm64 x86_64; do
   thin=build/mac-$arch/$name.app
@@ -185,6 +198,7 @@ for f in "$dl"/*; do
 done
 
 ssh -o BatchMode=yes "$host" 'touch /home/protected/installers-refresh'
+fi
 
 echo "== install /Applications/$name.app"
 # Replace only the puzzle bundle. An unrelated app can share a display name.
@@ -218,8 +232,15 @@ if [ -z "$overlay" ]; then
   echo "== tag and push $version"
   git tag "$version"
   git push --atomic origin main "$version"
+  echo "Released $name $version: $url/"
+elif [ "$private" = 1 ]; then
+  echo "== tag the overlay $version"
+  git -C "$overlay" tag "$version"
+  git -C "$overlay" push --atomic origin HEAD "$version"
+  echo "Released $name $version privately (installed here; overlay tagged $version)"
+else
+  echo "Released $name $version: $url/"
 fi
-echo "Released $name $version: $url/"
 
 echo "== iPhone"
 # Release is out; this only refreshes the phone. Runs whenever Xcode is present; builds in the ClaudeDev image.
