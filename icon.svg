@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 96 96">
+  <!-- GameMind: two word magnets, G and M, on the plum tray. Every platform icon is made from this file. -->
+  <rect width="96" height="96" rx="20" fill="#321c51"/>
+  <g transform="rotate(-8 30 42)">
+    <rect x="12" y="24" width="36" height="36" rx="4" fill="#fffbff"/>
+    <path d="M 38.7 34 C 35.7 30.5 29.1 29.5 24.9 33 C 18.9 38 19.5 47.5 25.5 51.5 C 29.1 54 35.7 53.5 39.3 50.5 V 43 H 32.1" fill="none" stroke="#26103f" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g transform="rotate(7 64 56)">
+    <rect x="46" y="38" width="36" height="36" rx="4" fill="#9463ff"/>
+    <path d="M 54 66 V 47 L 64 59 L 74 47 V 66" fill="none" stroke="#0d0418" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

@@ -1,0 +1,167 @@
+## Mini Crossword: a 5x5 crossword of this app's deck picked by the seed, entry selection and progress (kept per deck).
+## No nodes/ui; only App and MiniScreen call it.
+class_name Mini
+extends RefCounted
+
+signal changed  ## a letter was typed
+
+const START := [0,5,10,17,22,0,1,2,13,14]
+const NUMBER := [1,4,5,8,9,1,2,3,6,7]
+static var save_path := "user://mini.cfg"
+static var clues := {}
+var value := -1  ## the puzzle (SharedSeed.sequence); -1 until loaded
+var number := 1  ## 1-based puzzle number, shown only
+var tone := Edition.TONE
+var grid := ""
+var letters := ""
+var entry := 0
+var cell := 0
+var seed_code := ""  ## the seed the puzzle came from, shown in history
+var started := 0  ## unix time of the first letter of this puzzle; 0 none yet
+var history: Array = []  ## solved crosswords (older ones may be of the other deck), newest last (History), kept in save_path under [history]
+var _logged := false  ## this puzzle is in history
+
+## Forgets every saved crossword (a new seed starts over); solved ones stay in history.
+static func wipe() -> void:
+	if save_path == "" or not FileAccess.file_exists(save_path):
+		return
+	var cfg := ConfigFile.new()
+	if cfg.load(save_path) == OK and cfg.has_section("history"):
+		var kept := ConfigFile.new()
+		kept.set_value("history", "entries", cfg.get_value("history", "entries"))
+		kept.save(save_path)
+	else:
+		DirAccess.remove_absolute(save_path)
+
+## Fills `clues` (word -> clue) once.
+static func load_clues() -> void:
+	if clues.is_empty():
+		for line in FileAccess.get_file_as_string("res://data/mini.txt").split("\n",false):
+			clues[line.get_slice(" ",0)] = line.substr(line.find(" ")+1).trim_prefix("!")
+
+## This app's grid for `seed_value`, with its saved letters if they belong to it.
+func load_puzzle(seed_value: int, puzzle_number := 1) -> void:
+	tone = Edition.TONE
+	value = seed_value
+	number = puzzle_number
+	load_clues()
+	var grids := FileAccess.get_file_as_string("res://data/mini_%s.txt" % tone).split("\n",false)
+	grid = grids[seed_value % grids.size()]
+	letters = ".".repeat(25)
+	started = 0
+	var cfg := ConfigFile.new()
+	if save_path != "" and cfg.load(save_path) == OK:
+		history = History.clean(cfg.get_value("history","entries",[]),_entry_ok)
+		if cfg.get_value(tone,"puzzle",-1) == value:
+			var saved: Variant = cfg.get_value(tone,"letters","")
+			if saved is String and _fits(saved):
+				letters = saved
+				started = History.clean_time(cfg.get_value(tone,"started",0))
+	_logged = solved()
+	select_entry(0)
+
+func save() -> void:
+	if save_path == "":
+		return
+	var cfg := ConfigFile.new()
+	cfg.load(save_path)
+	cfg.set_value(tone,"puzzle",value)
+	cfg.set_value(tone,"letters",letters)
+	cfg.set_value(tone,"started",started)
+	cfg.set_value("history","entries",history)
+	cfg.save(save_path)
+
+func cells(k: int) -> Array[int]:
+	var result: Array[int] = []
+	for j in (5 if k%5 == 2 else 3):
+		result.append(START[k] + j*(1 if k<5 else 5))
+	return result
+
+func clue() -> String:
+	var word := ""
+	for i in cells(entry):
+		word += grid[i]
+	return clues[word]
+
+func select_entry(k: int) -> void:
+	entry = posmod(k,10)
+	cell = START[entry]
+	for i in cells(entry):
+		if letters[i] == ".":
+			cell = i
+			break
+
+func select(i: int) -> void:
+	var across := (entry<5) != (cell==i)
+	entry = i/5 if across else 5+i%5
+	cell = i
+
+func solved() -> bool:
+	return not grid.is_empty() and letters.replace("#",".") == grid.replace("#",".")
+
+func in_progress() -> bool:
+	return not grid.is_empty() and letters != ".".repeat(25) and not solved()
+
+func clear() -> void:
+	started = 0
+	letters = ".".repeat(25)
+	select_entry(0)
+	save()
+
+func type_letter(letter: String) -> void:
+	_type(letter)
+	if solved() and not _logged:
+		_logged = true
+		var e := History.stamp(History.SOLVED, started, {"seed": seed_code, "n": number})
+		e["tone"] = tone
+		e["grid"] = grid
+		History.add(history, e)
+		save()
+	changed.emit()
+
+## The history the history screen shows: never the crossword being played (a grid comes round again).
+func shown_history() -> Array:
+	if grid.is_empty() or solved():
+		return history
+	return History.others(history, func(e: Dictionary) -> bool: return e["grid"] == grid)
+
+static func _entry_ok(e: Dictionary) -> bool:
+	if not History.stamp_ok(e, [History.SOLVED]) or not e.get("tone") in Words.DECKS or not e.get("grid") is String or e["grid"].length() != 25:
+		return false
+	for c: String in e["grid"]:
+		if c != "#" and (c < "a" or c > "z"):
+			return false
+	return true
+
+func _fits(text: String) -> bool:
+	if text.length() != 25:
+		return false
+	for c in text:
+		if c != "." and (c < "a" or c > "z"):
+			return false
+	return true
+
+func _type(letter: String) -> void:
+	if solved():
+		return
+	if started == 0 and letter != ".":
+		started = History.now()
+	var line := cells(entry)
+	var j := line.find(cell)
+	if letter == "." and letters[cell] == "." and j>0:
+		cell = line[j-1]
+	letters[cell] = letter
+	if letter != ".":
+		for n in range(j+1,line.size()):
+			if letters[line[n]] == ".":
+				cell = line[n]
+				save()
+				return
+		if letters.contains("."):
+			for k in range(1,11):
+				for i in cells((entry+k)%10):
+					if letters[i] == ".":
+						select_entry(entry+k)
+						save()
+						return
+	save()

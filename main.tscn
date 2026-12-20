@@ -1,0 +1,68 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/app.gd" id="1"]
+[ext_resource type="Script" path="res://ui/level_screen/level_screen.gd" id="2"]
+[ext_resource type="Script" path="res://ui/play_screen/play_screen.gd" id="3"]
+[ext_resource type="Script" path="res://ui/play_screen/top_bar.gd" id="4"]
+[ext_resource type="Script" path="res://ui/play_screen/board.gd" id="5"]
+[ext_resource type="Script" path="res://ui/play_screen/keypad.gd" id="6"]
+
+[ext_resource type="Script" path="res://ui/home_screen/home_screen.gd" id="7"]
+[ext_resource type="Script" path="res://ui/wordle_screen/wordle_screen.gd" id="8"]
+[ext_resource type="Script" path="res://ui/bee_screen/bee_screen.gd" id="9"]
+[ext_resource type="Script" path="res://ui/tiles_screen/tiles_screen.gd" id="10"]
+
+[ext_resource type="Script" path="res://ui/mini_screen/mini_screen.gd" id="11"]
+
+[ext_resource type="Script" path="res://ui/seed_screen/seed_screen.gd" id="12"]
+[ext_resource type="Script" path="res://ui/updater.gd" id="13"]
+[ext_resource type="Script" path="res://ui/history_screen/history_screen.gd" id="14"]
+
+[node name="App" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("1")
+
+[node name="HomeScreen" type="Control" parent="."]
+script = ExtResource("7")
+
+[node name="LevelScreen" type="Control" parent="."]
+script = ExtResource("2")
+
+[node name="PlayScreen" type="Control" parent="."]
+script = ExtResource("3")
+
+[node name="TopBar" type="Control" parent="PlayScreen"]
+script = ExtResource("4")
+
+[node name="Board" type="Control" parent="PlayScreen"]
+script = ExtResource("5")
+
+[node name="Keypad" type="Control" parent="PlayScreen"]
+script = ExtResource("6")
+
+[node name="WordleScreen" type="Control" parent="."]
+script = ExtResource("8")
+
+[node name="BeeScreen" type="Control" parent="."]
+script = ExtResource("9")
+
+[node name="TilesScreen" type="Control" parent="."]
+script = ExtResource("10")
+
+[node name="MiniScreen" type="Control" parent="."]
+script = ExtResource("11")
+
+[node name="SeedScreen" type="Control" parent="."]
+visible = false
+script = ExtResource("12")
+
+[node name="HistoryScreen" type="Control" parent="."]
+visible = false
+script = ExtResource("14")
+
+[node name="Updater" type="Control" parent="."]
+visible = false
+script = ExtResource("13")

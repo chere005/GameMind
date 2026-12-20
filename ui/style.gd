@@ -1,0 +1,205 @@
+## Palette, type and panels.
+class_name Style
+
+static var _dark := false
+static var _palette := {}
+static var _strong := FontVariation.new()
+static var force_scale := 0.0  ## tests: display scale to lay out for (0: the screen's)
+static var force_dark := -1  ## tests: 0 light, 1 dark (-1: the system's)
+
+static func sync() -> void:
+	if force_dark >= 0:
+		set_dark(force_dark == 1)
+		return
+	var dark := DisplayServer.is_dark_mode()
+	if OS.has_feature("web"):
+		dark = bool(JavaScriptBridge.eval("matchMedia('(prefers-color-scheme: dark)').matches"))
+	set_dark(dark)
+
+static func set_dark(dark: bool) -> void:
+	if _dark == dark and not _palette.is_empty():
+		return
+	_dark = dark
+	var roles: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://palette/palette.json"))["roles"]
+	for key in roles:
+		_palette[StringName(key)] = Color(roles[key]["dark" if dark else "light"])
+	_strong.base_font = ThemeDB.fallback_font
+	_strong.variation_embolden = 0.6
+
+static func color(role: StringName) -> Color:
+	if _palette.is_empty():
+		sync()
+	return _palette[role]
+
+static func width(s: String, px: float) -> float:
+	return ThemeDB.fallback_font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, roundi(px)).x
+
+## Centred vertically by font ascent+descent so digits do not jump.
+static func text(item: CanvasItem, center: Vector2, s: String, px: float, c: Color) -> void:
+	var font := ThemeDB.fallback_font
+	var size := roundi(px)
+	var base := center + Vector2(-width(s, px) / 2, (font.get_ascent(size) - font.get_descent(size)) / 2)
+	item.draw_string(font, base, s, HORIZONTAL_ALIGNMENT_LEFT, -1, size, c)
+
+## Anti-aliased rounded rect, optional inner border.
+static func box(item: CanvasItem, r: Rect2, c: Color, radius: float, border: Color = Color.TRANSPARENT, border_px: float = 0) -> void:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = c
+	sb.border_color = border
+	sb.set_corner_radius_all(roundi(radius))
+	sb.set_border_width_all(ceili(border_px))
+	item.draw_style_box(sb, r)
+
+static func title(item: CanvasItem, at: Vector2, label: String, px: float, ink: Color, limit := INF) -> void:
+	var n := maxi(1, roundi(px))
+	var w := _strong.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, n).x
+	if w > limit:
+		n = maxi(1, floori(n * limit / w))
+		w = _strong.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, n).x
+	var base := at + Vector2(-w / 2, (_strong.get_ascent(n) - _strong.get_descent(n)) / 2)
+	item.draw_string(_strong, base, label, HORIZONTAL_ALIGNMENT_LEFT, -1, n, ink)
+
+const CAP := 0.714  ## cap height of the font as a share of its size
+
+## Cap height of text drawn at `px`.
+static func cap_height(px: float) -> float:
+	return CAP * roundi(px)
+
+## One bold letter size for a box `box` px high and `wide` px wide: cap height fills `fill` of the height, and the
+## widest capital (W) still fits `fill_w` of the width, so every letter shares the size.
+static func letter_px(box: float, wide: float, fill: float, fill_w: float) -> float:
+	var w := _strong.get_string_size("W", HORIZONTAL_ALIGNMENT_LEFT, -1, 100).x / 100.0
+	return minf(fill * box / CAP, fill_w * wide / maxf(0.1, w))
+
+## Bold capital centred on its cap height (not the line box), so tall and short letters sit optically centred.
+static func letter(item: CanvasItem, at: Vector2, label: String, px: float, ink: Color) -> void:
+	var n := maxi(1, roundi(px))
+	var w := _strong.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, n).x
+	var base := at + Vector2(-w / 2, CAP * n / 2)
+	item.draw_string(_strong, base, label, HORIZONTAL_ALIGNMENT_LEFT, -1, n, ink)
+
+static func panel(item: CanvasItem, r: Rect2, fill: Color, radius: float, edge: Color) -> void:
+	var shadow := Rect2(r.position + Vector2.DOWN * maxf(2, radius * 0.18), r.size)
+	box(item, shadow, Color(color(&"shadow"), 0.16 if _dark else 0.08), radius)
+	box(item, r, fill, radius, edge, 1)
+
+## Type scale: every string a screen draws (bars, buttons, labels, hints, messages, scores) takes one role. Its size is
+## the role's share of unit(), which comes from the window, so all screens agree and text grows from phone to TV.
+## Glyphs that fill a game piece (tiles, cells, keys, hexagons) size to their piece with letter_px() instead.
+const TYPE := {
+	&"small": 1.0,  ## captions and hints: game blurbs, deck note, Score/Best, word count
+	&"body": 1.2,  ## status lines, messages, clues, found words, questions
+	&"label": 1.35,  ## top bars and buttons
+	&"heading": 1.9,  ## screen titles
+	&"display": 2.5,  ## the app name and the seed
+}
+const WORDLE := 1.3  ## Word Guess draws its messages this much larger than body
+
+## Points to pixels: the screen's display scale (2 on Retina).
+static func scale() -> float:
+	return force_scale if force_scale > 0 else DisplayServer.screen_get_scale()
+
+## One type unit for a window of `area`: a 24th of its width or a 40th of its height, never under 15 points.
+static func unit(area: Vector2) -> float:
+	return maxf(15.0 * scale(), minf(area.x / 24.0, area.y / 40.0))
+
+## Pixel size of `role` in the window `item` is drawn in.
+static func px(item: CanvasItem, role: StringName) -> float:
+	return roundf(TYPE[role] * unit(item.get_viewport_rect().size))
+
+static func strong_width(s: String, px: float) -> float:
+	return _strong.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(1, roundi(px))).x
+
+static func _width(s: String, px: float, bold: bool) -> float:
+	return strong_width(s, px) if bold else width(s, px)
+
+## `s` cut at the end with … so it fits `limit`.
+static func clip(s: String, px: float, limit: float, bold := false) -> String:
+	if _width(s, px, bold) <= limit:
+		return s
+	var n := s.length()
+	while n > 1 and _width(s.substr(0, n).strip_edges() + "…", px, bold) > limit:
+		n -= 1
+	return s.substr(0, n).strip_edges() + "…"
+
+## Words of `s` in lines no wider than `limit` (a single long word keeps its own line).
+static func wrap_lines(s: String, px: float, limit: float, bold := false) -> PackedStringArray:
+	var out := PackedStringArray()
+	var line := ""
+	for word in s.split(" ", false):
+		var next := word if line == "" else line + " " + word
+		if line != "" and _width(next, px, bold) > limit:
+			out.append(line)
+			line = word
+		else:
+			line = next
+	if line != "":
+		out.append(line)
+	return out
+
+## Size `s` is drawn at by say(): `px`, shrunk to fit `most` lines of `limit`, never under the small role.
+static func say_px(item: CanvasItem, s: String, px: float, limit: float, most := 1, bold := false) -> float:
+	var least := minf(px, Style.px(item, &"small"))
+	var n := px
+	while n > least and wrap_lines(s, n, limit, bold).size() > most:
+		n = maxf(least, n * 0.94)
+	return n
+
+## Interface text centred on `center`: wraps to at most `most` lines of `limit`, shrinks no smaller than the small
+## role, then cuts the last line with …, so nothing overflows or turns tiny.
+static func say(item: CanvasItem, center: Vector2, s: String, px: float, c: Color, limit: float, most := 1, bold := false) -> void:
+	var n := say_px(item, s, px, limit, most, bold)
+	var lines := wrap_lines(s, n, limit, bold)
+	if lines.size() > most:
+		var rest := " ".join(lines.slice(most - 1))
+		lines = lines.slice(0, most - 1)
+		lines.append(rest)
+	var step := 1.25 * n
+	var y: float = center.y - step * (lines.size() - 1) / 2
+	for line in lines:
+		line = clip(line, n, limit, bold)
+		if bold:
+			title(item, Vector2(center.x, y), line, n, c)
+		else:
+			text(item, Vector2(center.x, y), line, n, c)
+		y += step
+
+## say() with the left edge at `left` instead of centred.
+static func say_left(item: CanvasItem, left: float, y: float, s: String, px: float, c: Color, limit: float, bold := false) -> void:
+	var n := say_px(item, s, px, limit, 1, bold)
+	var line := clip(s, n, limit, bold)
+	say(item, Vector2(left + _width(line, n, bold) / 2, y), line, n, c, limit, 1, bold)
+
+## Labels of the history button at the right end of every game screen's bar, longest first; "" is the compact form,
+## a clock drawn in the pill (as narrow as the old `‹`).
+const HISTORY := ["History", ""]
+const PILL_PAD := 1.6  ## the text of a pill button and its padding, in em
+
+## Width of the history button showing `label` (HISTORY): its text and padding, at least 2.2 em.
+static func history_width(label: String, px: float) -> float:
+	return maxf(width(label, px) + PILL_PAD * px, 2.2 * px)
+
+## The history button: a pill with its label, or with a clock when the label is "".
+static func history_pill(item: CanvasItem, r: Rect2, label: String, px: float) -> void:
+	pill(item, r, label, px)
+	if label != "":
+		return
+	var c := r.get_center()
+	var rad := 0.36 * minf(px, r.size.y)
+	var ink := color(&"link")
+	var line := maxf(1.0, 0.09 * px)
+	item.draw_arc(c, rad, 0, TAU, 32, ink, line, true)
+	item.draw_line(c, c + Vector2(0, -0.62 * rad), ink, line, true)
+	item.draw_line(c, c + Vector2(0.45 * rad, 0.2 * rad), ink, line, true)
+
+## The first of `labels` whose button (text and 1.2 em of padding) fits `room`; the last when none does.
+static func fit_label(labels: Array, px: float, room: float) -> String:
+	for label: String in labels:
+		if width(label, px) + PILL_PAD * px <= room:
+			return label
+	return labels[-1]
+
+## A rounded outlined button: the history control, and the buttons of the history screen. `live` false dims it.
+static func pill(item: CanvasItem, r: Rect2, label: String, px: float, live := true) -> void:
+	box(item, r, color(&"key"), 0.3 * r.size.y, color(&"line"), 1)
+	text(item, r.get_center(), label, px, color(&"link" if live else &"dim"))

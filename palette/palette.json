@@ -1,0 +1,298 @@
+{
+  "format": "agentsuite-palette",
+  "version": 1,
+  "roles": {
+    "background": {
+      "light": "#f6f5f2",
+      "dark": "#0f1115"
+    },
+    "surface": {
+      "light": "#fdfbff",
+      "dark": "#241935"
+    },
+    "border": {
+      "light": "#c9b6e4",
+      "dark": "#60477f"
+    },
+    "text": {
+      "light": "#2b173f",
+      "dark": "#faf5ff"
+    },
+    "text-muted": {
+      "light": "#5b4574",
+      "dark": "#d0bde6"
+    },
+    "heading-1": {
+      "light": "#462277",
+      "dark": "#e2cbff"
+    },
+    "heading-2": {
+      "light": "#6038b8",
+      "dark": "#c4a5ff"
+    },
+    "heading-3": {
+      "light": "#80299c",
+      "dark": "#e1a3ff"
+    },
+    "link": {
+      "light": "#6038b8",
+      "dark": "#c4a5ff"
+    },
+    "accent": {
+      "light": "#6038b8",
+      "dark": "#c4a5ff"
+    },
+    "code-text": {
+      "light": "#2b173f",
+      "dark": "#faf5ff"
+    },
+    "code-background": {
+      "light": "#e2d4fc",
+      "dark": "#422f60"
+    },
+    "highlight-background": {
+      "light": "#e8dbff",
+      "dark": "#392357"
+    },
+    "selection-background": {
+      "light": "#dacaff",
+      "dark": "#482e67"
+    },
+    "bg": {
+      "light": "#f6f5f2",
+      "dark": "#0f1115"
+    },
+    "key": {
+      "light": "#f1eaff",
+      "dark": "#322348"
+    },
+    "cell": {
+      "light": "#fdfbff",
+      "dark": "#241935"
+    },
+    "line": {
+      "light": "#c9b6e4",
+      "dark": "#60477f"
+    },
+    "given": {
+      "light": "#2b173f",
+      "dark": "#faf5ff"
+    },
+    "dim": {
+      "light": "#5b4574",
+      "dark": "#d0bde6"
+    },
+    "note": {
+      "light": "#5b4574",
+      "dark": "#d0bde6"
+    },
+    "entry": {
+      "light": "#6038b8",
+      "dark": "#c4a5ff"
+    },
+    "guess": {
+      "light": "#493bb1",
+      "dark": "#b6baff"
+    },
+    "key_down": {
+      "light": "#e2d4fc",
+      "dark": "#422f60"
+    },
+    "same": {
+      "light": "#e8dbff",
+      "dark": "#392357"
+    },
+    "select": {
+      "light": "#dacaff",
+      "dark": "#482e67"
+    },
+    "peer": {
+      "light": "#f3ecff",
+      "dark": "#2e2044"
+    },
+    "bold": {
+      "light": "#76579e",
+      "dark": "#a086c5"
+    },
+    "conflict": {
+      "light": "#a51944",
+      "dark": "#ff9fb6"
+    },
+    "hit": {
+      "light": "#087554",
+      "dark": "#087554"
+    },
+    "near": {
+      "light": "#94600b",
+      "dark": "#94600b"
+    },
+    "miss": {
+      "light": "#d4ccde",
+      "dark": "#54495f"
+    },
+    "mark_text": {
+      "light": "#ffffff",
+      "dark": "#ffffff"
+    },
+    "hive": {
+      "light": "#80299c",
+      "dark": "#e1a3ff"
+    },
+    "lilac_fill": {
+      "light": "#b591ff",
+      "dark": "#b899ff"
+    },
+    "guess_fill": {
+      "light": "#a3a5ff",
+      "dark": "#aeb2ff"
+    },
+    "hive_fill": {
+      "light": "#e69ff2",
+      "dark": "#efadff"
+    },
+    "deep": {
+      "light": "#22194b",
+      "dark": "#151531"
+    },
+    "shadow": {
+      "light": "#4b236f",
+      "dark": "#0d0420"
+    },
+    "tile0": {
+      "light": "#f9f5ff",
+      "dark": "#f9f5ff"
+    },
+    "tile1": {
+      "light": "#e4cdff",
+      "dark": "#e4cdff"
+    },
+    "tile2": {
+      "light": "#bdbaff",
+      "dark": "#bdbaff"
+    },
+    "tile3": {
+      "light": "#d798ff",
+      "dark": "#d798ff"
+    },
+    "tile4": {
+      "light": "#603ac6",
+      "dark": "#603ac6"
+    },
+    "tile5": {
+      "light": "#8c209e",
+      "dark": "#8c209e"
+    },
+    "tile6": {
+      "light": "#4834b3",
+      "dark": "#4834b3"
+    },
+    "tile7": {
+      "light": "#6f157d",
+      "dark": "#6f157d"
+    },
+    "tile8": {
+      "light": "#372075",
+      "dark": "#372075"
+    },
+    "tile9": {
+      "light": "#4c0f5e",
+      "dark": "#4c0f5e"
+    },
+    "tile10": {
+      "light": "#21094a",
+      "dark": "#21094a"
+    },
+    "tile11": {
+      "light": "#380e37",
+      "dark": "#380e37"
+    },
+    "tile12": {
+      "light": "#130621",
+      "dark": "#130621"
+    },
+    "tile_board": {
+      "light": "#413058",
+      "dark": "#281c40"
+    },
+    "tile_empty": {
+      "light": "#6c597f",
+      "dark": "#504268"
+    },
+    "mini_cell": {
+      "light": "#ffffff",
+      "dark": "#47526b"
+    },
+    "mini_active": {
+      "light": "#e6e1fb",
+      "dark": "#6c509a"
+    }
+  },
+  "colors": {
+    "black": {
+      "light": "#2b173f",
+      "dark": "#faf5ff"
+    },
+    "gray": {
+      "light": "#47315f",
+      "dark": "#d0bde6"
+    },
+    "red": {
+      "light": "#961c40",
+      "dark": "#ff9cac"
+    },
+    "orange": {
+      "light": "#913213",
+      "dark": "#ffb389"
+    },
+    "amber": {
+      "light": "#704100",
+      "dark": "#ffd37f"
+    },
+    "green": {
+      "light": "#005b47",
+      "dark": "#86e8c8"
+    },
+    "blue": {
+      "light": "#204eb0",
+      "dark": "#93caff"
+    },
+    "purple": {
+      "light": "#6038b8",
+      "dark": "#c4a5ff"
+    }
+  },
+  "ink": {
+    "black": {
+      "light": "#2b173f",
+      "dark": "#faf5ff"
+    },
+    "gray": {
+      "light": "#47315f",
+      "dark": "#d0bde6"
+    },
+    "red": {
+      "light": "#961c40",
+      "dark": "#ff9cac"
+    },
+    "orange": {
+      "light": "#913213",
+      "dark": "#ffb389"
+    },
+    "amber": {
+      "light": "#704100",
+      "dark": "#ffd37f"
+    },
+    "green": {
+      "light": "#005b47",
+      "dark": "#86e8c8"
+    },
+    "blue": {
+      "light": "#204eb0",
+      "dark": "#93caff"
+    },
+    "purple": {
+      "light": "#6038b8",
+      "dark": "#c4a5ff"
+    }
+  }
+}
