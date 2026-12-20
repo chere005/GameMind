@@ -2,14 +2,14 @@ about Roughly, in a ballpark guess
 above Go ___ and beyond
 acid Litmus paper turns red for it
 acme Coyote’s catalog company
-acne Teenager’s unwelcome breakout?
+acne Pimple problem for many a teenager
 acre Measure of land from an ox’s workday
 act Curtain-to-curtain chunk of a play
-actor One who’s always in character?
-add Put two and two together?
+actor Oscar hopeful, perhaps
+add Make 2 into 3, say
 ado Much ___ About Nothing
 adult Tadpole, once it’s all grown up
-aft Back on board?
+aft Toward a ship’s stern
 after Happily ever ___
 again Play it ___, Sam
 agar Lab dish gel from seaweed
@@ -23,7 +23,7 @@ ahead Full speed ___!
 ahem Subtle way to say “I’m right here”
 ahoy Greeting shouted at a passing ship
 aid First ___ kit
-aide Senator’s right hand?
+aide Helper in a White House corridor
 aim Take ___ and fire
 air Bach’s ___ on the G String
 airy Light as a soufflé
@@ -114,7 +114,7 @@ bag Paper or plastic choice
 bail Ticket out of jail, for a price
 bait Worm on a line
 bake The Great British ___ Off
-baker One who kneads dough?
+baker Croissant maker at dawn
 bald Like Mr. Clean and Jean-Luc Picard
 bale Rectangular hay bundle
 ball Cinderella’s big night out
@@ -122,8 +122,8 @@ balm Lip ___ in a tube
 ban Say no to, officially
 band Group on tour, or wedding ring
 bang Big ___ Theory
-bank Place with interest?
-bar Place to order a round?
+bank River edge, or where deposits go
+bar Pub counter, or chocolate slab
 barb Fishhook’s backward spike
 bard Shakespeare, as he’s nicknamed
 bark Its ___ is worse than its bite
@@ -150,7 +150,7 @@ beast Belle’s hairy suitor
 beat Pulse of a song, or to win
 beau Sweetheart of yesteryear
 bed Place for dreams, or rivers
-bee Queen’s subject?
+bee Spelling contest’s insect namesake
 beef Steak’s source, or a grudge
 beep Truck’s backing-up warning
 beet Borscht’s red root
@@ -239,7 +239,7 @@ brand Nike or Coke, e.g
 brass Orchestra section with trombones
 brat Cookout sausage, briefly
 brave Like Merida, the archer princess
-bread Dough, in two senses
+bread Loaf, or slang for cash
 break Lucky ___
 breed Reproduce, or one lineage of dog
 brew Witch’s cauldron contents
@@ -281,7 +281,7 @@ but No ifs, ands or ___
 buy ___ one, get one free
 buzz Hornet’s hum, or a rumor’s noise
 bye Football team’s week off
-byte Nibble’s bigger sibling
+byte Eight bits, together
 cab Hail it in the rain
 cabin Lincoln’s boyhood home, say
 cable Suspension bridge’s lifeline
@@ -406,7 +406,7 @@ cork Champagne’s popping part
 corn Ear’s kernel crop
 cost Price tag figure
 cot Camp bed
-couch Potato’s perch
+couch Sofa, or a way to phrase a hint
 cough Frog in the throat symptom
 count Sesame Street numbers fan
 coup Sudden overthrow
@@ -473,7 +473,7 @@ day Twenty-four hours
 deaf Unable to hear
 deal Hand out, as cards
 dean College VIP
-dear Letter opener
+dear Cherished, or a salutation’s opener
 debt What an IOU admits
 deck Poker’s 52, or a ship’s floor
 decor Interior designer’s concern
@@ -513,7 +513,7 @@ dizzy How a carousel ride may leave you
 dock Deduct from a paycheck
 dodge ___ City, Wild West town
 dodo Bird that became a byword for extinct
-doe In ‘Do-Re-Mi’: ___, a deer
+doe Female deer or rabbit
 dog Follow like bad luck
 doing How are you ___?
 doll Chatty Cathy, for one
@@ -649,7 +649,7 @@ fee Toll, or charge
 feed Fill a trough
 feel Sense by touch
 felt Pool table covering
-fence Picket line?
+fence Boundary that makes good neighbors
 fend ___ off
 fern Spore-spreading plant
 ferry Staten Island commuter boat
@@ -687,7 +687,7 @@ flash Gordon of comics
 flat Like a pancake, or a bike tire problem
 flaw Diamond’s value-reducer
 flax Source of linseed oil
-flea Jumper in a tiny circus?
+flea Hopping pest on a dog
 flee Run for the hills
 fleet Taxi company’s cars
 flesh In the ___ (in person)
@@ -798,7 +798,7 @@ gnat Camp pest that swarms
 gnaw Chew like a beaver
 gnu Serengeti migrator with a beard
 goad Spur on, like a cattle prod
-goal Net result in hockey
+goal What strikers shoot for
 goat Greatest of all time, in slang
 gold Fort Knox’s hoard
 golf G, in the phonetic alphabet
@@ -974,7 +974,7 @@ inn Where Mary and Joseph found no room
 inner ___ tube, for floating down a river
 input Data you feed a computer
 into “Down ___ the rabbit hole”
-ion Atom that has lost its balance?
+ion Charged particle in a battery
 iota Smallest Greek letter, or a bit
 iris Rainbow goddess, or a flower
 iron Golf club, or a Man of Marvel
@@ -1191,7 +1191,7 @@ mast Crow’s nest support
 mat Yoga ___
 match Fire starter
 mate Chess finale, briefly
-math Subject with a lot of problems?
+math Class with equations and proofs
 maul Attack like a grizzly
 may Month after April
 mayo BLT spread, briefly
@@ -1458,7 +1458,7 @@ penny Copper-colored coin, once big on Lincoln
 pep ___ talk
 perch Roost, or a fish in a fry basket
 perk Brighten up, as coffee might
-perm Wave that lasts for months?
+perm Salon treatment for lasting curls
 peso Currency south of the border
 pest Garden gnawer, or a little brother
 pet Stroke, as a cat
@@ -1488,7 +1488,7 @@ pita Falafel’s flatbread wrapper
 pitch Tar’s sticky cousin, or a sales ___
 pith Bitter white of a lemon
 pity Take ___ on me
-pizza Slice of life, with pepperoni?
+pizza Round pie in a square box
 place Spot in line, or what a silver medal earns
 plain Great ___ of the Midwest
 plan Itinerary, or a scheme for the weekend
@@ -1645,7 +1645,7 @@ rep Sales agent
 reply RSVP, for one
 rest Break from work, or the part left over
 rib Tease, or a barbecue cut
-rice Wedding shower
+rice Grain tossed at newlyweds
 rich Wealthy
 rid Clear of pests
 ride Carnival thrill
@@ -2331,7 +2331,7 @@ worse “It could be ___!”
 worth Texas’s Fort ___
 would “___ you rather?”
 woven Like a tapestry
-wow Upside-down “mom”
+wow Reaction to a stunning view
 wrap That’s a ___, say film crews
 wren Architect Christopher ___ of St Paul’s
 wrist Carpal tunnel’s location
