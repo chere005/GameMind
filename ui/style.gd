@@ -101,10 +101,10 @@ static func letter(item: CanvasItem, at: Vector2, label: String, px: float, ink:
 static func mark(item: CanvasItem, r: Rect2, mark: int) -> void:
 	var s := minf(r.size.x, r.size.y)
 	if mark == WordGuess.HIT:
-		var h := maxf(2.0, 0.07 * s)
-		item.draw_rect(Rect2(r.position.x + 0.3 * r.size.x, r.end.y - 0.14 * s - h, 0.4 * r.size.x, h), color(&"mark_text"))
+		var h := maxf(2.0, 0.05 * s)  # a short bar along the foot, under the letter
+		item.draw_rect(Rect2(r.get_center().x - 0.17 * s, r.end.y - 0.05 * s - h, 0.34 * s, h), color(&"mark_text"))
 	elif mark == WordGuess.NEAR:
-		item.draw_circle(Vector2(r.end.x - 0.17 * s, r.position.y + 0.17 * s), maxf(2.0, 0.07 * s), color(&"near_text"))
+		item.draw_circle(Vector2(r.end.x - 0.12 * s, r.position.y + 0.12 * s), maxf(2.0, 0.055 * s), color(&"near_text"))
 
 static func panel(item: CanvasItem, r: Rect2, fill: Color, radius: float, edge: Color) -> void:
 	var shadow := Rect2(r.position + Vector2.DOWN * maxf(2, radius * 0.18), r.size)
