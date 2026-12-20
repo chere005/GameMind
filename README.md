@@ -10,7 +10,7 @@ The two word magnets (G, white, and M, violet) on the plum tray live in `icon.sv
 
 ## Licence
 
-GameMind is © 2026 Sean Cheren, licensed under the GNU Affero General Public License v3.0 or later (`LICENSE`). Every build shows that notice and the full licence first on its Licences screen and in `COPYRIGHT.txt`, with a link to this source. Sean is the only copyright holder, which lets him also publish the app under the App Store's and Google Play's terms; outside contributions are not accepted without a contributor licence agreement assigning or licensing those rights to him. An edition (an overlay) states its own notice and licence in its `core/edition.gd`.
+GameMind is © 2026 Sean Cheren, licensed under the GNU Affero General Public License v3.0 or later (`LICENSE`). Every build shows that notice and the full licence first under ⓘ → Attribution and in `COPYRIGHT.txt`, with a link to this source. Sean is the only copyright holder, which lets him also publish the app under the App Store's and Google Play's terms; outside contributions are not accepted without a contributor licence agreement assigning or licensing those rights to him. An edition (an overlay) states its own notice and licence in its `core/edition.gd`.
 
 ## Platforms
 
@@ -36,7 +36,7 @@ The picker and games use purple light and dark themes that follow the system app
 
 **Game picker:** the app always opens on it; a game in progress says `Continue` and is kept. Its `Quit` (right end of its button) opens a window, `Quit <game>?` with `Keep playing` (Enter, Escape) and `Quit`, which drops that game; 2048 keeps its best score. The title is the app's name (`Edition.NAME`). There is no deck choice, and a game's top bar shows no deck. Tap a game or press 1-4; `‹ Games` (top left; Escape on every game screen, the level screen and the Seed screen) returns to the picker.
 
-**Licences:** a small ⓘ (a thin circle with an `i`, 44 points to touch) sits at the bottom right of the picker and opens the Licences screen: the app's own notice and licence first (`Edition.NOTICE`, `Edition.LICENSE_FILE`), then Godot's licence and third-party notices and the fonts' licences (`Notices.text()`, the same text as `COPYRIGHT.txt`; the licence files `fonts/*.txt` are in every export). `‹ Games` (top left) and Escape return to the picker; it scrolls by touch, wheel, Up/Down, PageUp/PageDown, Home/End. In a window so short that the rows reach the corner the button is cut back to the space left.
+**Info and attribution** — Tap ⓘ at the bottom right of the GameMind picker. Support and Privacy open the corresponding pages on seancheren.com in your browser. Choose Attribution to read the notices. Up/Down and Enter also work. Back or Escape returns to Info and then to Games. The notices show the app's own notice and licence first (`Edition.NOTICE`, `Edition.LICENSE_FILE`), then Godot's licence and third-party notices and the fonts' licences (`Notices.text()`, the same text as `COPYRIGHT.txt`; the licence files `fonts/*.txt` are in every export). The reader scrolls by touch, wheel, Up/Down, PageUp/PageDown, Home/End. In a window so short that the rows reach the corner the button is cut back to the space left.
 
 **Seed:** one seed, exactly six digits (000000-999999, leading zeros kept) shown as `123 456`, decides the puzzles of every game. It always exists: the first run makes one and it is kept in `user://shared-sequence.cfg` (a missing or damaged file, or any saved seed that is not exactly six digits, gets a fresh seed). The picker's top button shows it and opens the Seed screen: the seed, `New seed`, `Copy`, a field to enter or paste a seed (`Paste`, `Use seed` or Enter) and `‹ Games`. The field asks phones for the number pad (the web build too) and you type the six digits; spaces and hyphens are ignored. Only six-digit seeds exist: a seed saved by an older version (letters such as `K7M-4QX`, or `G2-` and hex) (also an all-digit one saved as `123-456`) is replaced by a fresh six-digit seed on the next launch, its puzzle counts cleared. The field takes digits, spaces and hyphens only: typing or pasting anything else empties it and says older seeds with letters no longer work, so what is left of an old code is never read as another seed. An entry that is not a seed says so. A new or entered seed restarts every game at its first puzzle (2048 keeps its best score); while a game is under way the first press only asks, and a second press does it. Each game counts the puzzles it has dealt; puzzle number n of a game is `SharedSeed.sequence(seed, game, n)`. Two players with the same seed, the same level or deck and the same number get the same puzzle in every game; progress stays on each device. For 2048 the same moves give the same tiles. Use the same GameMind version on both devices.
 
@@ -98,7 +98,7 @@ core/                rules and state; knows nothing of ui/
   shared_seed.gd     SharedSeed: seed text, `sequence(seed, game, n)` and the seeded random helpers (pure static)
   seed_state.gd      SeedState: the one seed and each game's puzzle counter, saved in user://shared-sequence.cfg
   tiles.gd           Tiles: one 2048 game: slide and merge, score, best, save/load
-  notices.gd         Notices: `text()`, the app's own notice and licence (Edition), the engine's, its components' and the fonts' licence notices (no nodes; the Licences screen and COPYRIGHT.txt)
+  notices.gd         Notices: `text()`, the app's own notice and licence (Edition), the engine's, its components' and the fonts' licence notices (no nodes; the attribution reader and COPYRIGHT.txt)
   history.gd         History: the capped list of finished puzzles every model keeps, entry checks, time and date text (pure static)
   lists/             tame.gd: Word Guess answers (an edition brings its own)
 LICENSE              AGPL-3.0 full text (GameMind's licence; shipped in every export)
@@ -111,11 +111,11 @@ ui/                  everything drawn or touched
   art.gd             Picker illustrations and honeycomb geometry
   app.gd             App: owns the games, background, safe area, which screen is shown, saving, boot settings (user://start.cfg)
   home_screen/
-    home_screen.gd   HomeScreen: the app's name, Seed button, one button per game and the small ⓘ (Licences)
+    home_screen.gd   HomeScreen: the app's name, Seed button, one button per game and the small ⓘ (Info)
   level_screen/
     level_screen.gd  LevelScreen: Continue and one button per level
   licences_screen/
-    licences_screen.gd LicencesScreen: Notices.text() in a scrolling list (touch drag, wheel, Up/Down, PageUp/PageDown, Home/End), built when first shown
+    licences_screen.gd LicencesScreen: Info links and, on request, Notices.text() in a scrolling list (touch drag, wheel, Up/Down, PageUp/PageDown, Home/End), built when first shown
   seed_screen/
     seed_screen.gd   SeedScreen: the seed, New seed, Copy, enter or paste a seed
   game_screen/

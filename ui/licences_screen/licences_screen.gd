@@ -1,4 +1,4 @@
-## Screen: the licence notices (Notices.text(): Godot's, its components', the fonts'), read-only, in a scrolling list.
+## GameMind opens Info first. Attribution reveals the licence notices (Notices.text(): Godot's, its components', the fonts'), read-only, in a scrolling list.
 ## Built the first time it is shown (the text is long). Scrolls by touch drag, wheel, Up/Down, PageUp/PageDown, Home/End.
 ## Emits back_pressed (button or Escape).
 extends Control
@@ -6,8 +6,14 @@ extends Control
 signal back_pressed
 
 const _BACK := "‹ Games"
+const _LINKS := ["https://seancheren.com/support/", "https://seancheren.com/privacy/"]
+const _ACTIONS := ["Support", "Privacy", "Attribution"]
+const _HAS_MENU := Edition.NAME == "GameMind"
 const _CHUNK := 60  ## lines per Label
 
+var open_link: Callable = OS.shell_open
+var _reading := false
+var _focus := -1
 var _scroll := ScrollContainer.new()
 var _column := VBoxContainer.new()
 var _labels: Array[Label] = []
@@ -25,12 +31,69 @@ func _ready() -> void:
 	resized.connect(_layout)
 	_layout()
 	if visible:
-		_build()
+		_set_reading(not _HAS_MENU)
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_VISIBILITY_CHANGED and is_node_ready() and visible:
+		_focus = -1
+		_set_reading(not _HAS_MENU)
+
+func _set_reading(active: bool) -> void:
+	_reading = active
+	_scroll.visible = active
+	if active:
 		_build()
 		_scroll.scroll_vertical = 0
+	queue_redraw()
+
+func _back() -> void:
+	if _HAS_MENU and _reading:
+		_set_reading(false)
+	else:
+		back_pressed.emit()
+
+func _choose(index: int) -> void:
+	if index == 2:
+		_set_reading(true)
+	elif index >= 0:
+		open_link.call(_LINKS[index])
+
+func action_rect(index: int) -> Rect2:
+	var px := Style.px(self, &"label")
+	var body := body_rect()
+	var w := minf(20.0 * px, size.x * 0.86)
+	var h := clampf(body.size.y * 0.134, 2.25 * px, 3.1 * px)
+	var pitch := h * 1.19
+	var center := body.get_center() + Vector2.DOWN * ((index - 1) * pitch + 0.35 * h)
+	return Rect2(center - Vector2(w, h) * 0.5, Vector2(w, h))
+
+func _index(at: Vector2) -> int:
+	for i in _ACTIONS.size():
+		if action_rect(i).has_point(at):
+			return i
+	return -1
+
+func _menu() -> void:
+	var first := action_rect(0)
+	var h := first.size.y
+	var ink := Style.color(&"link")
+	var title := Vector2(size.x / 2, first.position.y - h * 0.95)
+	Style.say(self, title, Edition.NAME, 0.58 * h, Style.color(&"heading-1"), first.size.x, 1, &"head")
+	Style.say(self, title + Vector2.DOWN * h * 0.51, "Version " + str(ProjectSettings.get_setting("application/config/version")), 0.29 * h, Style.color(&"dim"), first.size.x)
+	for i in _ACTIONS.size():
+		var r := action_rect(i)
+		var fill := Style.color(&"key")
+		Style.panel(self, r, fill.lerp(ink, 0.1) if i == _focus else fill, h / 2, ink if i == _focus else Color.TRANSPARENT)
+		var y := r.get_center().y
+		Style.say_left(self, r.position.x + h * 0.5, y, _ACTIONS[i], Style.px(self, &"label"), Style.color(&"text"), r.size.x - h * 1.5, true)
+		var c := Vector2(r.end.x - h * 0.57, y)
+		var d := h * 0.11
+		var stroke := maxf(1.5, h * 0.04)
+		if i < _LINKS.size():
+			draw_line(c + Vector2(-d, d), c + Vector2(d, -d), ink, stroke, true)
+			draw_polyline(PackedVector2Array([c - Vector2(d, d), c + Vector2(d, -d), c + Vector2(d, d)]), ink, stroke, true)
+		else:
+			draw_polyline(PackedVector2Array([c + Vector2(-0.5 * d, -d), c + Vector2(0.5 * d, 0), c + Vector2(-0.5 * d, d)]), ink, stroke, true)
 
 func _build() -> void:
 	if _built:
@@ -75,7 +138,10 @@ static func _continues(prev: String, line: String) -> bool:
 func back_rect() -> Rect2:
 	var px := Style.px(self, &"label")
 	var h := maxf(minf(0.07 * size.y, 0.14 * size.x), 2.2 * px)
-	return Rect2(0, 0, Style.width(_BACK, px) + 1.2 * px, h)
+	return Rect2(0, 0, Style.width(_back_label(), px) + 1.2 * px, h)
+
+func _back_label() -> String:
+	return "‹ Info" if _reading and _HAS_MENU else _BACK
 
 ## The area under the bar that scrolls.
 func body_rect() -> Rect2:
@@ -105,9 +171,12 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Style.color(&"bg"))
 	var bar := back_rect().size.y
 	var px := Style.px(self, &"label")
-	Style.text(self, Vector2(0.6 * px + Style.width(_BACK, px) / 2, bar / 2), _BACK, px, Style.color(&"link"))
+	Style.text(self, back_rect().get_center(), _back_label(), px, Style.color(&"link"))
+	if not _reading:
+		_menu()
+		return
 	var room := size.x - 2 * back_rect().size.x
-	Style.say(self, Vector2(size.x / 2, bar / 2), "Licences", Style.px(self, &"heading"), Style.color(&"heading-1"), maxf(room, 0.3 * size.x), 1, &"head")
+	Style.say(self, Vector2(size.x / 2, bar / 2), "Attribution" if _HAS_MENU else "Licences", Style.px(self, &"heading"), Style.color(&"heading-1"), maxf(room, 0.3 * size.x), 1, &"head")
 	draw_line(Vector2(0, bar), Vector2(size.x, bar), Style.color(&"line"))
 	var ink := Style.color(&"text").lerp(Style.color(&"bg"), 0.15)
 	if _styled != ink:
@@ -116,20 +185,36 @@ func _draw() -> void:
 			label.add_theme_color_override("font_color", ink)
 
 func _gui_input(event: InputEvent) -> void:
+	if not _reading and event is InputEventMouseMotion:
+		_focus = _index(event.position)
+		queue_redraw()
 	var b := event as InputEventMouseButton
-	if b != null and b.pressed and b.button_index == MOUSE_BUTTON_LEFT and back_rect().has_point(b.position):
-		back_pressed.emit()
+	if b != null and b.pressed and b.button_index == MOUSE_BUTTON_LEFT:
+		if back_rect().has_point(b.position):
+			_back()
+		elif not _reading:
+			_choose(_index(b.position))
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	var k := event as InputEventKey
 	if k == null or not is_visible_in_tree() or not k.pressed or k.alt_pressed or k.is_command_or_control_pressed():
 		return
+	if k.keycode == KEY_ESCAPE:
+		if not k.echo:
+			_back()
+		return
+	if not _reading:
+		match k.keycode:
+			KEY_UP: _focus = 2 if _focus <= 0 else _focus - 1
+			KEY_DOWN: _focus = (_focus + 1) % _ACTIONS.size()
+			KEY_ENTER, KEY_KP_ENTER, KEY_SPACE:
+				if not k.echo:
+					_choose(_focus)
+		queue_redraw()
+		return
 	var line := roundi(1.25 * Style.px(self, &"small"))
 	var page := roundi(0.9 * _scroll.size.y)
 	match k.keycode:
-		KEY_ESCAPE:
-			if not k.echo:
-				back_pressed.emit()
 		KEY_DOWN: _scroll.scroll_vertical += line
 		KEY_UP: _scroll.scroll_vertical -= line
 		KEY_PAGEDOWN: _scroll.scroll_vertical += page

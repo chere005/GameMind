@@ -426,7 +426,7 @@ func _notices() -> void:
 		_check("GameMind's notice is AGPL-3.0-or-later with a source link and the full licence", text.contains("AGPL-3.0-or-later") and text.contains("https://github.com/chere005/GameMind") and text.contains("GNU AFFERO GENERAL PUBLIC LICENSE"))
 	_check("the notices carry Godot's licence, its components and the fonts'", text.contains("Godot Engine") and text.contains("Source Sans 3") and text.contains("SIL OPEN FONT LICENSE") and text.contains("Reserved Font Name") and text.length() > 50000)
 
-# The info button on the picker opens the Licences screen; Escape and its button leave; it scrolls by keys and wheel.
+# GameMind opens Info before Attribution; Escape and its button leave; it scrolls by keys and wheel.
 func _licences_ui(size: Vector2i) -> void:
 	var where := "at %dx%d: " % [size.x, size.y]
 	root.size = size
@@ -437,7 +437,20 @@ func _licences_ui(size: Vector2i) -> void:
 	_click(home, home.info_rect().get_center())
 	await process_frame
 	await process_frame
-	_check(where + "the info button opens the Licences screen with the notices", _only(app, "LicencesScreen") and screen._built and screen._labels.size() > 1 and screen._labels[0].text.begins_with(Edition.NAME + " ©"))
+	if Edition.NAME == "GameMind":
+		var opened: Array[String] = []
+		screen.open_link = func(url: String) -> void: opened.append(url)
+		_check(where + "Info initially hides notices", _only(app, "LicencesScreen") and not screen._built and not screen._scroll.visible)
+		for i in 3:
+			var r: Rect2 = screen.action_rect(i)
+			_check(where + "Info action fits and can be tapped", screen.body_rect().encloses(r) and r.size.y >= 44 * Style.scale())
+			if i < 2:
+				_click(screen, r.get_center())
+		_check(where + "Support and Privacy open only their web pages", opened == ["https://seancheren.com/support/", "https://seancheren.com/privacy/"] and not screen._built)
+		_click(screen, screen.action_rect(2).get_center())
+		await process_frame
+		await process_frame
+	_check(where + "the licence reader shows the notices", _only(app, "LicencesScreen") and screen._built and screen._labels.size() > 1 and screen._labels[0].text.begins_with(Edition.NAME + " ©"))
 	_check(where + "the notices are readable: body size or larger, Source Sans 3, wrapped inside the window", screen._labels[0].get_theme_font_size("font_size") >= Style.px(screen, &"small") - 1 and screen._labels[0].get_theme_font("font") == Style.font(false) and screen._labels[0].size.x <= screen.size.x and screen._labels[0].size.y > 0)
 	_check(where + "the back button keeps its touch height", screen.back_rect().size.y >= 2.2 * Style.px(screen, &"label") - 0.5)
 	_key(KEY_PAGEDOWN)
@@ -458,9 +471,20 @@ func _licences_ui(size: Vector2i) -> void:
 	await process_frame
 	_check(where + "the mouse wheel scrolls (%d)" % screen.scrolled(), screen.scrolled() > 0)
 	_key(KEY_ESCAPE)
-	_check(where + "Escape leaves the Licences screen for the picker", _only(app, "HomeScreen"))
+	if Edition.NAME == "GameMind":
+		_check(where + "Escape returns to Info", _only(app, "LicencesScreen") and not screen._scroll.visible)
+		_key(KEY_ESCAPE)
+	_check(where + "Escape leaves for the picker", _only(app, "HomeScreen"))
 	_click(home, home.info_rect().get_center())
 	await process_frame
+	if Edition.NAME == "GameMind":
+		_check(where + "reopening Info hides Attribution", not screen._scroll.visible)
+		_key(KEY_UP)
+		_key(KEY_ENTER)
+		await process_frame
+		_check(where + "keyboard opens Attribution", screen._scroll.visible)
+		_click(screen, screen.back_rect().get_center())
+		_check(where + "the reader's back button opens Info", not screen._scroll.visible)
 	_check(where + "the screen opens at the top again", _only(app, "LicencesScreen") and screen.scrolled() == 0)
 	_click(screen, screen.back_rect().get_center())
 	_check(where + "its back button returns to the picker", _only(app, "HomeScreen"))
