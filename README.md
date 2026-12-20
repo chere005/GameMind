@@ -143,7 +143,7 @@ tests/lane.sh        lane checks: Linux packaging and verification, presets, wha
 tests/test.gd        headless checks, including damaged saves and settings (the app opens on the picker and Escape leaves every game); runs in any stage too
 tests/test_editions.py  stage checks: GameMind stages as it is, an overlay brings its files, additions, removals and names; the checkout holds GameMind's deck only; opaque RGB iOS icon
 tools/mini.py        Rebuild data/mini_tame.txt from data/mini.txt (an edition's flagged clues and grids: --flagged FILE --flagged-out FILE)
-tools/notices.gd     prints Notices.text(): the engine's licence notices and the fonts' (fonts/LICENSE-*.txt)
+tools/notices.gd     writes Notices.text(): the engine's licence notices and the fonts' (fonts/OFL.txt)
 tools/words.py       builds data/words.txt from a Hunspell en_US dictionary (words left out: --blocklist FILE, an overlay's; --extra-out FILE) and checks the answer lists
 tools/windows/installer.nsi  NSIS script for the per-user Windows setup (same file in every Mind app)
 tools/linux.sh       packages and verifies the Linux tar.gz downloads
@@ -192,7 +192,7 @@ $G --headless --path . -s tests/test.gd       # tests; exit code 0 if all pass
 $G --headless --path . -s tests/update.gd     # updater tests (loopback server, throwaway keys); exit code 0 if all pass
 python3 -I tests/test_editions.py             # stage checks (stages in a temp folder, deleted after)
 python3 -I tools/stage.py /tmp/s/GameMind && $G --headless --path /tmp/s/GameMind --import && $G --headless --path /tmp/s/GameMind -s tests/test.gd   # a stage runs the same tests
-$G --headless --path . -s tools/notices.gd > COPYRIGHT.txt   # engine licence notices, at release
+$G --headless --path . -s tools/notices.gd -- COPYRIGHT.txt   # engine licence notices, at release
 ```
 
 ## Install and updates

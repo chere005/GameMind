@@ -106,7 +106,7 @@ rm -rf build && mkdir -p build/web/downloads build/mac build/windows build/linux
 test -s build/web/index.wasm && test -s build/web/index.pck && test -x "$app/Contents/MacOS/$name" && test -s "build/windows/$name.exe"
 test -x "build/linux-x86_64/$name" && test -x "build/linux-arm64/$name"
 # Licence requires notices in every build.
-"$godot" --headless --path . -s tools/notices.gd > build/web/COPYRIGHT.txt
+"$godot" --headless --path . -s tools/notices.gd -- build/web/COPYRIGHT.txt
 cp build/web/COPYRIGHT.txt "$app/Contents/Resources/"
 # Universal template; check both archs.
 lipo "$app/Contents/MacOS/$name" -verify_arch arm64 x86_64
