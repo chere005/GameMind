@@ -15,6 +15,5 @@ static func text() -> String:
 	var licenses := Engine.get_license_info()
 	for license: String in licenses:
 		out.append("\n== " + license + "\n" + licenses[license])
-	for part in ["body", "title"]:  # the bundled fonts (fonts/<part>.ttf) and their licences
-		out.append("\n== Font: fonts/" + part + ".ttf\n" + FileAccess.get_file_as_string("res://fonts/LICENSE-%s.txt" % part))
+	out.append("\n== Source Sans 3 (Regular, Medium, Semibold)\n" + FileAccess.get_file_as_string("res://fonts/OFL.txt"))
 	return "\n".join(out)

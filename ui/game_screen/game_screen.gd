@@ -33,7 +33,10 @@ func _draw() -> void:
 	var t := _title_parts(px)
 	var name: String = t["name"]
 	var tpx: float = t["px"]
-	Style.title(self, Vector2(t["x"] + Style.strong_width(name, tpx, &"head") / 2, bh / 2), name, tpx, Style.color(&"heading-1"), INF, &"head")
+	var lines := name.split(" ") if t["stack"] else PackedStringArray([name])
+	for i in lines.size():
+		var y := bh / 2 + (i - (lines.size() - 1) * 0.5) * 1.14 * tpx
+		Style.title(self, Vector2(t["x"] + t["total"] / 2, y), lines[i], tpx, Style.color(&"heading-1"), INF, &"head")
 	draw_line(Vector2(0, bh), Vector2(size.x, bh), Style.color(&"line"))
 	_body()
 
@@ -129,19 +132,29 @@ func _press(action: Variant) -> void:
 	queue_redraw()
 
 ## The title as drawn: centred in the room between Games and the history button; a narrow window shrinks it, then
-## cuts it. {name, px, x (left edge), total (width)}; call after _layout().
+## stacks a two-word name before clipping it. {name, px, x (left edge), total (width)}; call after _layout().
 func _title_parts(px: float) -> Dictionary:
 	var room := _title_room(px)
 	var name := _title()
 	var tpx := px
 	var total := Style.strong_width(name, tpx, &"head")
-	if total > room:
-		tpx = maxf(Style.px(self, &"small"), tpx * room / total)
-		name = Style.clip(name, tpx, room, &"head")
+	var stack := false
+	while total > room and tpx > Style.px(self, &"small"):
+		tpx -= 1
 		total = Style.strong_width(name, tpx, &"head")
+	if total > room:
+		var words := name.split(" ")
+		if words.size() == 2:
+			var widest := maxf(Style.strong_width(words[0], tpx, &"head"), Style.strong_width(words[1], tpx, &"head"))
+			if widest <= room:
+				stack = true
+				total = widest
+		if not stack:
+			name = Style.clip(name, tpx, room, &"head")
+			total = Style.strong_width(name, tpx, &"head")
 	var left: float = _hits[0][0].end.x + 0.3 * px
 	var x := clampf((size.x - total) / 2, left, maxf(left, _history_hit.position.x - 0.3 * px - total))
-	return {"name": name, "px": tpx, "x": x, "total": total}
+	return {"stack": stack, "name": name, "px": tpx, "x": x, "total": total}
 
 ## The bar's title and the name as drawn, for tests.
 func title_rect() -> Rect2:
@@ -149,7 +162,8 @@ func title_rect() -> Rect2:
 	var px := bar_px()
 	var t := _title_parts(px)
 	var bh := bar_height()
-	return Rect2(t["x"], 0.5 * bh - 0.6 * t["px"], t["total"], 1.2 * t["px"])
+	var height: float = (2.34 if t["stack"] else 1.2) * t["px"]
+	return Rect2(t["x"], (bh - height) / 2, t["total"], height)
 
 func title_shown() -> String:
 	_layout()

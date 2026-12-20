@@ -3,12 +3,10 @@ class_name Style
 
 static var _dark := false
 static var _palette := {}
-## Lexend for text (Regular) and pieces (SemiBold); the title font (Fredoka; an edition may swap fonts/title.ttf)
-## for the app's name (SemiBold) and screen headings (Medium). Each face is one variable font at a fixed weight.
-static var _body := _face("res://fonts/body.ttf", 400)
-static var _strong := _face("res://fonts/body.ttf", 600)
-static var _head := _face("res://fonts/title.ttf", 500)
-static var _brand := _face("res://fonts/title.ttf", 600)
+## Source Sans 3. Measure and draw with the same static faces on every platform.
+static var _body: Font = preload("res://fonts/body.ttf")
+static var _strong: Font = preload("res://fonts/strong.ttf")
+static var _head: Font = preload("res://fonts/title.ttf")
 static var force_scale := 0.0  ## tests: display scale to lay out for (0: the screen's)
 static var force_dark := -1  ## tests: 0 light, 1 dark (-1: the system's)
 
@@ -29,19 +27,13 @@ static func set_dark(dark: bool) -> void:
 	for key in roles:
 		_palette[StringName(key)] = Color(roles[key]["dark" if dark else "light"])
 
-static func _face(path: String, weight: int) -> FontVariation:
-	var f := FontVariation.new()
-	f.base_font = load(path)
-	f.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): weight}
-	return f
-
 ## The font a `face` names: false body text, true strong (pieces, bold labels), &"head" screen headings,
 ## &"brand" the app's name.
 static func font(face: Variant = false) -> Font:
 	match face:
 		true: return _strong
 		&"head": return _head
-		&"brand": return _brand
+		&"brand": return _head
 	return _body
 
 static func color(role: StringName) -> Color:
@@ -63,7 +55,8 @@ static func box(item: CanvasItem, r: Rect2, c: Color, radius: float, border: Col
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = c
 	sb.border_color = border
-	sb.set_corner_radius_all(roundi(radius))
+	sb.set_corner_radius_all(roundi(minf(radius, 0.5 * minf(r.size.x, r.size.y))))
+	sb.corner_detail = clampi(ceili(radius / 2.0), 6, 20)
 	sb.set_border_width_all(ceili(border_px))
 	item.draw_style_box(sb, r)
 
@@ -77,7 +70,7 @@ static func title(item: CanvasItem, at: Vector2, label: String, px: float, ink: 
 	var base := at + Vector2(-w / 2, (f.get_ascent(n) - f.get_descent(n)) / 2)
 	item.draw_string(f, base, label, HORIZONTAL_ALIGNMENT_LEFT, -1, n, ink)
 
-const CAP := 0.7  ## cap height of Lexend as a share of its size
+const CAP := 0.66  ## cap height of Source Sans 3 as a share of its size
 
 ## Cap height of text drawn at `px`.
 static func cap_height(px: float) -> float:
@@ -107,9 +100,10 @@ static func mark(item: CanvasItem, r: Rect2, mark: int) -> void:
 		item.draw_circle(Vector2(r.end.x - 0.12 * s, r.position.y + 0.12 * s), maxf(2.0, 0.055 * s), color(&"near_text"))
 
 static func panel(item: CanvasItem, r: Rect2, fill: Color, radius: float, edge: Color) -> void:
-	var shadow := Rect2(r.position + Vector2.DOWN * maxf(2, radius * 0.18), r.size)
-	box(item, shadow, Color(color(&"shadow"), 0.16 if _dark else 0.08), radius)
-	box(item, r, fill, radius, edge, 1)
+	var depth := clampf(roundf(radius * 0.18), 1, 4)
+	var shadow := Rect2(r.position + Vector2.DOWN * depth, r.size)
+	box(item, shadow, Color(color(&"shadow"), 0.38 if _dark else 0.13), radius)
+	box(item, r, fill, radius, edge, roundf(clampf(scale(), 1, 2)))
 
 ## Type scale: every string a screen draws (bars, buttons, labels, hints, messages, scores) takes one role. Its size is
 ## the role's share of unit(), which comes from the window, so all screens agree and text grows from phone to TV.
@@ -229,5 +223,5 @@ static func fit_label(labels: Array, px: float, room: float) -> String:
 
 ## A rounded outlined button: the history control, and the buttons of the history screen. `live` false dims it.
 static func pill(item: CanvasItem, r: Rect2, label: String, px: float, live := true) -> void:
-	box(item, r, color(&"key"), 0.3 * r.size.y, color(&"line"), 1)
+	panel(item, r, color(&"key"), 0.24 * r.size.y, color(&"line"))
 	text(item, r.get_center(), label, px, color(&"link" if live else &"dim"))

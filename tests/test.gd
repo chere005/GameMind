@@ -40,7 +40,7 @@ func _initialize() -> void:
 		await _damaged_ui(size)
 	# [pixels, display scale]: phones in points (both ways up, and inside the safe area), tablets, desktop windows
 	# down to the smallest (320x400 points: 640x800 pixels on a Retina screen, 320x400 at 1x), TVs.
-	var sizes := [[Vector2i(393, 852), 1.0], [Vector2i(390, 844), 1.0], [Vector2i(390, 763), 1.0], [Vector2i(844, 390), 1.0], [Vector2i(750, 369), 1.0],
+	var sizes := [[Vector2i(640, 1136), 2.0], [Vector2i(393, 852), 1.0], [Vector2i(390, 844), 1.0], [Vector2i(390, 763), 1.0], [Vector2i(844, 390), 1.0], [Vector2i(750, 369), 1.0],
 		[Vector2i(667, 375), 1.0], [Vector2i(852, 393), 1.0], [Vector2i(768, 1024), 1.0], [Vector2i(960, 800), 1.0],
 		[Vector2i(1100, 800), 1.0], [Vector2i(1024, 600), 1.0], [Vector2i(1280, 800), 1.0], [Vector2i(1920, 1080), 1.0],
 		[Vector2i(2560, 1080), 1.0], [Vector2i(2560, 1440), 1.0], [Vector2i(640, 800), 2.0], [Vector2i(320, 400), 1.0],
@@ -424,7 +424,7 @@ func _notices() -> void:
 	_check("the notices open with this app's own notice", text.begins_with(Edition.NOTICE) and (Edition.LICENSE_FILE == "" or text.contains(FileAccess.get_file_as_string(Edition.LICENSE_FILE))))
 	if Edition.NAME == "GameMind":
 		_check("GameMind's notice is AGPL-3.0-or-later with a source link and the full licence", text.contains("AGPL-3.0-or-later") and text.contains("https://github.com/chere005/GameMind") and text.contains("GNU AFFERO GENERAL PUBLIC LICENSE"))
-	_check("the notices carry Godot's licence, its components and the fonts'", text.contains("Godot Engine") and text.contains("Lexend") and text.contains("SIL OPEN FONT LICENSE") and text.contains("== Font: fonts/title.ttf") and text.length() > 50000)
+	_check("the notices carry Godot's licence, its components and the fonts'", text.contains("Godot Engine") and text.contains("Source Sans 3") and text.contains("SIL OPEN FONT LICENSE") and text.contains("Reserved Font Name") and text.length() > 50000)
 
 # The info button on the picker opens the Licences screen; Escape and its button leave; it scrolls by keys and wheel.
 func _licences_ui(size: Vector2i) -> void:
@@ -438,7 +438,7 @@ func _licences_ui(size: Vector2i) -> void:
 	await process_frame
 	await process_frame
 	_check(where + "the info button opens the Licences screen with the notices", _only(app, "LicencesScreen") and screen._built and screen._labels.size() > 1 and screen._labels[0].text.begins_with(Edition.NAME + " ©"))
-	_check(where + "the notices are readable: body size or larger, Lexend, wrapped inside the window", screen._labels[0].get_theme_font_size("font_size") >= Style.px(screen, &"small") - 1 and screen._labels[0].get_theme_font("font") == Style.font(false) and screen._labels[0].size.x <= screen.size.x and screen._labels[0].size.y > 0)
+	_check(where + "the notices are readable: body size or larger, Source Sans 3, wrapped inside the window", screen._labels[0].get_theme_font_size("font_size") >= Style.px(screen, &"small") - 1 and screen._labels[0].get_theme_font("font") == Style.font(false) and screen._labels[0].size.x <= screen.size.x and screen._labels[0].size.y > 0)
 	_check(where + "the back button keeps its touch height", screen.back_rect().size.y >= 2.2 * Style.px(screen, &"label") - 0.5)
 	_key(KEY_PAGEDOWN)
 	await process_frame
@@ -858,6 +858,8 @@ func _palette() -> void:
 			ok = ok and _contrast(&"deep" if i < 4 else &"mark_text", "tile%d" % i) >= 7.0
 		_check(mode + " tile contrast", ok)
 		var readable := true
+		for fill in [&"bg", &"cell", &"key", &"key_down"]:
+			readable = readable and _contrast(&"line", fill) >= 3 and _contrast(&"link", fill) >= 4.5
 		for fill in [&"cell", &"select", &"same", &"peer"]:
 			for ink in [&"given", &"entry", &"note", &"conflict"]:
 				readable = readable and _contrast(ink, fill) >= 4.5
@@ -1924,6 +1926,8 @@ func _history_fit(app: Control, where: String, window: Rect2, touch: float) -> v
 			var bar_rect := Rect2(0, 0, w, screen.bar_height())
 			_check(where + "%s: the history button is at the right end, just left of New, clear of Games and the title (%s, %s, title %s)" % [id, pill, screen._history, title], bar_rect.grow(0.5).encloses(pill) and pill.position.x >= 0.5 * w and absf(pill.end.x - new.position.x) <= 0.5 and not _overlaps([pill], [back, new, title]) and not _overlaps([title], [back, new]) and pill.size.x >= 2.2 * Style.px(screen, &"label") - 0.5 and pill.size.y >= touch)
 			var px := Style.px(screen, &"label")
+			if id == "mini" and screen.size == Vector2(640, 1136):
+				_check(where + "full crossword title fits", screen.title_shown() == screen._title() and bar_rect.encloses(title))
 			# Before 1.8.0 the button sat left with at least the `‹` pill; the title's room is never smaller than that.
 			var before: float = w - back.size.x - Style.history_width("‹", px) - new.size.x - 0.6 * px
 			_check(where + "%s: the title is not cut more than before (%s, room %.0f, was %.0f)" % [id, screen.title_shown(), screen._title_room(px), before], screen.title_shown() == screen._title() or screen._title_room(px) >= before - 0.5)
