@@ -80,5 +80,6 @@ check "dtp: the signed sums list the Linux archives" 'grep -q "shasum -a 256 \*.
 check "dtp: release.json lists every download" 'grep -q "for f in sorted(dl.glob(\"\*\")) if f.name != \"release.json\"" tools/dtp.sh'
 check "dtp: runs these lane checks and the updater tests" 'grep -qx "tests/lane.sh" tools/dtp.sh && grep -q "tests/update.gd" tools/dtp.sh'
 
+check "signing: one Developer ID, team, profile and matching update key" "bash tests/signing.sh"
 echo "$failed failed"
 [ "$failed" = 0 ]

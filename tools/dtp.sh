@@ -1,5 +1,5 @@
 #!/bin/bash
-# Usage: tools/dtp.sh [--edition <overlay dir>]   (GameMind without one; an edition overlay is a separate repo)
+# Usage: tools/dtp.sh [--check-signing] [--edition <overlay dir>]   (GameMind without one; an edition overlay is a separate repo)
 # Release lane for one app, built from a stage (tools/stage.py: an isolated copy, with the overlay's files if any): test, export, publish web + Mac (arm64, Intel) + Windows (zip + setup.exe) + Linux (x86_64, arm64 tar.gz) downloads, a signed SHA256SUMS.txt, install Mac app, tag, push, build/install iPhone app.
 # dtp = tdtp: tests always run.
 # Needs a clean `main` with an untagged config/version, Godot 4.6 + Web/macOS/Windows(x86_64)/Linux(x86_64, arm64)/iOS templates,
@@ -12,6 +12,8 @@
 set -euo pipefail
 
 overlay=
+check_only=0
+if [ "${1:-}" = --check-signing ]; then check_only=1; shift; fi
 case "${1:-}" in
   "") ;;
   --edition) [ -d "${2:-}" ] || { echo "usage: tools/dtp.sh [--edition <overlay dir>]" >&2; exit 1; }; overlay=$(cd "$2" && pwd) ;;
@@ -28,15 +30,19 @@ fi
 [ -n "$bundle" ] || { echo "no edition settings" >&2; exit 1; }
 
 godot=${GODOT:-/Applications/Godot.app/Contents/MacOS/Godot}
-identity=${CODESIGN_IDENTITY:-$(security find-identity -v -p codesigning | sed -n 's/.*"\(Developer ID Application: [^"]*\)".*/\1/p' | head -1)}
-[ -n "$identity" ] || { echo "no Developer ID Application identity in the keychain (or set CODESIGN_IDENTITY)" >&2; exit 1; }
-profile=${NOTARY_PROFILE:-DisplayMind}  # notarytool keychain profile, shared by the apps
+. tools/signing.sh
 host=ssh.nyc1.nearlyfreespeech.net
 url=https://seancheren.com/$slug
 app=build/mac/$name.app
 updatekey=${MIND_UPDATE_KEY:-$HOME/.mindgames/update-key.pem}  # private, outside every repo; signs SHA256SUMS.txt
 updatepub=data/update-key.pub.pem  # its public half, committed, built into the app
 version=$(sed -n 's/^config\/version="\(.*\)"$/\1/p' project.godot)
+
+if [ "$check_only" = 1 ]; then
+  check_release_signing
+  echo "Signing prerequisites passed for $name"
+  exit 0
+fi
 
 [ "$(git branch --show-current)" = main ] || { echo "release from main" >&2; exit 1; }
 [ -z "$(git status --porcelain)" ] || { echo "commit or remove local changes first" >&2; exit 1; }
@@ -49,19 +55,7 @@ if [ -z "$overlay" ] && git rev-parse -q --verify "refs/tags/$version" >/dev/nul
 fi
 
 command -v makensis >/dev/null || { echo "makensis is missing: brew install makensis" >&2; exit 1; }
-if [ ! -f "$updatekey" ]; then
-  cat >&2 <<EOF
-No update signing key at $updatekey. Create it once (keep it off every repo and cloud folder, back it up):
-  mkdir -p "$(dirname "$updatekey")" && chmod 700 "$(dirname "$updatekey")"
-  openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:3072 -out "$updatekey" && chmod 600 "$updatekey"
-  openssl pkey -in "$updatekey" -pubout -out $updatepub
-Commit $updatepub on main (and ship it in every app that updates itself), then run this again.
-EOF
-  exit 1
-fi
-[ -f "$updatepub" ] && [ "$(openssl pkey -in "$updatekey" -pubout 2>/dev/null)" = "$(cat "$updatepub")" ] || {
-  echo "$updatepub is missing or is not the public half of $updatekey: openssl pkey -in \"$updatekey\" -pubout -out $updatepub, commit it, run again" >&2; exit 1
-}
+check_release_signing
 echo "== stage $name"
 checkout=$PWD
 proj_root=$(mktemp -d "${TMPDIR:-/tmp}/$slug-stage.XXXXXXXX")
@@ -136,6 +130,8 @@ for arch in arm64 x86_64; do
   xcrun notarytool submit "build/notarize-$arch.zip" --keychain-profile "$profile" --wait > "build/notarize-$arch.log" 2>&1 \
     && grep -q "status: Accepted" "build/notarize-$arch.log" || { cat "build/notarize-$arch.log" >&2; echo "$arch was not notarized" >&2; exit 1; }
   xcrun stapler staple "$thin" > /dev/null
+  xcrun stapler validate "$thin" > /dev/null
+  codesign --verify --deep --strict "$thin"
   ditto -c -k --keepParent "$thin" "$dl/$name-$version-macOS-$arch.zip"
 done
 cp build/web/COPYRIGHT.txt build/windows/
