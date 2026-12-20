@@ -1,4 +1,4 @@
-## Base of the Word Guess and 2048 screens: top bar, hit list, mouse and keyboard input, two-step "New".
+## Base of the Word Guess, Tiny Crossword and 2048 screens: top bar, hit list, mouse and keyboard input, two-step "New".
 ## Subclasses fill `_hits` in _layout_body(), draw in _body(), handle _act(). Emits back_pressed/new_pressed (New, or Next once the puzzle is over); no model changes except subclass moves.
 extends Control
 
@@ -12,8 +12,7 @@ var message := ""  ## line under the board: refusal reason or score
 var message_good := false
 var _hits: Array = []  ## [Rect2, action], _layout() order
 var _sure := false  ## "New" pressed once
-var _history_hit := Rect2()  ## the history button, at the right end just left of New; set by _layout()
-var _history := Style.HISTORY[0]  ## its label, the longest that leaves the title its full size
+var _history_hit := Rect2()
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_VISIBILITY_CHANGED:
@@ -28,15 +27,7 @@ func _draw() -> void:
 	Style.text(self, Vector2(edge + Style.width(_BACK, px) / 2, bh / 2), _BACK, px, Style.color(&"link"))
 	var label := "Sure?" if _sure else _top_action()
 	Style.text(self, Vector2(size.x - edge - Style.width(label, px) / 2, bh / 2), label, px, Style.color(&"conflict" if _sure else &"link"))
-	var pill := _history_hit
-	Style.history_pill(self, Rect2(pill.position.x + 0.15 * px, 0.16 * bh, pill.size.x - 0.3 * px, 0.68 * bh), _history, px)
-	var t := _title_parts(px)
-	var name: String = t["name"]
-	var tpx: float = t["px"]
-	var lines := name.split(" ") if t["stack"] else PackedStringArray([name])
-	for i in lines.size():
-		var y := bh / 2 + (i - (lines.size() - 1) * 0.5) * 1.14 * tpx
-		Style.title(self, Vector2(t["x"] + t["total"] / 2, y), lines[i], tpx, Style.color(&"heading-1"), INF, &"head")
+	Style.history_icon(self, _history_hit)
 	draw_line(Vector2(0, bh), Vector2(size.x, bh), Style.color(&"line"))
 	_body()
 
@@ -104,9 +95,7 @@ func _layout() -> void:
 		[Rect2(0, 0, Style.width(_BACK, px) + 1.2 * px, bh), &"back"],
 		[Rect2(size.x - Style.width(label, px) - 1.2 * px, 0, Style.width(label, px) + 1.2 * px, bh), &"new"],
 	]
-	_history = _history_label(px)
-	var w := Style.history_width(_history, px)
-	_history_hit = Rect2(_hits[1][0].position.x - w, 0, w, bh)
+	_history_hit = Style.history_rect(Vector2(size.x, bh), px)
 	_layout_body()
 
 func _press(action: Variant) -> void:
@@ -131,63 +120,10 @@ func _press(action: Variant) -> void:
 		_act(action)
 	queue_redraw()
 
-## The title as drawn: centred in the room between Games and the history button; a narrow window shrinks it, then
-## stacks a two-word name before clipping it. {name, px, x (left edge), total (width)}; call after _layout().
-func _title_parts(px: float) -> Dictionary:
-	var room := _title_room(px)
-	var name := _title()
-	var tpx := px
-	var total := Style.strong_width(name, tpx, &"head")
-	var stack := false
-	while total > room and tpx > Style.px(self, &"small"):
-		tpx -= 1
-		total = Style.strong_width(name, tpx, &"head")
-	if total > room:
-		var words := name.split(" ")
-		if words.size() == 2:
-			var widest := maxf(Style.strong_width(words[0], tpx, &"head"), Style.strong_width(words[1], tpx, &"head"))
-			if widest <= room:
-				stack = true
-				total = widest
-		if not stack:
-			name = Style.clip(name, tpx, room, &"head")
-			total = Style.strong_width(name, tpx, &"head")
-	var left: float = _hits[0][0].end.x + 0.3 * px
-	var x := clampf((size.x - total) / 2, left, maxf(left, _history_hit.position.x - 0.3 * px - total))
-	return {"stack": stack, "name": name, "px": tpx, "x": x, "total": total}
-
-## The bar's title and the name as drawn, for tests.
-func title_rect() -> Rect2:
-	_layout()
-	var px := bar_px()
-	var t := _title_parts(px)
-	var bh := bar_height()
-	var height: float = (2.34 if t["stack"] else 1.2) * t["px"]
-	return Rect2(t["x"], (bh - height) / 2, t["total"], height)
-
-func title_shown() -> String:
-	_layout()
-	return _title_parts(bar_px())["name"]
-
-## Room for the title between Games and the history button (centred, so at most twice the narrower side).
-func _title_room(px: float) -> float:
-	return _history_hit.position.x - _hits[0][0].end.x - 0.6 * px
-
-## The longest history label that takes no more than a third of the bar and leaves the title its full size (a phone
-## gets the clock and keeps "Word Guess"); the clock when none does.
-func _history_label(px: float) -> String:
-	var title := Style.strong_width(_title(), px, &"head")
-	var right := maxf(Style.width("Sure?", px), Style.width(_top_action(), px)) + 1.2 * px
-	var start := Style.width(_BACK, px) + 1.2 * px
-	for label: String in Style.HISTORY:
-		var w := Style.history_width(label, px)
-		if w <= 0.34 * size.x and size.x - start - w - right - 0.6 * px >= title:
-			return label
-	return Style.HISTORY[-1]
+func _get_tooltip(at: Vector2) -> String:
+	return "History" if _history_hit.has_point(at) else ""
 
 # Subclass hooks.
-func _title() -> String:
-	return ""
 func _model_has_entries() -> bool:
 	return false
 ## The puzzle is over (App deals the next one soon; the top button does it now).

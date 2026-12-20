@@ -8,9 +8,6 @@ var _tiles: Array[Rect2] = []  ## TRIES x LENGTH, row by row
 var _status_at := Vector2.ZERO
 var _status_w := 0.0  ## room for the line under the board
 
-func _title() -> String:
-	return "Word Guess"
-
 func _model_has_entries() -> bool:
 	return game.has_entries()
 

@@ -8,9 +8,6 @@ var _clue := Rect2()
 var _label_at := Vector2.ZERO  ## puzzle and entry line above the grid
 var _label_w := 0.0
 
-func _title() -> String:
-	return "Tiny Crossword"
-
 func _finished() -> bool:
 	return game.solved()
 

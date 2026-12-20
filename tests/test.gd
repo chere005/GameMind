@@ -638,7 +638,7 @@ func _word_ui(size: Vector2i) -> void:
 	_check(where + "S and T choose nothing on the picker", home.visible and not ws.visible)
 	_click(home, home.button_rects()[1].get_center())
 	_check(where + "Word Guess starts a game of this app's deck", ws.visible and app.word_guess.in_progress() and app.word_guess.tone == Edition.TONE and app.word_guess.answer in Words.word_guess_answers())
-	_check(where + "the Word Guess bar shows no deck tag", ws.title_shown() == "Word Guess" and not ws.has_method("_tone"))
+	_check(where + "the Word Guess bar shows no deck tag", not ws.has_method("_title") and not ws.has_method("_tone"))
 	var all: Array = []
 	var ok := true
 	for k in ["a", "e", "z", &"enter", &"delete"]:
@@ -1929,39 +1929,16 @@ func _history_fit(app: Control, where: String, window: Rect2, touch: float) -> v
 	_fill_history(app)
 	for id: String in _SCREENS:
 		app._game_chosen(id)
-		if id == "sudoku":
-			var bar: Control = app.get_node("PlayScreen/TopBar")
-			var pill: Rect2 = bar.history_rect()
-			var back: Rect2 = bar._back_rect()
-			var bar_px: float = bar._px()
-			var widest := "Solved"
-			for level: String in Puzzle.LEVELS:
-				widest = level if Style.width(level, bar_px) > Style.width(widest, bar_px) else widest
-			var gap: Rect2 = bar.name_gap(widest)
-			var level_at := Rect2(pill.position.x - 0.45 * bar_px - Style.width(widest, bar_px), 0, Style.width(widest, bar_px), bar.size.y)
-			_check(where + "sudoku: the history button is at the right end of the bar, clear of Levels, the name and the level (%s, %s)" % [pill, bar.history_label()], Rect2(Vector2.ZERO, bar.size).grow(0.5).encloses(pill) and absf(pill.end.x - bar.size.x) <= 0.5 and pill.position.x >= 0.5 * bar.size.x and not _overlaps([pill], [back, gap, level_at]) and not gap.intersects(level_at) and pill.size.x >= minf(2.2 * bar_px, 44 * Style.scale()) - 0.5 and pill.size.y >= bar.size.y - 0.5)
-			if window.size.x / maxf(1.0, Style.force_scale) >= 375:  # a phone or wider shows the name whole
-				_check(where + "sudoku: the name keeps its full size beside the history button (%s)" % bar.history_label(), gap.size.x >= Style.strong_width("Sudoku", bar_px) - 0.5)
-		else:
-			var screen: Control = app.get_node(_SCREENS[id])
-			var pill: Rect2 = screen.hit_rect(&"history")
-			var back: Rect2 = screen.hit_rect(&"back")
-			var new: Rect2 = screen.hit_rect(&"new")
-			var title: Rect2 = screen.title_rect()
-			var w: float = size_of(screen).x
-			var bar_rect := Rect2(0, 0, w, screen.bar_height())
-			_check(where + "%s: the history button is at the right end, just left of New, clear of Games and the title (%s, %s, title %s)" % [id, pill, screen._history, title], bar_rect.grow(0.5).encloses(pill) and pill.position.x >= 0.5 * w and absf(pill.end.x - new.position.x) <= 0.5 and not _overlaps([pill], [back, new, title]) and not _overlaps([title], [back, new]) and pill.size.x >= 2.2 * Style.px(screen, &"label") - 0.5 and pill.size.y >= touch)
-			var px := Style.px(screen, &"label")
-			if id == "mini" and screen.size == Vector2(640, 1136):
-				_check(where + "full crossword title fits", screen.title_shown() == screen._title() and bar_rect.encloses(title))
-			# Before 1.8.0 the button sat left with at least the `‹` pill; the title's room is never smaller than that.
-			var before: float = w - back.size.x - Style.history_width("‹", px) - new.size.x - 0.6 * px
-			_check(where + "%s: the title is not cut more than before (%s, room %.0f, was %.0f)" % [id, screen.title_shown(), screen._title_room(px), before], screen.title_shown() == screen._title() or screen._title_room(px) >= before - 0.5)
-			if w / maxf(1.0, Style.force_scale) >= 375:  # a phone or wider still shows the game's name beside the button
-				var room: float = screen._title_room(px)
-				var whole: float = Style.strong_width(screen._title(), px)
-				var tpx := px if whole <= room else maxf(Style.px(screen, &"small"), px * room / whole)
-				_check(where + "%s: the game's name still shows (cut at worst) beside the history button (%s)" % [id, screen._history], room >= 3.0 * tpx and screen.title_shown() != "")
+		var sudoku := id == "sudoku"
+		var screen: Control = app.get_node("PlayScreen/TopBar" if sudoku else _SCREENS[id])
+		var hit: Rect2 = screen.history_rect() if sudoku else screen.hit_rect(&"history")
+		var back: Rect2 = screen._back_rect() if sudoku else screen.hit_rect(&"back")
+		var right: Rect2 = Rect2() if sudoku else screen.hit_rect(&"new")
+		var h: float = screen.size.y if sudoku else screen.bar_height()
+		var bar := Rect2(0, 0, screen.size.x, h)
+		_check(where + id + ": History is a single centred icon", hit.get_center().is_equal_approx(bar.get_center()) and screen._get_tooltip(hit.get_center()) == "History" and not screen.has_method("_title"))
+		_check(where + id + ": History stays clear of the other actions", bar.grow(0.5).encloses(hit) and not hit.intersects(back) and not hit.intersects(right))
+		_check(where + id + ": History keeps a wide full-height touch target", hit.size.x >= 44 * Style.scale() - 0.5 and hit.size.y >= h - 0.5 and (sudoku or h >= touch))
 	var history: Control = app.get_node("HistoryScreen")
 	for id: String in _SCREENS:
 		history.open(id)

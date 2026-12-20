@@ -201,27 +201,28 @@ static func say_left(item: CanvasItem, left: float, y: float, s: String, px: flo
 	var line := clip(s, n, limit, bold)
 	say(item, Vector2(left + _width(line, n, bold) / 2, y), line, n, c, limit, 1, bold)
 
-## Labels of the history button at the right end of every game screen's bar, longest first; "" is the compact form,
-## a clock drawn in the pill (as narrow as the old `‹`).
-const HISTORY := ["History", ""]
-const PILL_PAD := 1.6  ## the text of a pill button and its padding, in em
+const PILL_PAD := 1.6
 
-## Width of the history button showing `label` (HISTORY): its text and padding, at least 2.2 em.
-static func history_width(label: String, px: float) -> float:
-	return maxf(width(label, px) + PILL_PAD * px, 2.2 * px)
+## Use the same history control on every game, with a full-height hit area.
+static func history_rect(bar: Vector2, px: float) -> Rect2:
+	var width := maxf(2.2 * px, 44.0 * scale())
+	return Rect2((bar.x - width) / 2, 0, width, bar.y)
 
-## The history button: a pill with its label, or with a clock when the label is "".
-static func history_pill(item: CanvasItem, r: Rect2, label: String, px: float) -> void:
-	pill(item, r, label, px)
-	if label != "":
-		return
-	var c := r.get_center()
-	var rad := 0.36 * minf(px, r.size.y)
+static func history_icon(item: CanvasItem, hit: Rect2) -> void:
+	var c := hit.get_center()
+	var rad := minf(0.49 * px(item, &"label"), 0.32 * hit.size.y)
 	var ink := color(&"link")
-	var line := maxf(1.0, 0.09 * px)
-	item.draw_arc(c, rad, 0, TAU, 32, ink, line, true)
-	item.draw_line(c, c + Vector2(0, -0.62 * rad), ink, line, true)
-	item.draw_line(c, c + Vector2(0.45 * rad, 0.2 * rad), ink, line, true)
+	var line := maxf(1.5, rad * 0.19)
+	# Open clock with a return arrow. Rounded hand ends keep the icon crisp at small sizes.
+	item.draw_arc(c, rad, -PI, 0.79 * PI, 48, ink, line, true)
+	var tip := c + Vector2.LEFT * rad
+	var arm := 0.42 * rad
+	item.draw_polyline(PackedVector2Array([tip + Vector2(-arm, -arm), tip, tip + Vector2(arm, -arm)]), ink, line, true)
+	for hand: Vector2 in [Vector2(0, -0.55), Vector2(0.42, 0.24)]:
+		var end := c + hand * rad
+		item.draw_line(c, end, ink, line, true)
+		item.draw_circle(end, line / 2, ink, true, -1, true)
+	item.draw_circle(c, line / 2, ink, true, -1, true)
 
 ## The first of `labels` whose button (text and 1.2 em of padding) fits `room`; the last when none does.
 static func fit_label(labels: Array, px: float, room: float) -> String:
@@ -230,7 +231,7 @@ static func fit_label(labels: Array, px: float, room: float) -> String:
 			return label
 	return labels[-1]
 
-## A filled pill button: the history control, and the buttons of the history screen. `live` false dims it.
+## Buttons on the history screen. `live` false dims it.
 static func pill(item: CanvasItem, r: Rect2, label: String, px: float, live := true) -> void:
 	panel(item, r, color(&"key"), 0.5 * r.size.y)
 	text(item, r.get_center(), label, px, color(&"link" if live else &"dim"))

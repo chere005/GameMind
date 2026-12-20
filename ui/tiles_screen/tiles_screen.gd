@@ -11,9 +11,6 @@ var _best_box := Rect2()
 var _status_at := Vector2.ZERO
 var _press_at := Vector2(-1, -1)  ## (-1, -1) when up
 
-func _title() -> String:
-	return "2048"
-
 func _model_has_entries() -> bool:
 	return game.has_entries() and not game.won()
 

@@ -80,7 +80,7 @@ ui/                  everything drawn or touched
     history_boards.gd Read-only pictures of a finished puzzle per game (static)
   play_screen/
     play_screen.gd   PlayScreen: selection, lock, notes mode, layout, keyboard, routing into Game
-    top_bar.gd       view: Levels button, level name / Solved
+    top_bar.gd       view: Levels button, centred history icon, Solved status
     board.gd         view: the 9x9 grid, cell pointer input, hover
     keypad.gd        view: digit keys and Undo / Erase / Notes
 core/update_check.gd Update logic: versions, feed, sums, signature and hash checks (no nodes, no network)
