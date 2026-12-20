@@ -2,7 +2,8 @@
 class_name SharedSeed
 extends RefCounted
 
-const GAMES := ["sudoku", "wordle", "tiles", "mini"]
+const GAMES := ["sudoku", "word_guess", "tiles", "mini"]
+const OLD_IDS := {"wordle": "word_guess"}  ## game ids before the rename; saved counters under them are read once
 
 ## The seed from what a player typed or pasted; "" if it is not a seed.
 ## A seed is exactly six digits (000000-999999, leading zeros kept); spaces and hyphens a player types are ignored.
@@ -49,4 +50,6 @@ static func pick(count: int, rng: RandomNumberGenerator) -> int:
 	return randi_range(0, count - 1) if rng == null else rng.randi_range(0, count - 1)
 
 static func sequence(seed_value: int, game: String, index: int) -> int:
-	return ("%d:%s:%d" % [seed_value, game, index]).sha256_text().substr(0, 8).hex_to_int()
+	# Word Guess keeps hashing under its old id so a seed deals the same words as before the rename.
+	var key: String = OLD_IDS.find_key(game) if OLD_IDS.find_key(game) != null else game
+	return ("%d:%s:%d" % [seed_value, key, index]).sha256_text().substr(0, 8).hex_to_int()

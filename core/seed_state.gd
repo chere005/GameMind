@@ -60,9 +60,16 @@ func _load() -> void:
 		code = text if text.length() == 6 and SharedSeed.normalize(text) == text else ""
 		var saved: Variant = cfg.get_value("sequence", "counts", {})
 		if saved is Dictionary and not code.is_empty():
-			for game: Variant in saved:
-				if game in SharedSeed.GAMES and saved[game] is int and saved[game] > 0:
-					counts[game] = saved[game]
+			var moved := false
+			for key: Variant in saved:
+				var game: Variant = SharedSeed.OLD_IDS.get(key, key)
+				if game != key and saved.has(game):  # both ids saved: the new one wins
+					continue
+				moved = moved or game != key
+				if game in SharedSeed.GAMES and saved[key] is int and saved[key] > 0:
+					counts[game] = saved[key]
+			if moved:
+				save()
 	if code.is_empty():
 		counts = {}
 		generate()

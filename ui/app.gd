@@ -6,7 +6,7 @@ extends Control
 const LevelScreen := preload("res://ui/level_screen/level_screen.gd")
 const PlayScreen := preload("res://ui/play_screen/play_screen.gd")
 const HomeScreen := preload("res://ui/home_screen/home_screen.gd")
-const WordleScreen := preload("res://ui/wordle_screen/wordle_screen.gd")
+const WordGuessScreen := preload("res://ui/word_guess_screen/word_guess_screen.gd")
 const MiniScreen := preload("res://ui/mini_screen/mini_screen.gd")
 const TilesScreen := preload("res://ui/tiles_screen/tiles_screen.gd")
 const HistoryScreen := preload("res://ui/history_screen/history_screen.gd")
@@ -15,7 +15,7 @@ const HistoryScreen := preload("res://ui/history_screen/history_screen.gd")
 static var start_path := "user://start.cfg"
 
 var game: Game
-var wordle: Wordle
+var word_guess: WordGuess
 var tiles: Tiles
 var mini := Mini.new()
 var seeds: SeedState
@@ -28,7 +28,7 @@ var _history_from: Control  ## the screen the history screen goes back to
 @onready var _history: HistoryScreen = $HistoryScreen
 @onready var _licences: Control = $LicencesScreen
 @onready var _home: HomeScreen = $HomeScreen
-@onready var _wordle: WordleScreen = $WordleScreen
+@onready var _word_guess: WordGuessScreen = $WordGuessScreen
 @onready var _mini: MiniScreen = $MiniScreen
 @onready var _tiles: TilesScreen = $TilesScreen
 @onready var _level: LevelScreen = $LevelScreen
@@ -52,16 +52,16 @@ func _ready() -> void:
 	_home.quit_chosen.connect(_quit_chosen)
 	_level.back_pressed.connect(_show.bind(_home))
 	_updater.quit_requested.connect(_quit_for_update)
-	for screen: Control in [_wordle, _tiles, _mini]:
+	for screen: Control in [_word_guess, _tiles, _mini]:
 		screen.back_pressed.connect(_show.bind(_home))
-	_wordle.new_pressed.connect(_deal.bind("wordle"))
+	_word_guess.new_pressed.connect(_deal.bind("word_guess"))
 	_mini.new_pressed.connect(func() -> void:
 		if mini.solved():
 			_deal("mini")
 		else:
 			_mini.checks = not _mini.checks)
 	_tiles.new_pressed.connect(_deal.bind("tiles"))
-	for pair: Array in [[_wordle, "wordle"], [_tiles, "tiles"], [_mini, "mini"], [_play, "sudoku"]]:
+	for pair: Array in [[_word_guess, "word_guess"], [_tiles, "tiles"], [_mini, "mini"], [_play, "sudoku"]]:
 		pair[0].history_pressed.connect(_open_history.bind(pair[1], pair[0]))
 	_level.level_chosen.connect(_level_chosen)
 	_level.continue_pressed.connect(_show.bind(_play))
@@ -76,23 +76,23 @@ func _ready() -> void:
 
 func _restore_games() -> void:
 	game = Game.restore()
-	wordle = Wordle.restore()
+	word_guess = WordGuess.restore()
 	tiles = Tiles.restore()
 	mini = Mini.new()
 	game.changed.connect(_on_changed)
-	wordle.changed.connect(_on_model_changed.bind("wordle"))
+	word_guess.changed.connect(_on_model_changed.bind("word_guess"))
 	tiles.changed.connect(_on_model_changed.bind("tiles"))
 	mini.changed.connect(_on_model_changed.bind("mini"))
 	_level.game = game
 	_play.game = game
-	_wordle.game = wordle
+	_word_guess.game = word_guess
 	_tiles.game = tiles
 	_mini.game = mini
 	_home.game = game
-	_home.wordle = wordle
+	_home.word_guess = word_guess
 	_home.tiles = tiles
 	_home.mini = mini
-	_history.models = {"sudoku": game, "wordle": wordle, "tiles": tiles, "mini": mini}
+	_history.models = {"sudoku": game, "word_guess": word_guess, "tiles": tiles, "mini": mini}
 
 ## The solved puzzles of game `which`, opened from its screen `from` (where Back returns).
 func _open_history(which: String, from: Control) -> void:
@@ -101,7 +101,7 @@ func _open_history(which: String, from: Control) -> void:
 	_show(_history)
 
 func _open_seed() -> void:
-	_seed_screen.busy = (game.in_progress() and game.has_entries()) or wordle.has_entries() or tiles.has_entries() or mini.in_progress()
+	_seed_screen.busy = (game.in_progress() and game.has_entries()) or word_guess.has_entries() or tiles.has_entries() or mini.in_progress()
 	_seed_screen.show_seed()
 	_show(_seed_screen)
 
@@ -111,12 +111,12 @@ func _set_seed(code: String) -> void:
 		seeds.generate()
 	elif not seeds.set_code(code):
 		return
-	for model: Object in [game, wordle, tiles]:
+	for model: Object in [game, word_guess, tiles]:
 		model.clear()
 	Mini.wipe()
 	_due.clear()
 	_load_mini()
-	for screen: Control in [_play, _wordle, _tiles, _mini]:
+	for screen: Control in [_play, _word_guess, _tiles, _mini]:
 		screen.reset()
 	_seed_screen.busy = false
 	_seed_screen.show_seed("New seed. Every game starts at its first puzzle.")
@@ -141,7 +141,7 @@ func _quit_for_update() -> void:
 
 func _save_all() -> void:
 	game.save()
-	wordle.save()
+	word_guess.save()
 	tiles.save()
 	_remember()
 
@@ -159,7 +159,7 @@ func refresh() -> void:
 	if Style.color(&"bg") != _boot_bg:
 		_remember()
 	queue_redraw()
-	for screen: Control in [_home, _level, _wordle, _tiles, _mini, _seed_screen, _history, _licences]:
+	for screen: Control in [_home, _level, _word_guess, _tiles, _mini, _seed_screen, _history, _licences]:
 		screen.queue_redraw()
 	_play.refresh()
 	_updater.refresh()
@@ -181,7 +181,7 @@ func _level_chosen(level: String) -> void:
 func _solved(id: String) -> bool:
 	match id:
 		"sudoku": return game.solved()
-		"wordle": return wordle.won()
+		"word_guess": return word_guess.won()
 		"mini": return mini.solved()
 		_: return false
 
@@ -200,9 +200,9 @@ func _deal(id: String, level := "") -> void:
 		"sudoku":
 			game.new_game(level if Puzzle.LEVELS.has(level) else game.level, seeds.value(id), from)
 			_play.reset()
-		"wordle":
-			wordle.new_game(seeds.value(id), from)
-			_wordle.reset()
+		"word_guess":
+			word_guess.new_game(seeds.value(id), from)
+			_word_guess.reset()
 		"tiles":
 			tiles.new_game("", seeds.value(id), from)
 			_tiles.reset()
@@ -225,10 +225,10 @@ func _game_chosen(which: String) -> void:
 			if game.solved():
 				_deal("sudoku")
 			_show(_play if game.in_progress() else _level)
-		"wordle":
-			if not wordle.in_progress():
-				_deal("wordle")
-			_show(_wordle)
+		"word_guess":
+			if not word_guess.in_progress():
+				_deal("word_guess")
+			_show(_word_guess)
 		"mini":
 			if mini.solved():
 				_deal("mini")
@@ -241,12 +241,12 @@ func _game_chosen(which: String) -> void:
 			_show(_tiles)
 
 func _quit_chosen(which: String) -> void:
-	var games := {"sudoku": game, "wordle": wordle, "tiles": tiles, "mini": mini}
+	var games := {"sudoku": game, "word_guess": word_guess, "tiles": tiles, "mini": mini}
 	games[which].clear()
 	refresh()
 
 func _show(screen: Control) -> void:
-	for s: Control in [_home, _level, _play, _wordle, _tiles, _mini, _seed_screen, _history, _licences]:
+	for s: Control in [_home, _level, _play, _word_guess, _tiles, _mini, _seed_screen, _history, _licences]:
 		s.visible = s == screen
 	refresh()
 
@@ -286,6 +286,6 @@ func _layout() -> void:
 	var area := Rect2(Vector2.ZERO, size)
 	if OS.has_feature("mobile"):
 		area = area.intersection(Rect2(DisplayServer.get_display_safe_area()))
-	for screen: Control in [_home, _level, _play, _wordle, _tiles, _mini, _seed_screen, _history, _licences]:
+	for screen: Control in [_home, _level, _play, _word_guess, _tiles, _mini, _seed_screen, _history, _licences]:
 		screen.position = area.position
 		screen.size = area.size

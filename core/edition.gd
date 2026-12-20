@@ -10,5 +10,5 @@ const FEED := "https://seancheren.com/gamemind/downloads/release.json"
 const Lists := preload("res://core/lists/tame.gd")
 
 ## Word Guess answers (space separated) for `roll` (0-4, from the seed; -1: all of them).
-static func wordle_pool(_roll: int) -> String:
-	return Lists.WORDLE
+static func word_guess_pool(_roll: int) -> String:
+	return Lists.WORD_GUESS

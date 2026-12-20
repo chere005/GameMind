@@ -1,6 +1,6 @@
 ## Word Guess: a hidden 5-letter word, six guesses marked per letter.
-## No nodes/ui; only App and WordleScreen call it.
-class_name Wordle
+## No nodes/ui; only App and WordGuessScreen call it.
+class_name WordGuess
 extends RefCounted
 
 signal changed
@@ -10,9 +10,11 @@ const TRIES := 6
 const MISS := 0  ## not in the word
 const NEAR := 1  ## in the word, elsewhere
 const HIT := 2  ## right place
+const SAVE_PATH := "user://word_guess.json"
+const OLD_SAVE_PATH := "user://wordguess.json"  ## where versions before the rename saved; moved on restore
 
 ## "" disables saving (tests).
-static var save_path: String = "user://wordguess.json"
+static var save_path: String = SAVE_PATH
 
 var tone := Edition.TONE  ## the deck the game was dealt from (always this app's)
 var answer := ""  ## "" until started
@@ -23,10 +25,28 @@ var history: Array = []  ## finished and given-up puzzles, newest last (History)
 var _logged := false  ## this puzzle is in history
 
 ## Empty game if the save is invalid.
-static func restore() -> Wordle:
-	var w := Wordle.new()
+static func restore() -> WordGuess:
+	if save_path == SAVE_PATH:  # tests use "" or temp paths and never reach user://
+		migrate(OLD_SAVE_PATH, SAVE_PATH)
+	var w := WordGuess.new()
 	w._load()
 	return w
+
+## The save of a version before the rename: when `new_path` is missing and `old_path` exists, the old file's text is
+## written to `new_path` (temp, rename) and the old file deleted. True if it moved.
+static func migrate(old_path: String, new_path: String) -> bool:
+	if old_path.is_empty() or new_path.is_empty() or FileAccess.file_exists(new_path) or not FileAccess.file_exists(old_path):
+		return false
+	var text := FileAccess.get_file_as_string(old_path)
+	var file := FileAccess.open(new_path + ".tmp", FileAccess.WRITE)
+	if file == null:
+		return false
+	file.store_string(text)
+	file.close()
+	if DirAccess.rename_absolute(new_path + ".tmp", new_path) != OK:
+		return false
+	DirAccess.remove_absolute(old_path)
+	return true
 
 ## HIT/NEAR/MISS per letter of `guess`; a repeated letter is marked no more often than the answer holds it.
 static func marks(guess: String, answer: String) -> Array[int]:
@@ -52,7 +72,7 @@ func new_game(seed_value := -1, from := {}) -> void:
 	_logged = false
 	tone = Edition.TONE
 	var rng := SharedSeed.random(seed_value)
-	var list := Words.wordle_answers(SharedSeed.pick(5, rng))
+	var list := Words.word_guess_answers(SharedSeed.pick(5, rng))
 	var next := list[SharedSeed.pick(list.size(), rng)]
 	while rng == null and list.size() > 1 and next == answer:
 		next = list[SharedSeed.pick(list.size(), rng)]

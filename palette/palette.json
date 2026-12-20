@@ -119,12 +119,16 @@
       "dark": "#ff9fb6"
     },
     "hit": {
-      "light": "#087554",
-      "dark": "#087554"
+      "light": "#5b2db0",
+      "dark": "#7a4ee0"
     },
     "near": {
-      "light": "#94600b",
-      "dark": "#94600b"
+      "light": "#cdb0ff",
+      "dark": "#d2b8ff"
+    },
+    "near_text": {
+      "light": "#2b173f",
+      "dark": "#1d1030"
     },
     "miss": {
       "light": "#d4ccde",

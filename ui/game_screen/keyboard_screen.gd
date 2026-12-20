@@ -93,7 +93,7 @@ func _draw_keys(marks := {}) -> void:
 			label = a.to_upper()
 			if marks.has(a):
 				fill = Style.color([&"miss", &"near", &"hit"][marks[a]])
-				ink = Style.color(&"text" if marks[a] == Wordle.MISS else &"mark_text")
+				ink = Style.color(&"text" if marks[a] == WordGuess.MISS else &"near_text" if marks[a] == WordGuess.NEAR else &"mark_text")
 		elif a == &"enter":
 			label = "Enter"
 			fill = Style.color(&"guess_fill")
@@ -102,6 +102,8 @@ func _draw_keys(marks := {}) -> void:
 		if a is String:
 			Style.panel(self, r, fill, 0.21 * minf(r.size.x, r.size.y), edge)
 			Style.letter(self, r.get_center(), label, key_letter_px(r), ink)
+			if marks.has(a):
+				Style.mark(self, r, marks[a])
 		else:  # Enter shares the letters' size where it fits, else fills its key
 			Style.panel(self, r, fill, 0.21 * minf(r.size.x, r.size.y), edge)
 			if label != "":

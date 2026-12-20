@@ -7,13 +7,13 @@ extends Control
 signal back_pressed
 
 const Boards := preload("res://ui/history_screen/history_boards.gd")
-const NAMES := {"sudoku": "Sudoku", "wordle": "Word Guess", "tiles": "2048", "mini": "Tiny Crossword"}
+const NAMES := {"sudoku": "Sudoku", "word_guess": "Word Guess", "tiles": "2048", "mini": "Tiny Crossword"}
 const _BACK := ["‹ Current puzzle", "‹ Current", "‹ Back"]
 const _OLDER := "‹ Previous"
 const _NEWER := "Next ›"
 
 var models := {}  ## game id -> model with `shown_history()`; set by App
-var id := "wordle"  ## the game shown
+var id := "word_guess"  ## the game shown
 var index := 0  ## 0 is the newest
 var _hits: Array = []  ## [Rect2, action]
 var _body := Rect2()
@@ -143,9 +143,9 @@ static func describe(game: String, e: Dictionary) -> Dictionary:
 	match game:
 		"sudoku":
 			details.append(String(e["level"]))
-		"wordle":
+		"word_guess":
 			_deck(details, e)
-			details.append("%d of %d guesses" % [e["guesses"].size(), Wordle.TRIES])
+			details.append("%d of %d guesses" % [e["guesses"].size(), WordGuess.TRIES])
 			if e["state"] == "won":
 				state = "Solved in %d" % e["guesses"].size()
 		"tiles":

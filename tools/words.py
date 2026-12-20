@@ -12,7 +12,7 @@ Every word left out of data/words.txt that the edition accepts is written to --e
 Without --blocklist nothing is left out but the "!" words.
 
 Also checks the answer lists: core/lists/*.gd against data/words.txt, and any --lists file (an edition's) against
-it plus the extra words (WORDLE: five letters).
+it plus the extra words (WORD_GUESS: five letters).
 Usage (repo root): python3 tools/words.py <dictionary folder> [--blocklist FILE --extra-out FILE] [--lists FILE ...]
 """
 import argparse
@@ -127,15 +127,15 @@ def main():
 
 def check_lists(files, accepted):
     """Reports list entries the dictionary rejects: GameMind's lists are played with data/words.txt, an edition's
-    (--lists) with the extra words too. Every constant ending in WORDLE is a list of that kind."""
+    (--lists) with the extra words too. Every constant ending in WORD_GUESS is a list of that kind."""
     for path in files:
         consts = re.findall(r'const (\w+) := "([^"]*)"', Path(path).read_text(encoding="utf-8"))
-        for name in ("WORDLE",):
+        for name in ("WORD_GUESS",):
             entries = [w for k, v in consts if k.endswith(name) for w in v.split()]
             bad = []
             for w in entries:
                 ok = w in accepted
-                if name == "WORDLE":
+                if name == "WORD_GUESS":
                     ok = ok and len(w) == 5
                 if not ok:
                     bad.append(w)

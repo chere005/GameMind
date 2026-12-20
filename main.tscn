@@ -8,7 +8,7 @@
 [ext_resource type="Script" path="res://ui/play_screen/keypad.gd" id="6"]
 
 [ext_resource type="Script" path="res://ui/home_screen/home_screen.gd" id="7"]
-[ext_resource type="Script" path="res://ui/wordle_screen/wordle_screen.gd" id="8"]
+[ext_resource type="Script" path="res://ui/word_guess_screen/word_guess_screen.gd" id="8"]
 [ext_resource type="Script" path="res://ui/tiles_screen/tiles_screen.gd" id="10"]
 
 [ext_resource type="Script" path="res://ui/mini_screen/mini_screen.gd" id="11"]
@@ -43,7 +43,7 @@ script = ExtResource("5")
 [node name="Keypad" type="Control" parent="PlayScreen"]
 script = ExtResource("6")
 
-[node name="WordleScreen" type="Control" parent="."]
+[node name="WordGuessScreen" type="Control" parent="."]
 script = ExtResource("8")
 
 [node name="TilesScreen" type="Control" parent="."]

@@ -7,7 +7,7 @@ extends RefCounted
 static func draw(item: CanvasItem, id: String, area: Rect2, e: Dictionary) -> void:
 	match id:
 		"sudoku": _sudoku(item, area, e)
-		"wordle": _wordle(item, area, e)
+		"word_guess": _word_guess(item, area, e)
 		"tiles": _tiles(item, area, e)
 		"mini": _mini(item, area, e)
 
@@ -43,29 +43,30 @@ static func _rule(item: CanvasItem, r: Rect2, at: float, color: Color, width: fl
 	item.draw_line(r.position + Vector2(at, 0), r.position + Vector2(at, r.size.y), color, width)
 	item.draw_line(r.position + Vector2(0, at), r.position + Vector2(r.size.x, at), color, width)
 
-static func _wordle(item: CanvasItem, area: Rect2, e: Dictionary) -> void:
+static func _word_guess(item: CanvasItem, area: Rect2, e: Dictionary) -> void:
 	var gap := 0.06
-	var rows := Wordle.TRIES + (Wordle.TRIES - 1) * gap
-	var cols := Wordle.LENGTH + (Wordle.LENGTH - 1) * gap
+	var rows := WordGuess.TRIES + (WordGuess.TRIES - 1) * gap
+	var cols := WordGuess.LENGTH + (WordGuess.LENGTH - 1) * gap
 	var line := 1.6 * Style.px(item, &"body")
 	var t := minf((area.size.y - line) / rows, area.size.x / cols)
 	var x := area.position.x + (area.size.x - cols * t) / 2
 	var top := area.position.y + maxf(0.0, (area.size.y - line - rows * t) / 2)
 	var answer: String = e["answer"]
 	var guesses: Array = e["guesses"]
-	for row in Wordle.TRIES:
+	for row in WordGuess.TRIES:
 		var marks: Array[int] = []
 		if row < guesses.size():
-			marks = Wordle.marks(guesses[row], answer)
-		for col in Wordle.LENGTH:
+			marks = WordGuess.marks(guesses[row], answer)
+		for col in WordGuess.LENGTH:
 			var r := Rect2(x + col * (1 + gap) * t, top + row * (1 + gap) * t, t, t)
 			if row >= guesses.size():
 				Style.box(item, r, Style.color(&"cell"), 0.19 * t, Style.color(&"line"), 1)
 				continue
 			Style.box(item, r, Style.color([&"miss", &"near", &"hit"][marks[col]]), 0.19 * t)
-			Style.letter(item, r.get_center(), String(guesses[row][col]).to_upper(), Style.letter_px(r.size.y, r.size.x, 0.68, 0.84), Style.color(&"text" if marks[col] == Wordle.MISS else &"mark_text"))
+			Style.letter(item, r.get_center(), String(guesses[row][col]).to_upper(), Style.letter_px(r.size.y, r.size.x, 0.68, 0.84), Style.color(&"text" if marks[col] == WordGuess.MISS else &"near_text" if marks[col] == WordGuess.NEAR else &"mark_text"))
+			Style.mark(item, r, marks[col])
 	var said := "The word was %s." % answer.to_upper()
-	Style.say(item, Vector2(area.get_center().x, top + rows * t + line / 2), said, roundf(Style.WORDLE * Style.px(item, &"body")), Style.color(&"text"), area.size.x, 1, true)
+	Style.say(item, Vector2(area.get_center().x, top + rows * t + line / 2), said, roundf(Style.WORD_GUESS * Style.px(item, &"body")), Style.color(&"text"), area.size.x, 1, true)
 
 static func _tiles(item: CanvasItem, area: Rect2, e: Dictionary) -> void:
 	var side := minf(area.size.x, area.size.y)

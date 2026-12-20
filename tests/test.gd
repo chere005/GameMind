@@ -12,7 +12,7 @@ var _path := OS.get_cache_dir().path_join("gamemind-test.json")
 func _initialize() -> void:
 	SeedState.save_path = ""
 	Game.save_path = ""
-	Wordle.save_path = ""
+	WordGuess.save_path = ""
 	Mini.save_path = ""
 	Tiles.save_path = ""
 	App.start_path = ""
@@ -22,7 +22,8 @@ func _initialize() -> void:
 	_puzzle()
 	_game()
 	_words()
-	_wordle()
+	_word_guess()
+	_migrations()
 	_tiles_core()
 	_history_core()
 	_type_scale()
@@ -75,7 +76,7 @@ func _type_scale() -> void:
 		for k in range(1, order.size()):
 			grows = grows and Style.TYPE[order[k]] > Style.TYPE[order[k - 1]]
 		_check("type scale at %s: roles grow, small at least 15 px" % area, grows)
-	_check("Word Guess messages are larger than body text", Style.WORDLE > 1.2)
+	_check("Word Guess messages are larger than body text", Style.WORD_GUESS > 1.2)
 	var long := "Antidisestablishmentarianism is a very long word in a clue"
 	var cut := Style.clip(long, 40, 300)
 	_check("clip cuts long text with … to fit", cut.ends_with("…") and Style.width(cut, 40) <= 300 and Style.clip("Hi", 40, 300) == "Hi")
@@ -324,16 +325,16 @@ func _opening(size: Vector2i) -> void:
 	await process_frame
 	DirAccess.remove_absolute(_path)
 	Game.save_path = ""
-	Wordle.save_path = _path + ".w"
-	var w := Wordle.new()
+	WordGuess.save_path = _path + ".w"
+	var w := WordGuess.new()
 	w.new_game()
-	w.guess(Words.wordle_answers()[0] if w.answer != Words.wordle_answers()[0] else Words.wordle_answers()[1])
+	w.guess(Words.word_guess_answers()[0] if w.answer != Words.word_guess_answers()[0] else Words.word_guess_answers()[1])
 	app = await _open()
-	_check(where + "a Word Guess in progress opens on the picker and Word Guess continues it", app.get_node("HomeScreen").visible and app.wordle.answer == w.answer and app.wordle.guesses == w.guesses)
+	_check(where + "a Word Guess in progress opens on the picker and Word Guess continues it", app.get_node("HomeScreen").visible and app.word_guess.answer == w.answer and app.word_guess.guesses == w.guesses)
 	app.queue_free()
 	await process_frame
-	DirAccess.remove_absolute(Wordle.save_path)
-	Wordle.save_path = ""
+	DirAccess.remove_absolute(WordGuess.save_path)
+	WordGuess.save_path = ""
 	Tiles.save_path = _path + ".t"
 	var t := Tiles.new()
 	t.new_game()
@@ -352,8 +353,8 @@ func _opening(size: Vector2i) -> void:
 	cfg.set_value("gamemind", "tone", other)
 	_check(where + "the legacy deck fixture is writable", cfg.save(App.start_path) == OK)
 	app = await _open()
-	app._game_chosen("wordle")
-	_check(where + "a deck saved by an older version is ignored: Word Guess deals this app's deck", app.wordle.tone == Edition.TONE and app.wordle.answer in Words.wordle_answers())
+	app._game_chosen("word_guess")
+	_check(where + "a deck saved by an older version is ignored: Word Guess deals this app's deck", app.word_guess.tone == Edition.TONE and app.word_guess.answer in Words.word_guess_answers())
 	app._game_chosen("mini")
 	_check(where + "and so does Tiny Crossword", app.mini.tone == Edition.TONE)
 	app._show(app.get_node("HomeScreen"))
@@ -369,10 +370,10 @@ func _opening(size: Vector2i) -> void:
 func _damaged_ui(size: Vector2i) -> void:
 	var where := "at %dx%d: " % [size.x, size.y]
 	var files := {}
-	for name: String in ["game", "wordle", "tiles", "mini", "start", "seed"]:
+	for name: String in ["game", "word_guess", "tiles", "mini", "start", "seed"]:
 		files[name] = OS.get_cache_dir().path_join("gamemind-%d-damaged-%s" % [OS.get_process_id(), name])
 	Game.save_path = files.game
-	Wordle.save_path = files.wordle
+	WordGuess.save_path = files.word_guess
 	Tiles.save_path = files.tiles
 	Mini.save_path = files.mini
 	App.start_path = files.start
@@ -385,14 +386,14 @@ func _damaged_ui(size: Vector2i) -> void:
 		"binary": char(0) + char(255) + "{",
 		"wrong kinds": JSON.stringify({"level": 5, "givens": "x", "grid": {}, "notes": 3, "tone": [1], "answer": 4, "guesses": 7, "center": 9, "outer": "z", "found": 2, "score": "a", "best": null}),
 	}
-	var screens := {"sudoku": "LevelScreen", "wordle": "WordleScreen", "tiles": "TilesScreen", "mini": "MiniScreen"}
+	var screens := {"sudoku": "LevelScreen", "word_guess": "WordGuessScreen", "tiles": "TilesScreen", "mini": "MiniScreen"}
 	for label: String in junk:
 		for name: String in files:
 			var file := FileAccess.open(files[name], FileAccess.WRITE)
 			file.store_string(junk[label])
 			file.close()
 		var app := await _open()
-		_check(where + "%s saves and settings open on the picker only" % label, _only(app, "HomeScreen") and not app.game.in_progress() and not app.wordle.in_progress() and not app.tiles.in_progress())
+		_check(where + "%s saves and settings open on the picker only" % label, _only(app, "HomeScreen") and not app.game.in_progress() and not app.word_guess.in_progress() and not app.tiles.in_progress())
 		for game: String in screens:
 			app._game_chosen(game)
 			_check(where + "%s opens %s from the picker after %s files" % [game, screens[game], label], _only(app, screens[game]))
@@ -412,7 +413,7 @@ func _damaged_ui(size: Vector2i) -> void:
 	for name: String in files:
 		DirAccess.remove_absolute(files[name])
 	Game.save_path = ""
-	Wordle.save_path = ""
+	WordGuess.save_path = ""
 	Tiles.save_path = ""
 	Mini.save_path = ""
 	App.start_path = ""
@@ -485,10 +486,10 @@ func _words() -> void:
 	_check("the edition's feed is the one the updater reads", Edition.FEED == UpdateCheck.feed_url())
 	_check("the deck's lists and crossword grids are in the project", FileAccess.file_exists("res://core/lists/%s.gd" % Edition.TONE) and FileAccess.file_exists("res://data/mini_%s.txt" % Edition.TONE))
 	# The edition's pools drive the word game; each roll draws a part of the whole deck.
-	var all := Words.wordle_answers()
-	_check("the word games draw from the edition's lists", all == Words._list(Edition.wordle_pool(-1)))
+	var all := Words.word_guess_answers()
+	_check("the word games draw from the edition's lists", all == Words._list(Edition.word_guess_pool(-1)))
 	for roll in 5:
-		var guess := Words.wordle_answers(roll)
+		var guess := Words.word_guess_answers(roll)
 		var inside := not guess.is_empty()
 		for w in guess:
 			inside = inside and w in all
@@ -502,20 +503,59 @@ func _words() -> void:
 	_check("a nonsense word is refused", not Words.valid("qzxqz"))
 	_check("the dictionary holds every word, 4 to 15 letters", Words.words().size() > 50000 and Words.valid("puzzle") and not Words.valid("abc"))
 
-func _wordle() -> void:
-	var m := Wordle.marks("crane", "crane")
+## Saves and counters written before Word Guess was renamed; temp files only, never user://.
+func _migrations() -> void:
+	var old := _path + ".old"
+	var new := _path + ".new"
+	for p: String in [old, new, new + ".tmp"]:
+		DirAccess.remove_absolute(p)
+	var file := FileAccess.open(old, FileAccess.WRITE)
+	file.store_string(JSON.stringify({"tone": Edition.TONE, "answer": "crane", "guesses": ["slate"]}))
+	file.close()
+	_check("migration: an old Word Guess save moves to the new path and the old one is deleted", WordGuess.migrate(old, new) and not FileAccess.file_exists(old) and FileAccess.file_exists(new))
+	WordGuess.save_path = new
+	var moved := WordGuess.restore()
+	_check("migration: the moved save restores", moved.answer == "crane" and moved.guesses == ["slate"])
+	file = FileAccess.open(old, FileAccess.WRITE)
+	file.store_string("{}")
+	file.close()
+	_check("migration: an existing new save is never replaced and the old file stays", not WordGuess.migrate(old, new) and FileAccess.file_exists(old) and WordGuess.restore().answer == "crane")
+	DirAccess.remove_absolute(old)
+	_check("migration: nothing to move is a no-op", not WordGuess.migrate(old, _path + ".none") and not FileAccess.file_exists(_path + ".none"))
+	DirAccess.remove_absolute(new)
+	WordGuess.save_path = ""
+	_check("migration: the old and new save paths differ and the new one is word_guess.json", WordGuess.SAVE_PATH == "user://word_guess.json" and WordGuess.OLD_SAVE_PATH != WordGuess.SAVE_PATH)
+	# seed counters saved under the old id are read once and written back under the new one
+	SeedState.save_path = _path + ".seed"
+	file = FileAccess.open(SeedState.save_path, FileAccess.WRITE)
+	file.store_string("[sequence]\nseed=\"123456\"\ncounts={\n\"wordle\": 3,\n\"mini\": 1\n}\n")
+	file.close()
+	_check("migration: seed counters under the old id load under the new one", SeedState.restore().counts == {"word_guess": 3, "mini": 1})
+	var cfg := ConfigFile.new()
+	cfg.load(SeedState.save_path)
+	_check("migration: the counters are written back under the new id only", cfg.get_value("sequence", "counts") == {"word_guess": 3, "mini": 1})
+	file = FileAccess.open(SeedState.save_path, FileAccess.WRITE)
+	file.store_string("[sequence]\nseed=\"123456\"\ncounts={\n\"wordle\": 3,\n\"word_guess\": 5\n}\n")
+	file.close()
+	_check("migration: when both ids are saved the new one wins", SeedState.restore().counts == {"word_guess": 5})
+	DirAccess.remove_absolute(SeedState.save_path)
+	SeedState.save_path = ""
+	_check("migration: a seed deals the same Word Guess words as before the rename", SharedSeed.sequence(42, "word_guess", 3) == ("42:wordle:3").sha256_text().substr(0, 8).hex_to_int())
+
+func _word_guess() -> void:
+	var m := WordGuess.marks("crane", "crane")
 	_check("a right guess is all hits", m == [2, 2, 2, 2, 2])
-	m = Wordle.marks("eerie", "there")  # t h e r e
+	m = WordGuess.marks("eerie", "there")  # t h e r e
 	_check("repeated letters are marked no more often than the answer has them", m == [1, 0, 1, 0, 2])
-	m = Wordle.marks("sassy", "glass")
+	m = WordGuess.marks("sassy", "glass")
 	_check("a letter twice in the guess, once in the answer: one mark", m == [1, 1, 0, 2, 0])
-	var w := Wordle.new()
+	var w := WordGuess.new()
 	w.new_game()
-	_check("a new game has an answer of this app's deck and no guesses", w.tone == Edition.TONE and w.answer in Words.wordle_answers() and Words.valid(w.answer) and w.guesses.is_empty() and w.in_progress() and not w.has_entries())
+	_check("a new game has an answer of this app's deck and no guesses", w.tone == Edition.TONE and w.answer in Words.word_guess_answers() and Words.valid(w.answer) and w.guesses.is_empty() and w.in_progress() and not w.has_entries())
 	_check("a short guess is refused", w.guess("cat") != "" and w.guesses.is_empty())
 	_check("a nonsense guess is refused", w.guess("qzxqz") != "" and w.guesses.is_empty())
 	var other := ""
-	for a in Words.wordle_answers():
+	for a in Words.word_guess_answers():
 		if a != w.answer:
 			other = a
 			break
@@ -528,26 +568,26 @@ func _wordle() -> void:
 	_check("a new game starts empty", w.guesses.is_empty() and not w.lost())
 	w.guess(w.answer)
 	_check("the right word wins", w.won() and not w.in_progress())
-	Wordle.save_path = _path + ".w"
+	WordGuess.save_path = _path + ".w"
 	w.save()
-	var r := Wordle.restore()
+	var r := WordGuess.restore()
 	_check("save and restore round trip", r.answer == w.answer and r.guesses == w.guesses and r.tone == Edition.TONE)
-	var file := FileAccess.open(Wordle.save_path, FileAccess.WRITE)
+	var file := FileAccess.open(WordGuess.save_path, FileAccess.WRITE)
 	file.store_string(JSON.stringify({"tone": "sick", "answer": "toolong", "guesses": []}))
 	file.close()
-	_check("a bad save is refused", Wordle.restore().answer == "")
+	_check("a bad save is refused", WordGuess.restore().answer == "")
 	# A game of the other deck, saved before the apps split: not restored, its history kept.
 	var other_deck := "sick" if Edition.TONE == "tame" else "tame"
 	var old := {"state": "won", "ended": 1700000000, "started": 1699999000, "origin": {}, "tone": other_deck, "answer": "crane", "guesses": ["crane"]}
-	file = FileAccess.open(Wordle.save_path, FileAccess.WRITE)
+	file = FileAccess.open(WordGuess.save_path, FileAccess.WRITE)
 	file.store_string(JSON.stringify({"tone": other_deck, "answer": "slate", "guesses": ["crane"], "history": [old]}))
 	file.close()
-	r = Wordle.restore()
+	r = WordGuess.restore()
 	_check("a game of the other deck is not restored, its history is", r.answer == "" and not r.in_progress() and r.history.size() == 1 and r.history[0]["tone"] == other_deck)
 	r.new_game()
-	_check("the next game is of this app's deck", r.tone == Edition.TONE and r.answer in Words.wordle_answers())
-	DirAccess.remove_absolute(Wordle.save_path)
-	Wordle.save_path = ""
+	_check("the next game is of this app's deck", r.tone == Edition.TONE and r.answer in Words.word_guess_answers())
+	DirAccess.remove_absolute(WordGuess.save_path)
+	WordGuess.save_path = ""
 
 func _word_ui(size: Vector2i) -> void:
 	var where := "at %dx%d: " % [size.x, size.y]
@@ -555,7 +595,7 @@ func _word_ui(size: Vector2i) -> void:
 	var window := Rect2(Vector2.ZERO, Vector2(size))
 	var app := await _open()
 	var home: Control = app.get_node("HomeScreen")
-	var ws: Control = app.get_node("WordleScreen")
+	var ws: Control = app.get_node("WordGuessScreen")
 	var rects: Array[Rect2] = home.button_rects()
 	var fits := true
 	for r in rects:
@@ -568,7 +608,7 @@ func _word_ui(size: Vector2i) -> void:
 	_key(KEY_T)
 	_check(where + "S and T choose nothing on the picker", home.visible and not ws.visible)
 	_click(home, home.button_rects()[1].get_center())
-	_check(where + "Word Guess starts a game of this app's deck", ws.visible and app.wordle.in_progress() and app.wordle.tone == Edition.TONE and app.wordle.answer in Words.wordle_answers())
+	_check(where + "Word Guess starts a game of this app's deck", ws.visible and app.word_guess.in_progress() and app.word_guess.tone == Edition.TONE and app.word_guess.answer in Words.word_guess_answers())
 	_check(where + "the Word Guess bar shows no deck tag", ws.title_shown() == "Word Guess" and not ws.has_method("_tone"))
 	var all: Array = []
 	var ok := true
@@ -600,10 +640,10 @@ func _word_ui(size: Vector2i) -> void:
 	_click(ws, ws.hit_rect(&"delete").get_center())
 	_check(where + "Delete removes one", ws.typed == "a")
 	_click(ws, ws.hit_rect(&"enter").get_center())
-	_check(where + "Enter on a short word refuses with a message", ws.message == "Not enough letters." and app.wordle.guesses.is_empty())
+	_check(where + "Enter on a short word refuses with a message", ws.message == "Not enough letters." and app.word_guess.guesses.is_empty())
 	var next := ""
-	for a in Words.wordle_answers():
-		if a != app.wordle.answer:
+	for a in Words.word_guess_answers():
+		if a != app.word_guess.answer:
 			next = a
 			break
 	for c in next:
@@ -615,21 +655,21 @@ func _word_ui(size: Vector2i) -> void:
 	for c in next:
 		_click(ws, ws.hit_rect(c).get_center())
 	_click(ws, ws.hit_rect(&"enter").get_center())
-	_check(where + "Enter takes a real word", app.wordle.guesses == [next] and ws.typed == "")
+	_check(where + "Enter takes a real word", app.word_guess.guesses == [next] and ws.typed == "")
 	for c in "qzxqz":
 		_key(char(c.unicode_at(0) - 32).unicode_at(0) as Key)
 	_check(where + "physical keys type", ws.typed == "qzxqz")
 	_key(KEY_ENTER)
-	_check(where + "a physical Enter refuses a nonsense word", ws.message == "Not in the word list." and app.wordle.guesses.size() == 1)
+	_check(where + "a physical Enter refuses a nonsense word", ws.message == "Not in the word list." and app.word_guess.guesses.size() == 1)
 	_click(ws, ws.hit_rect(&"new").get_center())
-	_check(where + "New asks first while guesses stand", ws._sure and app.wordle.guesses.size() == 1)
-	var old: String = app.wordle.answer
+	_check(where + "New asks first while guesses stand", ws._sure and app.word_guess.guesses.size() == 1)
+	var old: String = app.word_guess.answer
 	_click(ws, ws.hit_rect(&"new").get_center())
-	_check(where + "the second New starts a new game", app.wordle.guesses.is_empty() and ws.typed == "" and not ws._sure)
+	_check(where + "the second New starts a new game", app.word_guess.guesses.is_empty() and ws.typed == "" and not ws._sure)
 	_click(ws, ws.hit_rect(&"back").get_center())
-	_check(where + "‹ Games returns to the picker, the game stays", home.visible and not ws.visible and app.wordle.in_progress())
+	_check(where + "‹ Games returns to the picker, the game stays", home.visible and not ws.visible and app.word_guess.in_progress())
 	_click(home, home.button_rects()[1].get_center())
-	_check(where + "the picker continues a game in progress", ws.visible and app.wordle.guesses.is_empty())
+	_check(where + "the picker continues a game in progress", ws.visible and app.word_guess.guesses.is_empty())
 	_click(home, Vector2(-5, -5))
 	_click(ws, ws.hit_rect(&"back").get_center())
 	app.queue_free()
@@ -757,7 +797,7 @@ func _quit_ui(size: Vector2i) -> void:
 		ok = ok and home.quit_rect(k) == Rect2()
 	_check(where + "no game in progress: no Quit area", ok)
 	app.game.new_game("Easy")
-	app.wordle.new_game()
+	app.word_guess.new_game()
 	app.tiles.new_game()
 	await process_frame
 	var rects: Array[Rect2] = []
@@ -769,29 +809,29 @@ func _quit_ui(size: Vector2i) -> void:
 	_check(where + "each game in progress has a Quit area inside its button", ok)
 	_click(home, rects[1].get_center())
 	var dialog: Array[Rect2] = home.dialog_rects()
-	_check(where + "Quit opens the window and quits nothing yet", home.asking == "wordle" and app.wordle.in_progress() and window.encloses(dialog[0]) and dialog[0].encloses(dialog[1]) and dialog[0].encloses(dialog[2]) and not dialog[1].intersects(dialog[2]) and home.visible)
+	_check(where + "Quit opens the window and quits nothing yet", home.asking == "word_guess" and app.word_guess.in_progress() and window.encloses(dialog[0]) and dialog[0].encloses(dialog[1]) and dialog[0].encloses(dialog[2]) and not dialog[1].intersects(dialog[2]) and home.visible)
 	_click(home, home.button_rects()[2].get_center())
-	_check(where + "while asking, other presses do nothing", home.asking == "wordle" and home.visible and app.tiles.in_progress())
+	_check(where + "while asking, other presses do nothing", home.asking == "word_guess" and home.visible and app.tiles.in_progress())
 	_click(home, dialog[1].get_center())
-	_check(where + "Keep playing closes the window and keeps the game", home.asking == "" and app.wordle.in_progress())
+	_check(where + "Keep playing closes the window and keeps the game", home.asking == "" and app.word_guess.in_progress())
 	_click(home, rects[1].get_center())
 	_key(KEY_ESCAPE)
-	_check(where + "Escape keeps the game", home.asking == "" and app.wordle.in_progress())
+	_check(where + "Escape keeps the game", home.asking == "" and app.word_guess.in_progress())
 	_click(home, rects[1].get_center())
 	_click(home, dialog[2].get_center())
-	_check(where + "Quit in the window quits that game only", home.asking == "" and not app.wordle.in_progress() and app.game.in_progress() and app.tiles.in_progress() and home.quit_rect(1) == Rect2())
+	_check(where + "Quit in the window quits that game only", home.asking == "" and not app.word_guess.in_progress() and app.game.in_progress() and app.tiles.in_progress() and home.quit_rect(1) == Rect2())
 	for k in [0, 2]:
 		_click(home, home.quit_rect(k).get_center())
 		_click(home, dialog[2].get_center())
 	_check(where + "Sudoku and 2048 quit the same way", not app.game.in_progress() and not app.tiles.in_progress() and app.tiles.best >= 0)
 	_click(home, home.button_rects()[1].get_center())
-	_check(where + "a quit game starts afresh from the picker", app.get_node("WordleScreen").visible and app.wordle.in_progress() and app.wordle.guesses.is_empty())
+	_check(where + "a quit game starts afresh from the picker", app.get_node("WordGuessScreen").visible and app.word_guess.in_progress() and app.word_guess.guesses.is_empty())
 	app.queue_free()
 	await process_frame
 	var g := Game.new()
 	g.new_game("Easy")
 	g.clear()
-	var w := Wordle.new()
+	var w := WordGuess.new()
 	w.new_game()
 	w.clear()
 	var t := Tiles.new()
@@ -822,8 +862,8 @@ func _palette() -> void:
 			readable = readable and _contrast(&"bg", fill) >= 4.5
 		for fill in [&"key", &"key_down", &"miss", &"same"]:
 			readable = readable and _contrast(&"text", fill) >= 4.5
-		for fill in [&"hit", &"near"]:
-			readable = readable and _contrast(&"mark_text", fill) >= 4.5
+		readable = readable and _contrast(&"mark_text", &"hit") >= 4.5 and _contrast(&"near_text", &"near") >= 4.5
+		readable = readable and _contrast(&"hit", &"near") >= 1.8 and _contrast(&"text", &"miss") >= 4.5
 		_check(mode + " Sudoku, word clues and button contrast", readable)
 	Style.sync()
 
@@ -933,19 +973,19 @@ func _seed_core() -> void:
 	_check("a seed has a number", SharedSeed.number("012345") == 12345 and SharedSeed.number("999999") == 999999)
 	_check("Sequence repeats across devices", SharedSeed.sequence(42, "mini", 1) == SharedSeed.sequence(42, "mini", 1))
 	_check("Sequence advances", SharedSeed.sequence(42, "mini", 1) != SharedSeed.sequence(42, "mini", 0))
-	_check("Sequence differs per game", SharedSeed.sequence(42, "tiles", 0) != SharedSeed.sequence(42, "wordle", 0))
+	_check("Sequence differs per game", SharedSeed.sequence(42, "tiles", 0) != SharedSeed.sequence(42, "word_guess", 0))
 	# the state: first run, persistence, damaged and old files
 	SeedState.save_path = _path + ".seed"
 	DirAccess.remove_absolute(SeedState.save_path)
 	var s := SeedState.restore()
 	_check("a first run makes a seed and saves it", SharedSeed.normalize(s.code) == s.code and s.counts.is_empty() and FileAccess.file_exists(SeedState.save_path))
 	_check("a restart keeps the seed", SeedState.restore().code == s.code)
-	s.advance("wordle")
-	s.advance("wordle")
+	s.advance("word_guess")
+	s.advance("word_guess")
 	s.advance("mini")
 	var back := SeedState.restore()
-	_check("a restart keeps every game's counter", back.counts == {"wordle": 2, "mini": 1} and back.count("sudoku") == 0 and back.count("wordle") == 2)
-	_check("the next puzzle follows the counter", s.value("wordle") == SharedSeed.sequence(SharedSeed.number(s.code), "wordle", 2) and s.value("tiles") == SharedSeed.sequence(SharedSeed.number(s.code), "tiles", 0) and s.value("wordle") != s.value("mini"))
+	_check("a restart keeps every game's counter", back.counts == {"word_guess": 2, "mini": 1} and back.count("sudoku") == 0 and back.count("word_guess") == 2)
+	_check("the next puzzle follows the counter", s.value("word_guess") == SharedSeed.sequence(SharedSeed.number(s.code), "word_guess", 2) and s.value("tiles") == SharedSeed.sequence(SharedSeed.number(s.code), "tiles", 0) and s.value("word_guess") != s.value("mini"))
 	_check("a seed is entered, and every counter starts over", s.set_code("001 234") and s.code == "001234" and s.counts.is_empty() and SeedState.restore().code == "001234" and SeedState.restore().counts.is_empty())
 	s.advance("tiles")
 	_check("a bad seed changes nothing", not s.set_code("G2-xyz") and not s.set_code("K7M-4QX") and not s.set_code("") and s.code == "001234" and s.count("tiles") == 1)
@@ -960,14 +1000,14 @@ func _seed_core() -> void:
 		_check_quiet(SharedSeed.normalize(fresh.code) == fresh.code and fresh.counts.is_empty() and SeedState.restore().code == fresh.code)
 	_check("a damaged seed file falls back to a fresh seed that is saved", _quiet_failed == 0)
 	var file := FileAccess.open(SeedState.save_path, FileAccess.WRITE)
-	file.store_string("[sequence]\nseed=\"K7M-4QX\"\ncounts={\n\"wordle\": 3\n}\n")
+	file.store_string("[sequence]\nseed=\"K7M-4QX\"\ncounts={\n\"word_guess\": 3\n}\n")
 	file.close()
 	var old := SeedState.restore()
 	_check("an older letters seed is replaced by a fresh six-digit one", old.code.length() == 6 and old.code.is_valid_int() and old.counts.is_empty() and SeedState.restore().code == old.code)
 	_quiet_failed = 0
 	for older: String in ["123-456", " 123 456", "G2-00012345", "12345", "1234567"]:
 		file = FileAccess.open(SeedState.save_path, FileAccess.WRITE)
-		file.store_string("[sequence]\nseed=\"%s\"\ncounts={\n\"wordle\": 3\n}\n" % older)
+		file.store_string("[sequence]\nseed=\"%s\"\ncounts={\n\"word_guess\": 3\n}\n" % older)
 		file.close()
 		var redone := SeedState.restore()
 		var cfg := ConfigFile.new()
@@ -975,11 +1015,11 @@ func _seed_core() -> void:
 		_check_quiet(redone.code.length() == 6 and redone.code.is_valid_int() and redone.counts.is_empty() and cfg.get_value("sequence", "seed", "") == redone.code)
 	_check("a saved seed that is not exactly six digits (123-456 too) is replaced, counts cleared, and saved", _quiet_failed == 0)
 	file = FileAccess.open(SeedState.save_path, FileAccess.WRITE)
-	file.store_string("[sequence]\nseed=123456\ncounts={\n\"wordle\": 3\n}\n")
+	file.store_string("[sequence]\nseed=123456\ncounts={\n\"word_guess\": 3\n}\n")
 	file.close()
-	_check("a seed saved as a six-digit number keeps its counts", SeedState.restore().code == "123456" and SeedState.restore().counts == {"wordle": 3})
+	_check("a seed saved as a six-digit number keeps its counts", SeedState.restore().code == "123456" and SeedState.restore().counts == {"word_guess": 3})
 	file = FileAccess.open(SeedState.save_path, FileAccess.WRITE)
-	file.store_string("[sequence]\nseed=\"043981\"\ncounts={\n\"wordle\": \"x\",\n\"nonsense\": 2,\n\"bee\": 2,\n\"tiles\": 2.5,\n\"mini\": 3\n}\n")
+	file.store_string("[sequence]\nseed=\"043981\"\ncounts={\n\"word_guess\": \"x\",\n\"nonsense\": 2,\n\"bee\": 2,\n\"tiles\": 2.5,\n\"mini\": 3\n}\n")
 	file.close()
 	_check("odd counters are dropped, good ones kept", SeedState.restore().counts == {"mini": 3})
 	DirAccess.remove_absolute(SeedState.save_path)
@@ -1002,12 +1042,12 @@ func _seed_core() -> void:
 		z.new_game(level, next.value("sudoku"))
 		_check("Sudoku %s: the same seed gives the same unique puzzle, the next number another" % level, x.givens == y.givens and Puzzle.count_solutions(x.givens) == 1 and x.givens != z.givens)
 	for deck in Words.TONES:
-		var w := Wordle.new()
-		var w2 := Wordle.new()
-		var w3 := Wordle.new()
-		w.new_game(a.value("wordle"))
-		w2.new_game(b.value("wordle"))
-		w3.new_game(next.value("wordle"))
+		var w := WordGuess.new()
+		var w2 := WordGuess.new()
+		var w3 := WordGuess.new()
+		w.new_game(a.value("word_guess"))
+		w2.new_game(b.value("word_guess"))
+		w3.new_game(next.value("word_guess"))
 		_check("Word Guess %s: same seed, same word; next number, another" % deck, w.answer == w2.answer and w.answer != w3.answer)
 		var m := Mini.new()
 		var m2 := Mini.new()
@@ -1053,12 +1093,12 @@ func _seed_ui(size: Vector2i) -> void:
 	root.size = size
 	_quiet_failed = 0
 	var files := {}
-	for name: String in ["seed", "game", "wordle", "tiles", "mini"]:
+	for name: String in ["seed", "game", "word_guess", "tiles", "mini"]:
 		files[name] = OS.get_cache_dir().path_join("gamemind-%d-seeded-%s" % [OS.get_process_id(), name])
 		DirAccess.remove_absolute(files[name])
 	SeedState.save_path = files.seed
 	Game.save_path = files.game
-	Wordle.save_path = files.wordle
+	WordGuess.save_path = files.word_guess
 	Tiles.save_path = files.tiles
 	Mini.save_path = files.mini
 	var app := await _open()
@@ -1110,8 +1150,8 @@ func _seed_ui(size: Vector2i) -> void:
 	var number := 1234
 	var level := Game.new()
 	level.new_game("Easy", SharedSeed.sequence(number, "sudoku", 0))
-	var deck := Wordle.new()
-	deck.new_game(SharedSeed.sequence(number, "wordle", 0))
+	var deck := WordGuess.new()
+	deck.new_game(SharedSeed.sequence(number, "word_guess", 0))
 	var start := Tiles.new()
 	start.new_game("", SharedSeed.sequence(number, "tiles", 0))
 	var cross := Mini.new()
@@ -1119,11 +1159,11 @@ func _seed_ui(size: Vector2i) -> void:
 	app._game_chosen("sudoku")
 	_check(where + "Sudoku asks for a level first", _only(app, "LevelScreen"))
 	app._level_chosen("Easy")
-	for game: String in ["wordle", "tiles", "mini"]:
+	for game: String in ["word_guess", "tiles", "mini"]:
 		app._show(home)
 		app._game_chosen(game)
-	_check(where + "every game opens on puzzle 1 of the seed", app.game.givens == level.givens and app.wordle.answer == deck.answer and app.tiles.grid == start.grid and app.mini.grid == cross.grid and app.mini.number == 1)
-	_check(where + "each game counted one puzzle", app.seeds.counts == {"sudoku": 1, "wordle": 1, "tiles": 1})
+	_check(where + "every game opens on puzzle 1 of the seed", app.game.givens == level.givens and app.word_guess.answer == deck.answer and app.tiles.grid == start.grid and app.mini.grid == cross.grid and app.mini.number == 1)
+	_check(where + "each game counted one puzzle", app.seeds.counts == {"sudoku": 1, "word_guess": 1, "tiles": 1})
 	# solving brings up the next puzzle of that game (the tame deck, the chosen level)
 	var givens: PackedInt32Array = app.game.givens
 	var solution := Puzzle.solve(givens)
@@ -1134,13 +1174,13 @@ func _seed_ui(size: Vector2i) -> void:
 	await _later()
 	level.new_game("Easy", SharedSeed.sequence(number, "sudoku", 1))
 	_check(where + "Sudoku brings up the next puzzle of the seed at the same level", not app.game.solved() and app.game.level == "Easy" and app.game.givens == level.givens and app.game.givens != givens and app.game.grid == app.game.givens and app.seeds.count("sudoku") == 2)
-	var answer: String = app.wordle.answer
-	app.wordle.guess(answer)
-	var word: Control = app.get_node("WordleScreen")
-	_check(where + "a solved Word Guess offers Next", app.wordle.won() and word._top_action() == "Next ›")
+	var answer: String = app.word_guess.answer
+	app.word_guess.guess(answer)
+	var word: Control = app.get_node("WordGuessScreen")
+	_check(where + "a solved Word Guess offers Next", app.word_guess.won() and word._top_action() == "Next ›")
 	await _later()
-	deck.new_game(SharedSeed.sequence(number, "wordle", 1))
-	_check(where + "Word Guess brings up the next word of the seed", app.wordle.answer == deck.answer and app.wordle.answer != answer and app.wordle.guesses.is_empty() and app.seeds.count("wordle") == 2)
+	deck.new_game(SharedSeed.sequence(number, "word_guess", 1))
+	_check(where + "Word Guess brings up the next word of the seed", app.word_guess.answer == deck.answer and app.word_guess.answer != answer and app.word_guess.guesses.is_empty() and app.seeds.count("word_guess") == 2)
 	app.tiles.grid.assign([2, 4, 2, 4, 4, 2, 4, 2, 2, 4, 2, 4, 4, 2, 4, 2])
 	app.tiles.changed.emit()
 	_check(where + "a stuck 2048 is over", app.tiles.over())
@@ -1161,26 +1201,26 @@ func _seed_ui(size: Vector2i) -> void:
 	await _later()
 	cross.load_puzzle(SharedSeed.sequence(number, "mini", 1))
 	_check(where + "Tiny Crossword brings up the next crossword of the seed", app.mini.value == cross.value and app.mini.value != puzzle and app.mini.grid == cross.grid and not app.mini.solved() and app.mini.number == 2 and app.seeds.count("mini") == 1)
-	_check(where + "the games after solving are not left on a finished board", not app.wordle.finished() and not app.tiles.over() and not app.game.solved() and not app.mini.solved())
+	_check(where + "the games after solving are not left on a finished board", not app.word_guess.finished() and not app.tiles.over() and not app.game.solved() and not app.mini.solved())
 	# a lost Word Guess keeps its answer until Next; Next deals now, and the pause then deals nothing more
-	var lost: String = app.wordle.answer
+	var lost: String = app.word_guess.answer
 	var wrong := ""
-	for candidate in Words.wordle_answers():
+	for candidate in Words.word_guess_answers():
 		if candidate != lost:
 			wrong = candidate
 			break
-	for i in Wordle.TRIES:
-		app.wordle.guess(wrong)
+	for i in WordGuess.TRIES:
+		app.word_guess.guess(wrong)
 	await _later()
-	_check(where + "a lost Word Guess is kept on screen with Next offered", app.wordle.lost() and app.wordle.answer == lost and app.seeds.count("wordle") == 2 and word._top_action() == "Next ›")
-	app.wordle.new_game(SharedSeed.sequence(number, "wordle", 1))
+	_check(where + "a lost Word Guess is kept on screen with Next offered", app.word_guess.lost() and app.word_guess.answer == lost and app.seeds.count("word_guess") == 2 and word._top_action() == "Next ›")
+	app.word_guess.new_game(SharedSeed.sequence(number, "word_guess", 1))
 	app.next_delay = 60.0
-	var gone: String = app.wordle.answer
-	app.wordle.guess(gone)
-	app._show(app.get_node("WordleScreen"))
+	var gone: String = app.word_guess.answer
+	app.word_guess.guess(gone)
+	app._show(app.get_node("WordGuessScreen"))
 	_click(word, word.hit_rect(&"new").get_center())
-	deck.new_game(SharedSeed.sequence(number, "wordle", 2))
-	_check(where + "the Next button deals the next word at once", app.wordle.answer == deck.answer and app.wordle.answer != gone and app.seeds.count("wordle") == 3)
+	deck.new_game(SharedSeed.sequence(number, "word_guess", 2))
+	_check(where + "the Next button deals the next word at once", app.word_guess.answer == deck.answer and app.word_guess.answer != gone and app.seeds.count("word_guess") == 3)
 	# a restart resumes the unsolved puzzles and moves on from the saved counters
 	var sudoku_before: PackedInt32Array = app.game.givens
 	app.mini.type_letter(app.mini.grid[app.mini.cell])
@@ -1188,26 +1228,26 @@ func _seed_ui(size: Vector2i) -> void:
 	app.mini.save()
 	var counts: Dictionary = app.seeds.counts.duplicate()
 	var seed_code: String = app.seeds.code
-	var open_answer: String = app.wordle.answer
+	var open_answer: String = app.word_guess.answer
 	var mini_letters: String = app.mini.letters
 	app.queue_free()
 	await process_frame
 	app = await _open()
 	_check(where + "a restart opens on the picker with the same seed and counters", _only(app, "HomeScreen") and app.seeds.code == seed_code and app.seeds.counts == counts)
-	_check(where + "a restart resumes each unsolved puzzle", app.game.givens == sudoku_before and app.wordle.answer == open_answer and app.mini.letters == mini_letters and app.mini.value == cross.value and app.mini.number == 2)
-	app._game_chosen("wordle")
-	_check(where + "opening a game in progress deals nothing", app.seeds.counts == counts and app.wordle.answer == open_answer)
+	_check(where + "a restart resumes each unsolved puzzle", app.game.givens == sudoku_before and app.word_guess.answer == open_answer and app.mini.letters == mini_letters and app.mini.value == cross.value and app.mini.number == 2)
+	app._game_chosen("word_guess")
+	_check(where + "opening a game in progress deals nothing", app.seeds.counts == counts and app.word_guess.answer == open_answer)
 	app.next_delay = 0.0
-	app.wordle.guess(app.wordle.answer)
+	app.word_guess.guess(app.word_guess.answer)
 	await _later()
-	deck.new_game(SharedSeed.sequence(number, "wordle", 3))
-	_check(where + "after a restart the next puzzle follows the saved counter", app.wordle.answer == deck.answer and app.seeds.count("wordle") == 4)
+	deck.new_game(SharedSeed.sequence(number, "word_guess", 3))
+	_check(where + "after a restart the next puzzle follows the saved counter", app.word_guess.answer == deck.answer and app.seeds.count("word_guess") == 4)
 	# a solved game left unplayed is replaced on open, never shown dead
 	app.next_delay = 60.0
-	app.wordle.guess(app.wordle.answer)
-	var done: String = app.wordle.answer
-	app._game_chosen("wordle")
-	_check(where + "opening a solved game brings up the next puzzle", app.wordle.answer != done and not app.wordle.finished() and app.seeds.count("wordle") == 5)
+	app.word_guess.guess(app.word_guess.answer)
+	var done: String = app.word_guess.answer
+	app._game_chosen("word_guess")
+	_check(where + "opening a solved game brings up the next puzzle", app.word_guess.answer != done and not app.word_guess.finished() and app.seeds.count("word_guess") == 5)
 	app.game.clear()
 	app.game.new_game("Hard", SharedSeed.sequence(number, "sudoku", 9))
 	for i in 81:
@@ -1224,18 +1264,18 @@ func _seed_ui(size: Vector2i) -> void:
 	_check(where + "changing the seed asks first while a game is under way", app.seeds.code == old_seed and seed_screen._message.text != "")
 	seed_screen._new()
 	_check(where + "pressing again changes it", app.seeds.code != old_seed)
-	_check(where + "a new seed clears every game and counter", app.seeds.counts.is_empty() and not app.game.in_progress() and app.wordle.answer == "" and app.tiles.grid.is_empty() and not app.mini.in_progress() and app.mini.number == 1)
+	_check(where + "a new seed clears every game and counter", app.seeds.counts.is_empty() and not app.game.in_progress() and app.word_guess.answer == "" and app.tiles.grid.is_empty() and not app.mini.in_progress() and app.mini.number == 1)
 	app._set_seed("001234")
-	app._game_chosen("wordle")
-	deck.new_game(SharedSeed.sequence(number, "wordle", 0))
-	_check(where + "entering the same seed again restarts its sequence", app.wordle.answer == deck.answer and app.seeds.count("wordle") == 1)
+	app._game_chosen("word_guess")
+	deck.new_game(SharedSeed.sequence(number, "word_guess", 0))
+	_check(where + "entering the same seed again restarts its sequence", app.word_guess.answer == deck.answer and app.seeds.count("word_guess") == 1)
 	app.queue_free()
 	await process_frame
 	for name: String in files:
 		DirAccess.remove_absolute(files[name])
 	SeedState.save_path = ""
 	Game.save_path = ""
-	Wordle.save_path = ""
+	WordGuess.save_path = ""
 	Tiles.save_path = ""
 	Mini.save_path = ""
 
@@ -1280,7 +1320,7 @@ func _fit_ui(size: Vector2i) -> void:
 	_check(where + "the seed button keeps its touch height (%.0f)" % home.seed_rect().size.y, home.seed_rect().size.y >= target)
 	var info: Rect2 = home.info_rect()
 	_check(where + "the info button fits the window, keeps most of its touch size and overlaps no game or seed button (%s)" % info, window.encloses(info) and info.size.x >= 0.75 * target and info.size.y >= 0.75 * target and not _overlaps(rows + [home.seed_rect()], [info]))
-	home.asking = "wordle"
+	home.asking = "word_guess"
 	var dialog: Array = home.dialog_rects()
 	_check(where + "the quit window fits and its buttons keep their touch height", window.encloses(dialog[0]) and dialog[0].encloses(dialog[1]) and dialog[0].encloses(dialog[2]) and dialog[1].size.y >= touch and not dialog[1].intersects(dialog[2]))
 	home.asking = ""
@@ -1300,8 +1340,8 @@ func _fit_ui(size: Vector2i) -> void:
 	all = _union(level.button_rects())
 	var heading := Style.px(level, &"heading")
 	_check(where + "with Continue, the level title sits under the bar and above the buttons", window.encloses(all) and level.title_y() - 0.5 * heading >= level.back_rect().end.y and level.title_y() + 0.5 * heading <= all.position.y and level.button_rects()[1].size.y >= 0.9 * touch)
-	var ws: Control = app.get_node("WordleScreen")
-	app._game_chosen("wordle")
+	var ws: Control = app.get_node("WordGuessScreen")
+	app._game_chosen("word_guess")
 	var kb: Rect2 = ws.keyboard_rect()
 	var tiles: Array = ws._tiles
 	var board := _union(tiles)
@@ -1344,11 +1384,11 @@ func _edges_ui(size: Vector2i) -> void:
 	root.size = size
 	await process_frame
 	var window := Rect2(Vector2.ZERO, Vector2(size)).grow(0.5)
-	for name in ["wordle", "mini"]:
+	for name in ["word_guess", "mini"]:
 		app._game_chosen(name)
-		var screen: Control = app.get_node("WordleScreen" if name == "wordle" else "MiniScreen")
+		var screen: Control = app.get_node("WordGuessScreen" if name == "word_guess" else "MiniScreen")
 		var kb: Rect2 = screen.keyboard_rect()
-		var stacked: Vector2 = screen.key_size(name == "wordle")
+		var stacked: Vector2 = screen.key_size(name == "word_guess")
 		var least := _least_key(screen)
 		_check(where + "%s keys beside the board are as large as stacked ones or 48 points (%s, %.0f px)" % [name, "beside" if screen.wide() else "stacked", least],
 			window.encloses(kb) and (not screen.wide() or least >= minf(0.9 * minf(stacked.x, stacked.y), 48 * Style.scale())))
@@ -1391,13 +1431,13 @@ func _resize_ui() -> void:
 		Vector2i(768, 1024), Vector2i(1000, 900), Vector2i(700, 500), Vector2i(2560, 1080), Vector2i(667, 375)]
 	var app := await _open()
 	root.min_size = Vector2i.ZERO
-	var ws: Control = app.get_node("WordleScreen")
+	var ws: Control = app.get_node("WordGuessScreen")
 	var ms: Control = app.get_node("MiniScreen")
 	var play: Control = app.get_node("PlayScreen")
 	var landed := {"Word Guess keys": 0, "Mini squares and keys": 0, "Sudoku squares and keys": 0}
 	for size: Vector2i in chain:
 		root.size = size
-		app._game_chosen("wordle")
+		app._game_chosen("word_guess")
 		await process_frame
 		ws.typed = ""
 		for c in "qazmp":
@@ -1495,10 +1535,10 @@ func _history_core() -> void:
 	g.new_game("Easy", 14, origin)
 	_check("history: an untouched puzzle dropped is not kept", g.history.size() == 2)
 	# Word Guess
-	var w := Wordle.new()
+	var w := WordGuess.new()
 	w.new_game(21, origin)
 	var wrong := ""
-	for a in Words.wordle_answers():
+	for a in Words.word_guess_answers():
 		if a != w.answer:
 			wrong = a
 			break
@@ -1511,10 +1551,10 @@ func _history_core() -> void:
 	w.new_game(22, origin)
 	answer = w.answer
 	for i in 6:
-		w.guess(wrong if wrong != answer else Words.wordle_answers()[0])
+		w.guess(wrong if wrong != answer else Words.word_guess_answers()[0])
 	_check("history: a lost Word Guess is kept as not solved", w.history.size() == 2 and w.history[-1]["state"] == "lost" and w.history[-1]["answer"] == answer and w.history[-1]["guesses"].size() == 6)
 	w.new_game(23, origin)
-	w.guess(Words.wordle_answers()[0] if Words.wordle_answers()[0] != w.answer else Words.wordle_answers()[1])
+	w.guess(Words.word_guess_answers()[0] if Words.word_guess_answers()[0] != w.answer else Words.word_guess_answers()[1])
 	w.new_game(24, origin)
 	_check("history: a Word Guess dropped after a guess is kept as given up", w.history.size() == 3 and w.history[-1]["state"] == "gave_up" and w.history[-1]["tone"] == Edition.TONE and w.history[-1]["guesses"].size() == 1)
 	w.clear()
@@ -1563,10 +1603,10 @@ func _history_replay() -> void:
 	_check("history: the same Sudoku dealt again hides its given-up entry while it is played", g.history.size() == 1 and g.shown_history().is_empty())
 	_solve_sudoku(g)
 	_check("history: once solved, both of its entries show", g.shown_history().size() == 2)
-	var w := Wordle.new()
+	var w := WordGuess.new()
 	w.new_game(31, origin)
 	var answer := w.answer
-	w.guess(Words.wordle_answers()[0] if Words.wordle_answers()[0] != answer else Words.wordle_answers()[1])
+	w.guess(Words.word_guess_answers()[0] if Words.word_guess_answers()[0] != answer else Words.word_guess_answers()[1])
 	w.clear()
 	w.new_game(31, origin)
 	_check("history: the same Word Guess dealt again hides the entry with its answer", w.answer == answer and w.history.size() == 1 and w.history[-1]["answer"] == answer and w.shown_history().is_empty())
@@ -1593,14 +1633,14 @@ func _history_saves() -> void:
 	var origin := {"seed": "123456", "n": 7}
 	# Round trip: each model saves its history and restores it.
 	Game.save_path = _path + ".hg"
-	Wordle.save_path = _path + ".hw"
+	WordGuess.save_path = _path + ".hw"
 	Tiles.save_path = _path + ".ht"
 	Mini.save_path = _path + ".hm"
 	var g := Game.new()
 	g.new_game("Easy", 11, origin)
 	_solve_sudoku(g)
 	g.new_game("Easy", 12, origin)
-	var w := Wordle.new()
+	var w := WordGuess.new()
 	w.new_game(21, origin)
 	w.guess(w.answer)
 	w.new_game(22, origin)
@@ -1611,23 +1651,23 @@ func _history_saves() -> void:
 	m.seed_code = "123456"
 	m.load_puzzle(5, 3)
 	_solve_mini(m)
-	_check("history: every game saves its history and restores it", Game.restore().history == g.history and Wordle.restore().history == w.history and Tiles.restore().history == t.history and _mini_history_back() == m.history and not g.history.is_empty() and not m.history.is_empty())
-	var back := Wordle.restore()
+	_check("history: every game saves its history and restores it", Game.restore().history == g.history and WordGuess.restore().history == w.history and Tiles.restore().history == t.history and _mini_history_back() == m.history and not g.history.is_empty() and not m.history.is_empty())
+	var back := WordGuess.restore()
 	_check("history: a restored Word Guess goes on with its puzzle and adds no copy of it", back.answer == w.answer and back.origin == origin and back.history.size() == 1 and back.started == w.started)
-	var won := Wordle.new()
+	var won := WordGuess.new()
 	won.new_game(5, origin)
 	won.guess(won.answer)
 	won.save()
-	var again := Wordle.restore()
+	var again := WordGuess.restore()
 	again.guess("zzzzz")
-	_check("history: a finished puzzle restored is not logged a second time", again.history.size() == 1 and Wordle.restore().history.size() == 1)
+	_check("history: a finished puzzle restored is not logged a second time", again.history.size() == 1 and WordGuess.restore().history.size() == 1)
 	# Mini: a new seed wipes the letters but keeps the history.
 	Mini.wipe()
 	_check("history: a new seed wipes Tiny Crossword letters but keeps its history", _mini_history_back() == m.history and not FileAccess.get_file_as_string(Mini.save_path).contains("letters"))
 	# Old saves carry no history and load as an empty list.
 	var legacy := {
 		Game.save_path: {"level": "Easy", "givens": Array(g.givens), "grid": Array(g.grid), "notes": Array(g.notes)},
-		Wordle.save_path: {"tone": Edition.TONE, "answer": "crane", "guesses": ["slate"]},
+		WordGuess.save_path: {"tone": Edition.TONE, "answer": "crane", "guesses": ["slate"]},
 		Tiles.save_path: {"grid": [2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "score": 4, "best": 8},
 	}
 	for path: String in legacy:
@@ -1635,10 +1675,10 @@ func _history_saves() -> void:
 		file.store_string(JSON.stringify(legacy[path]))
 		file.close()
 	var old_game := Game.restore()
-	var old_wordle := Wordle.restore()
+	var old_word_guess := WordGuess.restore()
 	var old_tiles := Tiles.restore()
-	_check("history: old saves without history load with an empty history", old_game.history.is_empty() and not old_game.givens.is_empty() and old_wordle.history.is_empty() and old_wordle.answer == "crane" and old_tiles.history.is_empty() and old_tiles.score == 4)
-	_check("history: an old save still has no origin or start time", old_wordle.origin.is_empty() and old_wordle.started == 0)
+	_check("history: old saves without history load with an empty history", old_game.history.is_empty() and not old_game.givens.is_empty() and old_word_guess.history.is_empty() and old_word_guess.answer == "crane" and old_tiles.history.is_empty() and old_tiles.score == 4)
+	_check("history: an old save still has no origin or start time", old_word_guess.origin.is_empty() and old_word_guess.started == 0)
 	var file := FileAccess.open(Mini.save_path, FileAccess.WRITE)
 	file.store_string("[%s]\npuzzle=15\nletters=\"%s\"\n" % [Edition.TONE, ".".repeat(25)])
 	file.close()
@@ -1646,25 +1686,25 @@ func _history_saves() -> void:
 	old_mini.load_puzzle(15, 2)
 	_check("history: an old Tiny Crossword save without history loads with an empty history", old_mini.history.is_empty())
 	# Damaged history: bad entries are dropped, the live puzzle loads.
-	var good := Wordle.restore()
+	var good := WordGuess.restore()
 	good.new_game(5, origin)
 	good.guess(good.answer)
 	good.new_game(6, origin)
-	var saved: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Wordle.save_path))
+	var saved: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(WordGuess.save_path))
 	var bad: Array = [5, "x", {"state": "won"}, {"state": "won", "ended": 1, "started": 0, "origin": {}, "tone": "tame", "answer": "toolong", "guesses": []}]
 	saved["history"] = bad + saved["history"]
-	file = FileAccess.open(Wordle.save_path, FileAccess.WRITE)
+	file = FileAccess.open(WordGuess.save_path, FileAccess.WRITE)
 	file.store_string(JSON.stringify(saved))
 	file.close()
-	var tough := Wordle.restore()
+	var tough := WordGuess.restore()
 	_check("history: damaged history entries are dropped and the rest loads", tough.history.size() == good.history.size() and good.history.size() == 2 and tough.answer == good.answer)
 	saved["history"] = "nonsense"
-	file = FileAccess.open(Wordle.save_path, FileAccess.WRITE)
+	file = FileAccess.open(WordGuess.save_path, FileAccess.WRITE)
 	file.store_string(JSON.stringify(saved))
 	file.close()
-	_check("history: a history that is not a list loads as empty", Wordle.restore().history.is_empty() and Wordle.restore().answer == good.answer)
+	_check("history: a history that is not a list loads as empty", WordGuess.restore().history.is_empty() and WordGuess.restore().answer == good.answer)
 	# The cap: only the newest History.CAP puzzles are kept, by play and on load.
-	var capped := Wordle.new()
+	var capped := WordGuess.new()
 	var first := ""
 	var last := ""
 	for n in History.CAP + 5:
@@ -1684,15 +1724,15 @@ func _history_saves() -> void:
 		entry["origin"] = {"seed": "123456", "n": n + 1}
 		long.append(entry)
 	saved["history"] = long
-	file = FileAccess.open(Wordle.save_path, FileAccess.WRITE)
+	file = FileAccess.open(WordGuess.save_path, FileAccess.WRITE)
 	file.store_string(JSON.stringify(saved))
 	file.close()
-	var trimmed := Wordle.restore()
+	var trimmed := WordGuess.restore()
 	_check("history: an over-long saved history loads as its newest %d" % History.CAP, trimmed.history.size() == History.CAP and trimmed.history[-1]["origin"]["n"] == History.CAP + 30 and trimmed.history[0]["origin"]["n"] == 31)
-	for path: String in [Game.save_path, Wordle.save_path, Tiles.save_path, Mini.save_path]:
+	for path: String in [Game.save_path, WordGuess.save_path, Tiles.save_path, Mini.save_path]:
 		DirAccess.remove_absolute(path)
 	Game.save_path = ""
-	Wordle.save_path = ""
+	WordGuess.save_path = ""
 	Tiles.save_path = ""
 	Mini.save_path = ""
 
@@ -1713,11 +1753,11 @@ func _fill_history(app: Control) -> void:
 	g.new_game("Medium", 2, origin)
 	g.place(g.givens.find(0), 1)
 	g.new_game("Hard", 3, {"seed": "123456", "n": 3})
-	var w: Wordle = app.wordle
+	var w: WordGuess = app.word_guess
 	w.new_game(1, origin)
 	w.guess(w.answer)
 	w.new_game(2, origin)
-	w.guess(Words.wordle_answers()[0] if Words.wordle_answers()[0] != w.answer else Words.wordle_answers()[1])
+	w.guess(Words.word_guess_answers()[0] if Words.word_guess_answers()[0] != w.answer else Words.word_guess_answers()[1])
 	w.new_game(3, {"seed": "123456", "n": 3})
 	var t: Tiles = app.tiles
 	t.new_game("", 1, origin)
@@ -1735,7 +1775,7 @@ func _fill_history(app: Control) -> void:
 	m.load_puzzle(3, 3)
 	m.type_letter(m.grid[0])
 
-const _SCREENS := {"sudoku": "PlayScreen", "wordle": "WordleScreen", "tiles": "TilesScreen", "mini": "MiniScreen"}
+const _SCREENS := {"sudoku": "PlayScreen", "word_guess": "WordGuessScreen", "tiles": "TilesScreen", "mini": "MiniScreen"}
 
 ## The control that opens the history from game `id`'s screen, as a point to click.
 func _history_click(app: Control, id: String) -> void:
@@ -1764,12 +1804,12 @@ func _history_ui(size: Vector2i) -> void:
 		_key(KEY_ESCAPE)
 		_check(where + "%s: Escape returns to the current puzzle" % id, _only(app, _SCREENS[id]))
 	_fill_history(app)
-	var current := {"sudoku": app.game.givens, "wordle": app.wordle.answer, "tiles": Array(app.tiles.grid), "mini": app.mini.grid}
+	var current := {"sudoku": app.game.givens, "word_guess": app.word_guess.answer, "tiles": Array(app.tiles.grid), "mini": app.mini.grid}
 	for id: String in _SCREENS:
 		app._game_chosen(id)
 		if id == "sudoku":
 			_check(where + "sudoku: the puzzle in progress is shown on its own screen", _only(app, "PlayScreen"))
-		var model: Object = {"sudoku": app.game, "wordle": app.wordle, "tiles": app.tiles, "mini": app.mini}[id]
+		var model: Object = {"sudoku": app.game, "word_guess": app.word_guess, "tiles": app.tiles, "mini": app.mini}[id]
 		var list: Array = model.history
 		var before: Array = list.duplicate()
 		_history_click(app, id)
@@ -1799,7 +1839,7 @@ func _history_ui(size: Vector2i) -> void:
 		for e: Dictionary in list:
 			match id:
 				"sudoku": leaked = leaked or e["givens"] == History.digits(current["sudoku"])
-				"wordle": leaked = leaked or e["answer"] == current["wordle"]
+				"word_guess": leaked = leaked or e["answer"] == current["word_guess"]
 				"tiles": leaked = leaked or e["grid"] == current["tiles"]
 				"mini": leaked = leaked or e["grid"] == current["mini"]
 		_check(where + "%s: stepping changes no game and shows no puzzle in progress" % id, model.history == before and not leaked)
@@ -1825,30 +1865,30 @@ func _history_ui(size: Vector2i) -> void:
 	_key(KEY_5)
 	_check(where + "arrow and digit keys in the Sudoku history change no selection or entry", play.selected == -1 and app.game.grid == app.game.givens)
 	_key(KEY_ESCAPE)
-	_check(where + "the games go on after the history", app.wordle.answer == current["wordle"] and Array(app.tiles.grid) == current["tiles"] and app.mini.grid == current["mini"])
+	_check(where + "the games go on after the history", app.word_guess.answer == current["word_guess"] and Array(app.tiles.grid) == current["tiles"] and app.mini.grid == current["mini"])
 	# What it says about a puzzle.
-	var info: Dictionary = history.describe("wordle", app.wordle.history[-2])
+	var info: Dictionary = history.describe("word_guess", app.word_guess.history[-2])
 	var decks := func(details: Array) -> Array: return details.filter(func(d: Variant) -> bool: return String(d).ends_with(" deck"))
 	_check(where + "a won Word Guess says how many tries it took, and names no deck (the app has one)", info["state"].begins_with("Solved in ") and decks.call(info["details"]).is_empty())
-	var older: Dictionary = app.wordle.history[-2].duplicate()
+	var older: Dictionary = app.word_guess.history[-2].duplicate()
 	older["tone"] = "sick" if Edition.TONE == "tame" else "tame"
-	_check(where + "a Word Guess of the other deck, from before the apps split, names its deck", decks.call(history.describe("wordle", older)["details"]) == [String(older["tone"]).capitalize() + " deck"])
+	_check(where + "a Word Guess of the other deck, from before the apps split, names its deck", decks.call(history.describe("word_guess", older)["details"]) == [String(older["tone"]).capitalize() + " deck"])
 	info = history.describe("sudoku", app.game.history[-1])
 	_check(where + "a given-up Sudoku is marked as given up", info["state"] == "Gave up" and info["ink"] == &"conflict")
 	# The same seed entered again deals a dropped puzzle again: its history must not give the answer away.
 	app._set_seed("654321")
-	app._game_chosen("wordle")
-	var answer: String = app.wordle.answer
-	var words: Array = Words.wordle_answers()
-	app.wordle.guess(words[0] if words[0] != answer else words[1])
+	app._game_chosen("word_guess")
+	var answer: String = app.word_guess.answer
+	var words: Array = Words.word_guess_answers()
+	app.word_guess.guess(words[0] if words[0] != answer else words[1])
 	app._set_seed("654321")
-	app._game_chosen("wordle")
-	_history_click(app, "wordle")
+	app._game_chosen("word_guess")
+	_history_click(app, "word_guess")
 	var shows := false
 	for k in history.count():
 		history.index = k
 		shows = shows or history.entry()["answer"] == answer
-	_check(where + "the same seed entered again: the replayed Word Guess's answer is not in its history", app.wordle.answer == answer and app.wordle.history[-1]["answer"] == answer and history.count() == app.wordle.history.size() - 1 and not shows)
+	_check(where + "the same seed entered again: the replayed Word Guess's answer is not in its history", app.word_guess.answer == answer and app.word_guess.history[-1]["answer"] == answer and history.count() == app.word_guess.history.size() - 1 and not shows)
 	_key(KEY_ESCAPE)
 	app.queue_free()
 	await process_frame

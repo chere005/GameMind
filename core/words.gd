@@ -20,8 +20,8 @@ static func words() -> Array:
 	return _words
 
 ## Word Guess answers of this app's deck; `roll` (0-4, from the seed) may pick a part of them, -1 all.
-static func wordle_answers(roll := -1) -> PackedStringArray:
-	return _list(Edition.wordle_pool(roll))
+static func word_guess_answers(roll := -1) -> PackedStringArray:
+	return _list(Edition.word_guess_pool(roll))
 
 static func _list(text: String) -> PackedStringArray:
 	return text.replace("\n", " ").split(" ", false)

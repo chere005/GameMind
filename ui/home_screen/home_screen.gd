@@ -12,13 +12,13 @@ signal licences_chosen
 ## [id, title, rules]
 const GAMES: Array = [
 	["sudoku", "Sudoku", "Complete the 9 × 9 grid."],
-	["wordle", "Word Guess", "Five letters, six tries."],
+	["word_guess", "Word Guess", "Five letters, six tries."],
 	["tiles", "2048", "Slide and merge tiles."],
 	["mini", "Tiny Crossword", "Solve a 5 × 5 crossword."],
 ]
 
 var game: Game
-var wordle: Wordle
+var word_guess: WordGuess
 var tiles: Tiles
 var mini: Mini
 var seeds: SeedState
@@ -227,6 +227,6 @@ func _game_title(id: String) -> String:
 func _in_progress(k: int) -> bool:
 	match GAMES[k][0]:
 		"sudoku": return game.in_progress()
-		"wordle": return wordle.in_progress()
+		"word_guess": return word_guess.in_progress()
 		"mini": return mini.in_progress()
 		_: return tiles.in_progress()

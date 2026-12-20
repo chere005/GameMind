@@ -1,8 +1,8 @@
-## Screen: Word Guess. Owns typed letters and layout; reads Wordle read-only, changes it only via guess().
+## Screen: Word Guess. Owns typed letters and layout; reads WordGuess read-only, changes it only via guess().
 ## Keyboard keys take the colour of the best mark their letter earned.
 extends "res://ui/game_screen/keyboard_screen.gd"
 
-var game: Wordle
+var game: WordGuess
 var typed := ""  ## row being typed
 var _tiles: Array[Rect2] = []  ## TRIES x LENGTH, row by row
 var _status_at := Vector2.ZERO
@@ -24,8 +24,8 @@ func _layout_body() -> void:
 	var bh := bar_height()
 	var line := 1.6 * message_px()
 	var gap := 0.06
-	var rows := Wordle.TRIES + (Wordle.TRIES - 1) * gap
-	var cols := Wordle.LENGTH + (Wordle.LENGTH - 1) * gap
+	var rows := WordGuess.TRIES + (WordGuess.TRIES - 1) * gap
+	var cols := WordGuess.LENGTH + (WordGuess.LENGTH - 1) * gap
 	var top: float
 	var avail: float
 	var t: float
@@ -54,10 +54,10 @@ func _layout_body() -> void:
 		x = (size.x - cols * t) / 2
 	top += maxf(0.0, avail - rows * t) / 2  # centred in its room
 	_tiles = []
-	for row in Wordle.TRIES:
-		for col in Wordle.LENGTH:
+	for row in WordGuess.TRIES:
+		for col in WordGuess.LENGTH:
 			_tiles.append(Rect2(x + col * (1 + gap) * t, top + row * (1 + gap) * t, t, t))
-	_status_at = Vector2(x + cols * t / 2, top + Wordle.TRIES * (1 + gap) * t + line / 2 - gap * t / 2)
+	_status_at = Vector2(x + cols * t / 2, top + WordGuess.TRIES * (1 + gap) * t + line / 2 - gap * t / 2)
 	_status_w = cols * t + 0.03 * size.y if wide() else 0.95 * size.x
 
 ## Letter size that fills the tile: cap height about 68% of it, the widest capital inside the sides.
@@ -66,17 +66,17 @@ static func tile_letter_px(r: Rect2) -> float:
 
 ## Word Guess messages: body text made extra big.
 func message_px() -> float:
-	return roundf(Style.WORDLE * Style.px(self, &"body"))
+	return roundf(Style.WORD_GUESS * Style.px(self, &"body"))
 
 func _body() -> void:
 	var marks := game.letter_marks()
-	for row in Wordle.TRIES:
+	for row in WordGuess.TRIES:
 		var done := row < game.guesses.size()
 		var m: Array[int] = []
 		if done:
-			m = Wordle.marks(game.guesses[row], game.answer)
-		for col in Wordle.LENGTH:
-			var r := _tiles[row * Wordle.LENGTH + col]
+			m = WordGuess.marks(game.guesses[row], game.answer)
+		for col in WordGuess.LENGTH:
+			var r := _tiles[row * WordGuess.LENGTH + col]
 			var letter := ""
 			if done:
 				letter = game.guesses[row][col]
@@ -88,13 +88,15 @@ func _body() -> void:
 			if done:
 				fill = Style.color([&"miss", &"near", &"hit"][m[col]])
 				border = Color.TRANSPARENT
-				ink = Style.color(&"text" if m[col] == Wordle.MISS else &"mark_text")
+				ink = Style.color(&"text" if m[col] == WordGuess.MISS else &"near_text" if m[col] == WordGuess.NEAR else &"mark_text")
 			elif row == game.guesses.size() and not game.finished():
 				border = Style.color(&"guess" if col == typed.length() else &"bold")
 				fill = fill.lerp(Style.color(&"guess_fill"), 0.09)
 			Style.box(self, r, fill, 0.19 * r.size.y, border, 2 if border == Style.color(&"guess") else 1)
 			if letter != "":
 				Style.letter(self, r.get_center(), letter.to_upper(), tile_letter_px(r), ink)
+			if done:
+				Style.mark(self, r, m[col])
 	var status := message
 	if status.is_empty() and game.guesses.is_empty():
 		status = "Guess a five-letter word"
@@ -112,7 +114,7 @@ func _act(action: Variant) -> void:
 	if game.finished():
 		return
 	if action is String:
-		if typed.length() < Wordle.LENGTH:
+		if typed.length() < WordGuess.LENGTH:
 			typed += action
 	elif action == &"delete":
 		typed = typed.substr(0, typed.length() - 1)
