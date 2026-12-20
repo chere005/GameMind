@@ -36,7 +36,7 @@ func _build() -> void:
 	if _built:
 		return
 	_built = true
-	var lines := Notices.text().split("\n")
+	var lines := reflow(Notices.text()).split("\n")
 	for start in range(0, lines.size(), _CHUNK):
 		var label := Label.new()
 		label.text = "\n".join(lines.slice(start, start + _CHUNK))
@@ -46,6 +46,31 @@ func _build() -> void:
 	_styled = Color.TRANSPARENT
 	_layout()
 	queue_redraw()
+
+## The notices with their hard-wrapped sentences joined, so the label wraps them to the window: a line joins the one
+## before when it continues a sentence (starts in lower case, or follows a comma or a dangling OR/AND/OF/...).
+static func reflow(text: String) -> String:
+	var out := PackedStringArray()
+	for line in text.split("\n"):
+		var t := line.strip_edges()
+		if not out.is_empty() and t != "" and out[-1] != "" and _continues(out[-1], t):
+			out[-1] += " " + t
+		else:
+			out.append(t)
+	return "\n".join(out)
+
+static func _continues(prev: String, line: String) -> bool:
+	if line.begins_with("==") or line.begins_with("Copyright") or line.begins_with("License:"):
+		return false
+	var first := line.unicode_at(0)
+	if first >= 97 and first <= 122:
+		return true
+	if prev.ends_with(","):
+		return true
+	for w in [" OR", " AND", " OF", " THE", " IN", " FOR", " NO", " TO", " ANY", " A", " BY", " ON"]:
+		if prev.ends_with(w):
+			return true
+	return false
 
 func back_rect() -> Rect2:
 	var px := Style.px(self, &"label")
