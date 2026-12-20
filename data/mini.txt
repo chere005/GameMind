@@ -1,544 +1,2381 @@
-ace Top card in many games
-act Part of a play
-add Do some sums
-ado Fuss over nothing
-age Years lived
-ago In the past
-aid Help out
-aim Point at a target
-air What a tire holds
-ale Ginger ___
-all Every last one
-and Plus, in words
-ant Picnic pest
-ape Gorilla or chimp
-arc Rainbow shape
-are You ___ here
+about Roughly, in a ballpark guess
+above Go ___ and beyond
+acid Litmus paper turns red for it
+acme Coyote’s catalog company
+acne Teenager’s unwelcome breakout?
+acre Measure of land from an ox’s workday
+act Curtain-to-curtain chunk of a play
+actor One who’s always in character?
+add Put two and two together?
+ado Much ___ About Nothing
+adult Tadpole, once it’s all grown up
+aft Back on board?
+after Happily ever ___
+again Play it ___, Sam
+agar Lab dish gel from seaweed
+age Ice, Stone or Bronze, e.g
+aged Like a fine cheddar
+agent Smith of The Matrix, for one
+ago A long time ___ in a galaxy far away
+agree See eye to eye, in a way
+aha Light-bulb moment’s exclamation
+ahead Full speed ___!
+ahem Subtle way to say “I’m right here”
+ahoy Greeting shouted at a passing ship
+aid First ___ kit
+aide Senator’s right hand?
+aim Take ___ and fire
+air Bach’s ___ on the G String
+airy Light as a soufflé
+ajar Like a door not quite shut
+alarm Snooze button’s boss
+alas ___, poor Yorick
+album Thriller or Abbey Road, e.g
+ale Ginger ___ for an upset tummy
+alert Tornado warning on your phone
+alike Like two peas in a pod
+alive Bee Gees’ “Stayin’ ___”
+all Musketeers’ “___ for one”
+allow Grant a green light to
+aloe Succulent in after-sun gels
+alone Home ___ (1990 comedy)
+along Sing ___ with the radio
+alter Tweak, as a tailor does a hem
+alto Voice between soprano and tenor
+amid Surrounded by, poetically
+amok Running wild, in a “run ___”
+among ___ Us (crewmate game)
+amp Guitarist’s partner in noise
+and Ampersand stands for it
+anew Once more, afresh
+angel Snow ___, flapped in a drift
+anger Hulk’s fuel
+angle Corner of a triangle
+angry Like the birds flung at pigs
+ankle Twisted joint on a basketball court
+ant Colony member that farms aphids
+ante Raise the ___ in poker
+any ___ port in a storm
+apart Falling ___ at the seams
+ape Gorilla or chimp, but not a monkey
+apex Where a triangle’s sides meet at top
+apple Newton’s head-bonker, per legend
+apply Submit a résumé, say
+apron Barbecue chef’s “Kiss the Cook” wear
+apt Likely, or just right
+aqua Teal’s lighter cousin
+arc Basketball shot’s path
+arch Gateway in St. Louis
+are ___ we there yet?
+area ___ 51 of UFO lore
+arena Where gladiators fought, or hockey’s played
+argue Make your case, or lose your cool
+aria Diva’s solo showcase
+arid Like a desert in July
+arise Crop up, as a problem
+ark Zoo on a boat
 arm Sleeve filler
-art Gallery display
-ash Campfire residue
-ask Pose a question
-ate Had lunch
-awe Wide-eyed wonder
-axe Wood splitter
-bag Shopper’s carryall
-ban Forbid
-bar A line of music
-bat Flying mammal
-bay Small inlet
-bed Place to sleep
-bee Honey maker
-bet Risk a wager
-bid Auction offer
-big Opposite of small
-bin Storage container
-bit Tiny amount
-boa Feather scarf
-bog Marshy ground
-bow Ribbon knot
-box Carton
-bud Unopened flower
-bug Software flaw
-bun Burger holder
-bus Group transport
-but However
-buy Make a purchase
-cab Taxi
-can Tin container
-cap Hat with a brim
+armor Knight’s tin suit
+army Terra-cotta ___ of ancient China
+array Neatly arranged collection
+arrow Robin Hood’s ammo
+art Louvre’s collection
+arty Like a beret-wearing painter
+ash Wood for baseball bats
+aside Actor’s secret to the audience
+ask ___ and ye shall receive
+asset Opposite of a liability
+ate Had for dinner
+atlas Book of maps, or Titan with a heavy job
+atom Splittable building block of matter
+atop Like a cherry on a sundae
+attic Place for forgotten holiday decor
+audio Podcast’s content
+aunt Dorothy’s Em, for one
+aura Migraine’s warning glow
+auto Transmission type, briefly
+avid Enthusiastic, as a fan
+avoid Dodge, as a pothole
+awake Up with the sun, say
+award Oscar or Emmy, e.g
+aware Clued in
+awe Shock and ___
+awful Like a terrible dad joke
+awry Best-laid plans go ___
+axe Lumberjack’s tool, or a guitar to a rocker
+axis WWII foes of the Allies
+axle What a wheel spins on
+baby Sleeping like a ___
+back Support, as a candidate
+bacon Bring home the ___
+bad Michael Jackson’s 1987 album
+badge Scout’s merit award
+bag Paper or plastic choice
+bail Ticket out of jail, for a price
+bait Worm on a line
+bake The Great British ___ Off
+baker One who kneads dough?
+bald Like Mr. Clean and Jean-Luc Picard
+bale Rectangular hay bundle
+ball Cinderella’s big night out
+balm Lip ___ in a tube
+ban Say no to, officially
+band Group on tour, or wedding ring
+bang Big ___ Theory
+bank Place with interest?
+bar Place to order a round?
+barb Fishhook’s backward spike
+bard Shakespeare, as he’s nicknamed
+bark Its ___ is worse than its bite
+barn Silo’s neighbor on the farm
+base Where a runner is safe
+bash Birthday party, informally
+basic Pumpkin-spice-latte type, slangily
+basin Catch-all in a bathroom sink
+basis On a first-come, first-served ___
+bask Lounge in the sun like a lizard
+bass Low voice, or a largemouth
+bat Cave dweller that sleeps upside down
+batch Bunch baked at once
+bath Rubber duck’s habitat
+bay Window that sticks out
+beach Spot to build a castle
+bead Piece on an abacus
+beak Toucan’s showy feature
+beam Laser’s line of light
+bean Jelly ___, or a coffee seed
+bear Grizzly or panda, e.g
+beard Santa’s snowy trademark
+beast Belle’s hairy suitor
+beat Pulse of a song, or to win
+beau Sweetheart of yesteryear
+bed Place for dreams, or rivers
+bee Queen’s subject?
+beef Steak’s source, or a grudge
+beep Truck’s backing-up warning
+beet Borscht’s red root
+begin Let the games ___
+being Extraterrestrial or human ___
+bell Philadelphia’s famously cracked icon
+belly Navel’s neighborhood
+belt Holds up your pants, or sings loudly
+bench Where subs sit
+bend ___ It Like Beckham
+bent Like Uri Geller’s spoons
+berry Rasp___ or blue___
+best ___ man at the wedding
+bet You ___ your boots!
+beta Stage between alpha and release
+bias Referee’s no-no
+bib Spaghetti night’s protection
+bid Offer at an auction
+big Tom Hanks film with a floor piano
+bike Tour de France ride
+bill Duck’s beak, or what ends a meal
+bin Blue container at the curb
+bind Tight spot, or to tie up
+bird Robin, for one
+birth Stork’s delivery?
+bit Horse’s mouthpiece, or small piece
+bite Dracula’s calling card
+black ___ Friday shopping day
+blade Ice skate’s edge, or a grass leaf
+blah So-so, or “yada yada” cousin
+blame What a scapegoat gets
+blank Fill in the ___
+blast Great time, or a gust of wind
+blaze Trail marker on a tree, or a big fire
+bleak ___ House (Dickens novel)
+blend Coffee mix, or to merge
+blind Venetian, for one
+blink You’ll miss it if you ___
+blip Radar’s tiny dot, or a market dip
+blob 1958 horror film’s gooey menace
+block Jenga piece
+blog Website with posts, as a diary
+blond Like Goldilocks’ hair
+bloom Open up, like tulips in spring
+blot Stain on a reputation
+blow What you do to candles with a wish
+blown Like a candle after a wish
+blue Miles Davis’s Kind of ___
+blur Shaky-camera result
+boa Showgirl’s fluffy wrap
+boar Obelix’s favorite roast
+board Monopoly’s playing surface
+boast Crow, as a proud parent
+boat Row, row, row your ___
+bob Short haircut, or a fishing float’s motion
+body ___ of water
+bog Cranberry’s soggy home
+boil Reach 100°C
+bold Like type that stands out
+bolt Dash off, or a door’s lock
+bond Government IOU, or friendship
+bone Femur, e.g
+bonus Extra level in a video game
+book Reserve, as a flight
+boom Sonic ___
+boon Unexpected help
+boost Give a leg up
+boot Italy’s shape
+booth Voting spot
+bore Dull dinner guest
+bored Like a student during a long lecture
+born ___ to Run (Springsteen)
+boss End-of-level video game foe
+both Burn the candle at ___ ends
+bound Leap, or restrained
+bout Wrestling match, or an illness spell
+bow Take a ___ after a curtain
+bowl Fruit holder, or game for pins
+box What “outside” thinkers step out of
+boxy Like a Volvo’s classic design
+brag Toot your own horn
+brain Gray matter’s home
+brake Pedal that slows a car
+bran Wheat’s husk, in a muffin
+brand Nike or Coke, e.g
+brass Orchestra section with trombones
+brat Cookout sausage, briefly
+brave Like Merida, the archer princess
+bread Dough, in two senses
+break Lucky ___
+breed Reproduce, or one lineage of dog
+brew Witch’s cauldron contents
+brick Third little pig’s building material
+bride Bouquet thrower at the reception
+brie Cheese often baked in puff pastry
+brief Lawyer’s filing, or a style of underwear
+brim Fill a glass to the ___
+bring "___ it on!"
+broad ___ strokes (a general outline)
+broke Flat ___, penniless
+brook Tolerate, as no argument
+broom Quidditch ride
+brow Furrowed by worry
+brown What can ___ do for you, per UPS?
+brush Painter’s tool, or a narrow escape
+buck Passing it dodges responsibility
+bud Rose before it blooms
+buddy Will Ferrell’s elf, by name
+bug Wiretap, or a ladybird
+build Raise, like a sandcastle
+bulb Tulip in winter
+bulk Costco’s selling style
+bull Pamplona’s chaser
+bump Speed ___ on a quiet street
+bun Hot dog’s bed
+bunch Cluster of bananas
+bunk Nonsense, or a camp bed
+buoy Float that warns boats off the rocks
+burn Sunscreen skipper’s souvenir
+burp Baby’s post-bottle sound
+burst Balloon’s last act
+bury Dog’s bone-hiding act
+bus The wheels on the ___ go round and round
+bush Beat around the ___
+bust Sculpture of head and shoulders
+busy Like a bee, proverbially
+but No ifs, ands or ___
+buy ___ one, get one free
+buzz Hornet’s hum, or a rumor’s noise
+bye Football team’s week off
+byte Nibble’s bigger sibling
+cab Hail it in the rain
+cabin Lincoln’s boyhood home, say
+cable Suspension bridge’s lifeline
+cafe Parisian sidewalk spot
+cage Shark diver’s safety gear
+cake Piece of ___, an easy task
+calf Muscle below the knee
+call Umpire’s ruling
+camp Marshmallow roaster’s retreat
+can Tin, or is able to
+candy Trick-or-treater’s haul
+cane Source of sugar, or Grandpa’s aid
+canoe Paddle-powered boat
+cap Bottle’s top, or a limit on spending
+cape Superhero’s billowing wear
 car Garage occupant
-cat Purring pet
-cod Fish in fish and chips
-cog Gear tooth
-cop Police officer
-cot Folding bed
-cow Milk producer
-cub Young bear
-cup Tea vessel
-cut Snip with scissors
-dab Small blob
-dam River barrier
-day 24 hours
-den Lion’s home
-dew Morning droplets
-did Past tense of do
-dig Use a shovel
-dim Not very bright
-dip Salsa or hummus
-dog Barking pet
-dot Period on a page
-dry Opposite of wet
-due Owed now
-dug Made a hole
-ear Hearing organ
-eat Have a meal
-eel Long slippery fish
-egg Omelet ingredient
-ego Sense of self
-elf Pointy-eared helper
-elm Shade tree
-end Finish line
-era Historical period
-eve Night before
-eye Organ of vision
-fan Loyal supporter
-far A long way off
-fat Butter or oil
-fee Price of admission
-few A small number
-fig Fruit in a Newton
-fin Shark’s giveaway
-fit Right size
-fix Repair
-fly Travel by plane
-fog Low cloud
-for In favor of
-fox Clever woodland animal
-fun Enjoyment
-fur Animal coat
-gap Space between
-gas Car fuel
-gel Styling product
-gem Precious stone
-get Receive
-gig Musician’s booking
-got Received
-gum Chewy treat
-gut Intuition, informally
-had Once owned
-ham Sandwich meat
-has Owns
-hat Head covering
-hay Barn feed
-hen Egg layer
-her Belonging to a woman
-hid Kept out of sight
-him Pronoun paired with he
-hip Joint above the thigh
-hit Chart success
-hog Pig
-hop Jump on one foot
-hot Opposite of cold
-how In what way
-hub Wheel center
-hug Warm embrace
-hut Small shelter
-ice Frozen water
-ink Pen filler
-inn Roadside lodging
-ion Charged particle
-its Belonging to it
-jam Toast spread
-jar Pickle container
-jaw Chin support
-jet Fast plane
-job Paid position
-joy Great delight
-key Lock opener
-kit Set of tools
-lab Research room
-lag Fall behind
-lap Circuit of a track
-law Legal rule
-lay Put down
-led Was in front
-leg Trouser part
-let Allow
-lid Jar top
-lie False statement
-lip Cup rim
-lit Illuminated
-log Firewood piece
-lot Parking area
-low Opposite of high
-mad Angry
-man Adult male
-map Route guide
-mat Welcome ___
-may Month after April
-men Gentlemen
-met Came face to face
-mix Combine
-mob Large unruly crowd
-mud Wet dirt
-mug Coffee cup
-nap Short sleep
-net Tennis divider
-new Freshly made
-nod Silent yes
-nor Neither’s partner
-not Negating word
-now This instant
-nut Acorn, for one
-oak Acorn producer
-oar Rowing tool
-oat Cereal grain
-odd Not even
-off Switch position
-oil Salad dressing base
-old Antique
-one First counting number
-opt Choose
-ore Metal source
-our Belonging to us
-out Opposite of in
-owl Night hooter
-own Possess
-pad Stack of paper
-pan Frying vessel
-pat Gentle tap
-paw Animal foot
-pay Settle a bill
-pea Green pod occupant
-pen Writing tool
-pet Household animal
-pie Dessert with a crust
-pig Farm animal that oinks
-pin Sewing fastener
-pit Peach center
-pop Soda
-pot Cooking vessel
-put Place
-rag Cleaning cloth
-ram Male sheep
-ran Moved quickly on foot
-rat Long-tailed rodent
-raw Uncooked
-ray Beam of light
-red Stop sign color
-rib Cage bone
-rid Get ___ of
-rim Outer edge
-rip Tear apart
-rod Fishing pole
-rot Decay
-row Line of seats
-rub Polish by hand
-rug Floor covering
-run Jog faster
-sad Unhappy
-sat Took a seat
-saw Cutting tool with teeth
-say Speak
-sea Salty expanse
-see Spot with your eyes
-set Tennis scoring unit
-sew Use needle and thread
-she Pronoun paired with her
-shy Timid
-sip Small drink
-sir Polite address
-sit Take a seat
-six Half a dozen
-sky Where clouds float
-sun Daytime star
-tab Browser divider
-tag Price label
-tan Light brown
-tap Faucet
-tea Steeped drink
-ten Fingers on two hands
-tie Even score
-tin Can metal
-tip Gratuity
-toe Foot digit
-ton Great weight
-top Highest point
-toy Plaything
-try Make an attempt
-tub Bath basin
-tug Pull hard
-two Pair count
-use Put to work
-van Delivery vehicle
-vet Animal doctor
-was Used to be
-wax Candle material
-way Route
-web Spider’s creation
-wet Soaked
-win Take first place
-wit Clever humor
-won Took first place
-yes Affirmative
-yet So far
-you Reader of this clue
-zip Fasten a jacket
-apple Pie fruit
-apron Cook’s cover
-arena Sports venue
-arrow Bow’s partner
-atlas Book of maps
-attic Room under a roof
-badge Pin of honor
-beach Sandy shore
-beans Chili staples
-beard Chin hair
-beast Wild animal
-bench Park seat
-berry Tiny fruit
-bread Toast before toasting
-break Short pause
-brick Wall block
-bring Carry here
-brush Painter’s tool
-cabin Rustic shelter
-candy Sweet treat
-canoe Paddled boat
-carry Take along
-cedar Fragrant evergreen
-chain Linked series
-chair Seat with a back
-charm Bracelet ornament
-chess Game with rooks
-cloud Sky puff
-coach Team trainer
-coast Land by the sea
-color Hue
+card Greeting that comes with an envelope
+care Handle with ___
+carp Complain, or a koi relative
+carry Lug, or stock in a store
+cart Put it before the horse, mistakenly
+carve Pumpkin artist’s task
+case Sherlock’s assignment
+cash Johnny with a ring of fire
+cast Throw a fishing line
+cat Whiskered mouser
+catch Dad’s backyard game, or a hidden snag
+cause Reason for a rally
+cave Bat’s home
+cedar Closet wood that deters moths
+cell Biology’s basic unit
+cent Lincoln’s coin
+chain Bicycle’s link-up
+chair Seat with a back, or to run a meeting
+chalk Billiards cue’s powdery partner
+champ Belt holder
+charm Lucky ___ on a bracelet
+chart Hit parade
+chase Cartoon cat’s pursuit
+chat Instant message session
+cheap Costing peanuts
+check Rook’s threat to a king
+cheek Impudence, or a face part
+cheer Rah-rah sound
+chef Person in a toque
+chess Game with a queen to protect
+chest Treasure box, or a torso
+chew Cow’s mealtime motion
+chic Parisian fashion word
+chief Fire department head
+child Offspring, no matter the age
+chill Take a ___ pill
+chime Doorbell’s ding-dong
+chin Beard’s home base
+chip Poker token, or crisp in a bag
+choir Group in robes, singing
+chop Karate blow
+chord Guitarist’s three-note strum
+chum Fisherman’s bait slop, or a pal
+chunk Style of salsa, not smooth
+ciao Roman greeting and farewell
+cider Orchard-pressed drink
+cite Quote as a source
+city Skyline owner
+civic Honda sedan, or relating to town
+claim Prospector’s staked plot
+clam Happy as a ___
+clan Scottish family group
+clap Thunder’s noise, or applaud
+clash Fight, as colors that don’t match
+class Teacher’s audience
+claw Hammer’s nail-puller end
+clay Potter’s raw material
+clean Squeaky ___
+clear See-through
+clef Treble or bass symbol
+clerk Counter worker
+click Mouse sound
+cliff Edge no hiker wants to step off
+climb Everest’s challenge
+cling Plastic wrap’s party trick
+clip Paper holder, or a short video
+clock Punch it at work
+clog Drain blocker, or a Dutch shoe
+close Almost, in horseshoes
+cloth Napkin material
+cloud Rain source
+clown Big-shoed performer
+club Three-leaf suit
+clue Board game with Colonel Mustard
+coach Cinderella’s pumpkin ride
+coal Stocking stuffer for the bad list
+coast Free-wheel down a hill
+coat Layer of paint
+coax Sweet-talk
+cocoa Marshmallow’s mug mate
+cod Fish-and-chips fish
+coda Final section of a symphony
+code Morse, for one
+cog Tiny wheel in a big machine
+coil Spring shape
+coin Flip it to decide
+cola Pepsi, e.g
+cold Catch one, they say, with wet hair outside
+color Crayon variety
+colt Young stallion
+coma Deep, long sleep
+comb Rooster’s crest
+comet Halley’s, every 76 years or so
+comic Stand-up performer
+con Pro’s opposite
+cone Scoop holder
+cook Too many ___ spoil the broth
+cool Like a cucumber, in an idiom
+coop Hen house
+cop Officer, informally
+cope Manage to get by
 coral Reef builder
-crane Tall lifting machine
-cream Coffee addition
-creek Small stream
-crown Royal headwear
-dance Move to music
-dream Sleeping vision
-dress One-piece outfit
-eagle Bird on a dollar
-early Before schedule
-earth Our planet
-eight Two cubed
-enter Come in
-event Calendar item
-feast Big meal
-field Meadow
-flame Candle glow
-flour Baker’s powder
-forty Four tens
-frame Picture border
-fresh Newly picked
-giant Enormous
-glass Window material
-grape Vine fruit
-grass Lawn covering
-green Emerald hue
-happy Feeling glad
-heart Valentine shape
-honey Bee product
-horse Stable resident
-house Place to live
+cord Charger’s tail
+core Apple’s center
+cork Champagne’s popping part
+corn Ear’s kernel crop
+cost Price tag figure
+cot Camp bed
+couch Potato’s perch
+cough Frog in the throat symptom
+count Sesame Street numbers fan
+coup Sudden overthrow
+court Where tennis or law happens
+cove Small bay
+cover Book jacket
+cow Source of milk, or to intimidate
+coy Bashful, or playing hard to get
+cozy Tea ___ keeps a pot warm
+crab Sideways walker
+craft Skill or spacecraft
+crag Climber’s rugged outcrop
+cram Study overnight
+crane Origami bird, or a lifter
+crash Test dummy’s ordeal
+crawl Swim stroke, or a baby’s travel
+crazy Patsy Cline’s hit
+cream Coffee lightener
+creek Up the ___ without a paddle
+crew Ship’s hands
+crib Cheat sheet, or baby’s bed
+crisp Like a fresh apple, or October air
+crop Harvest
+cross Angry, or hybrid
+crow Rooster’s dawn job
+crowd Stadium filler
+crown Royal topper
+crumb Bit left on the plate
+crush Pop-star admirer, or what a can gets
+crust Pie’s outer layer
+crux Heart of the matter
+cub Chicago ballplayer, or a young bear
+cube Rubik’s shape
+cue Pool stick, or an actor’s hint
+cuff Shirt sleeve’s end
+cup World ___, or tea holder
+curb Sidewalk’s edge, or to rein in
+cure Remedy
+curl Biceps exercise
+curt Brusque
+curve Pitcher’s tricky throw
+cut Director’s call to stop filming
+cute Adorable
+cyan Printer ink color
+cycle Spin, rinse, repeat
+czar Russian emperor
+dab Tiny touch of paint
+dad Father of the bride, e.g
+daily Like the morning paper
+dairy Aisle with cheese and butter
+daisy Petal plucker’s flower
+dam Beaver’s construction
+dame Title for a British actress
+damp Slightly wet
+dance Cha-cha or tango
+dare Truth or ___
+dark Without light
+dart Pub projectile
+dash Morse code’s long mark
+data Information
+date Calendar square
+dawn Day’s opener
+day Twenty-four hours
+deaf Unable to hear
+deal Hand out, as cards
+dean College VIP
+dear Letter opener
+debt What an IOU admits
+deck Poker’s 52, or a ship’s floor
+decor Interior designer’s concern
+deed Property title
+deep Far below the surface
+deer Bambi’s kind
+deft Nimble
+defy Disobey
+delay Flight board bummer
+deli Pastrami purveyor
+delta River’s fan-shaped finish
+demo Sample recording
+den Lion’s lair
+dense Thick, like fog or a fruitcake
+dent Parking-lot souvenir
+deny Say no to
+depth Sonar measurement
+desk Office furniture with drawers
+dew Morning grass moisture
+dial Old phone feature
+diary Dear ___ entry
+dice Yahtzee needs five of them
+diet Atkins or keto, for example
+dig Archaeologist’s outing
+dim ___ sum
+dime Coin with a torch on its back
+dine Eat out in style
+ding Tiny dent in a car door
+dip Quick swim, or a chip’s partner?
+dire ___ Straits (’80s band)
+dirt Juicy gossip, or worms’ home
+disc Cushion between vertebrae
+dish Satellite TV receiver
+diva Opera’s temperamental star
+dive Seedy bar, or a springboard feat
+dizzy How a carousel ride may leave you
+dock Deduct from a paycheck
+dodge ___ City, Wild West town
+dodo Bird that became a byword for extinct
+doe In ‘Do-Re-Mi’: ___, a deer
+dog Follow like bad luck
+doing How are you ___?
+doll Chatty Cathy, for one
+dome Planetarium ceiling shape
+doom Gloom and ___
+door Advent calendar feature, 24 times
+dose Pharmacist’s measure
+dot Morse code’s short signal
+dote Fuss lovingly over a grandchild
+doubt Reasonable ___ (jury hurdle)
+dough Money, or what yeast raises
+dove Noah sent one to scout for land
+down Quarterback’s one of four tries
+doze Power nap, minus the power
+dozen Baker’s ___ is thirteen
+drab ___ green (army hue)
+draft April event for NFL hopefuls
+drag Wind resistance on a plane
+drain Use up, as a phone battery
+drama Teen’s specialty, parents say
+draw Pencil’s job, or a 0-0 score
+dream I Have a ___ (famous speech)
+dress Cinderella’s ball outfit
+drill Fire ___ (school routine)
+drink In the ___ (slangy ocean)
+drip IV’s steady feed
+drive Sunday ___ (leisurely outing)
+drop What you do with a mic
+drum Barrel, or a kit’s centerpiece
+dry Like a martini, or some humor
+dual ___ citizenship
+duck Donald or Daffy
+duct ___ tape (fixer-upper’s friend)
+dude City slicker at a ranch
+due Library book’s return deadline
+duel Ten-paces showdown
+duet Sonny and Cher number
+duke John Wayne’s nickname, ‘The ___’
+dull Like a butter knife
+dump Break up with, bluntly
+dune Sci-fi epic set on Arrakis
+dunk Hoop highlight, hands over the rim
+dusk When streetlights wake up
+dust Bunnies under the bed are made of it
+duty Jury ___
+dye Tie-___ craft
+each ___ to their own
+eagle Bald national bird of the U.S
+ear Van Gogh’s famous loss
+earl ___ Grey, tea with bergamot
+early ___ bird catches the worm
+earn Do the work to deserve
+earth Planet with just one moon
+ease Take it ___
+easel Artist’s three-legged stand
+east Compass point opposite west
+easy ___ does it
+eat What chopsticks help you do
+ebb Tide’s going-out phase
+echo Canyon’s reply
+eddy Small whirl in a river
+edge Get an ___ on the competition
+edgy On pins and needles
+edit Fix a draft, as a copyeditor
+eel Slippery sushi ingredient
+egg Humpty Dumpty, for one
+ego Freud’s ‘I’
+eight Magic ___ ball
+elbow Joint you shouldn’t put on the table
+elder Wise tribe member
+elect Choose by ballot
+elf Keebler cookie maker
+elite The ___ (cream of the crop)
+elm Dutch ___ disease
+else Anything ___?
+emit Send out, as a glow
+empty Like a gas gauge near E
+emu Big bird down under
+end Dead ___ street sign
+enjoy Savor, or a waiter’s parting word
+enter Key beneath Backspace
+entry Diary note, or a doorway
+envy Keeping up with the Joneses’ motive
+eon Time span longer than an era
+epic Homer’s Odyssey, e.g
+equal All men are created ___
+era Mesozoic, for one
+err To ___ is human
+error Baseball scorer’s ‘E’
+essay School paper, or to attempt
+etch Cut a design into glass with acid
+euro Currency in Rome and Berlin
+eve Night before the big day
+even Like 2, 4 and 6
+event Triathlon, e.g
+ever Forever and ___
+every ___ little bit helps
+evil Speak no ___
+exact Demand, as payment
+exam Final, say
+exist Be real
+exit Theater sign over a door
+extra Bonus, or a film crowd member
+eye Cyclone’s calm center
+fable Aesop’s output
+face Poker ___
+fact Trivia nugget
+fad Short-lived craze, like pet rocks
+fade Lose color in the sun
+fail Come up short on the test
+faint Barely visible
+fair County event with funnel cake
+fairy Tinker Bell, e.g
+faith Leap of ___
+fake Phony Rolex, say
+fall Niagara’s feature
+false Like a bad answer on a quiz
+fame Fifteen minutes of it, per Warhol
+fan Cool breeze maker
+fancy Ornate, or to like
+fang Dracula’s dental feature
+far ___ and wide
+fare Taxi cost
+farm Barn’s locale
+fast Skip meals on purpose
+fat Marbling in steak
+fate What the Moirai spun
+fawn Bambi, e.g
+fear Phobia’s fuel
+feast Banquet spread
+feat Great deed
+fee Toll, or charge
+feed Fill a trough
+feel Sense by touch
+felt Pool table covering
+fence Picket line?
+fend ___ off
+fern Spore-spreading plant
+ferry Staten Island commuter boat
+feta Salad cheese from Greece
+feud Hatfield-McCoy conflict
+fever Thermometer reading of 101
+few Not many
+fiber Bran’s benefit
+field Soccer pitch
+fifth Beethoven’s famous symphony
+fifty Half a century
+fig Newton’s center
+fight Brawl in the cafeteria
+file Nail ___
+fill Top off
+film Cling wrap, or a Hitchcock reel
+fin Dolphin’s dorsal
+final Championship game
+find Discover
+fine Okay, or a speeding penalty
+fir Douglas ___
+fire Axe a worker, or light the hearth
+firm Like a good handshake
+first Gold-medal spot, on a podium
+fish Angler’s catch
+fist Bump partner, in a greeting
+fit Tailored, or a tantrum
+five Number of Olympic rings
+fix In a ___ (pickle)
+fizz Champagne’s tickle
+flag Wilt, as energy does
+flame Old ___ (former love)
+flap Plane wing’s adjustable edge
+flash Gordon of comics
+flat Like a pancake, or a bike tire problem
+flaw Diamond’s value-reducer
+flax Source of linseed oil
+flea Jumper in a tiny circus?
+flee Run for the hills
+fleet Taxi company’s cars
+flesh In the ___ (in person)
+flex Bend, like a bicep
+flint Caveman’s fire-starter rock
+flip Coin toss, or a gymnast’s move
+float Rose Parade vehicle
+flock Sheep group
+flood Overwhelm, as with emails
+floor Stun, as news can
+flop Fosbury’s high-jump style
+flour Bread’s main ingredient
+flow Go with the ___
+flu Shot given in October
+fluid Smooth-moving, like a dancer
+flute Champagne glass shape
+fly Pest in the soup
+foal Newborn pony
+foam Beer’s head
+focus Get a camera’s picture sharp
+foe Arch-enemy
+fog London’s signature weather
+foil Fencing sword
+fold Give up at poker
+folk Music of Guthrie and Seeger
+fond Having a soft spot
+font Times New Roman, e.g
+food Meals
+fool Dessert made with whipped cream
+foot Bottom of the bed
+for ___ better or worse
+force Star Wars energy field
+ford Cross a stream without a bridge
+fore Golfer’s cry of caution
+forge Counterfeit
+fork Dinner utensil
+form Tax filing
+fort Frontier stronghold
+forth Back and ___
+forty Life begins at ___
+forum Roman Senate meeting site
+foul Rotten
+four Quartet’s head count
+fowl Hen or turkey
+fox Henhouse villain in fables
+foxy Hendrix’s ___ Lady
+frame Bike’s skeleton, or a pic’s border
+fray Jump into the ___
+free Like the best things in life, they say
+fresh Cheeky, or just picked
+frog Prince in disguise, perhaps
+from Straight ___ the horse’s mouth
+front Cold ___ on a weather map
+frost Poet Robert, or a window’s winter art
+fruit Tomato, botanically speaking
+fry Baby fish, or what chips do in oil
+fuel Add ___ to the fire
+full Like a moon at its brightest
+fume Boil with rage, silently
+fun ___ and games
+fund Mutual ___ in a retirement plan
+funk James Brown’s groovy genre
+funny What a comedian aims to be
+fur Chinchilla’s dense coat
+fury Sound and ___ (Faulkner title)
+fuse Short ___ on a stick of dynamite
+fuss Kick up a ___
+fuzz Tennis ball’s fluffy coat
+gab Gift of the ___
+gag Visual ___ in a sitcom
+gain No pain, no ___
+gait Trot or canter, for a horse
+game Big ___ hunter’s target
+gang Our ___, Little Rascals series
+gap Mind the ___, says the Tube
+gape Goggle with mouth open
+gas Noble ___ like neon
+gash Deep cut
+gasp Audible reaction to a plot twist
+gate Scandal suffix after Water
+gaze Look long and hard at the stars
+gear Top ___, British car show
+geek Proud nerd’s label
+gel Come together, as a team will
+gem Birthstone, e.g
+gene Where eye color is coded
+germ Wheat’s embryo, or a bug
+get Fetch, or comprehend
+giant Jolly Green ___
+gift Talent, or a bow-topped box
+gig Musician’s paid show
+gill Fish’s oxygen filter
+girl ___ Scout
+give ___ and take
+glad Plastic wrap brand, or happy
+glass Half-full or half-empty vessel
+glee Show-choir sitcom
+glib Too slick with words
+globe Spinning desk map
+gloom ___ and doom
+glory Land of Hope and ___
+glove Catcher’s hand covering
+glow Night-light’s soft output
+glue Elmer’s product
+glum Eeyore’s usual mood
+glut Too much of a good thing
+gnat Camp pest that swarms
+gnaw Chew like a beaver
+gnu Serengeti migrator with a beard
+goad Spur on, like a cattle prod
+goal Net result in hockey
+goat Greatest of all time, in slang
+gold Fort Knox’s hoard
+golf G, in the phonetic alphabet
+gong Dinner-time bang in a manor
+goo Slimy stuff in a Halloween mess
+good ___ Will Hunting
+goof Make a silly error: ___ up
+gown Cinderella’s ball wear
+grab Up for ___s
+grace Elegance, or Monaco’s Kelly
+grade Report card mark
+grain Against the ___
+gram Roughly a paper clip’s weight
+grand ___ Canyon
+grant Ulysses, the 18th president
+grape Raisin before drying
+graph Bar or line chart
+grasp Get it, or grab it
+grass Greener on the other side, they say
+gray Squirrel or storm-cloud shade
+great ___ Wall of China
+green Putting surface
+greet Hail, as a neighbor
+grid Power ___ that blackouts hit
+grill Question intensely, as detectives do
+grim ___ Reaper
+grin Cheshire Cat’s trademark
+grind Daily ___ of the nine-to-five
+grip Get a ___ on yourself
+grit True ___, a John Wayne western
+groom Brush a horse’s coat
+group Quintet or trio
+grove Orchard of olives
+grow Gardener’s goal for the seeds
+guard Point or shooting position
+guess Educated ___
+guest ___ of honor
+guide Michelin ___, for restaurants
+gulf Chasm, or Persian one
+gull Seaside fry thief
+gulp Nervous swallow
+gum Bubble maker
+guru Tech ___, a go-to expert
+gush Pour forth like Old Faithful
+gust Sudden breeze that flips umbrellas
+gut ___ feeling
+gym Where reps are counted
+gyro Greek meat in a pita
+habit Hard-to-break routine
+hack Life ___, a clever tip
+hail Taxi-summoning shout
+hair Musical about the 1960s
+half First ___ in soccer
+hall Hogwarts’ Great ___
+halo Video game with Master Chief
+halt Stop-sign command
+ham Overacting actor
+hand Poker holding
+happy Pharrell’s sunny 2013 hit
+hard Like boiled eggs, sometimes
+hare Tortoise’s speedy rival
+harm First, do no ___
+harp Angel’s instrument, in cartoons
+harsh Like a stern critic’s review
+hash ___ brown
+haste ___ makes waste
+hat Cat in the ___
+hate Love’s opposite
+haul Pirate’s loot
+have ___ a nice day
+haven Tax ___ island
+hawk War ___ or dove
+hay Make ___ while the sun shines
+haze Fog’s cousin on the horizon
+hazy Like a memory from long ago
+head Top of the page
+heal Time does it, they say
+heap Junk pile
+hear ___ ye, ___ ye
+heart Ace’s suit
+heat Miami’s NBA team
+heavy ___ metal
+hedge Dodge a question, or boxwood fence
+heed Obey a warning
+heel Achilles’ weak spot
+heir Next in line to a fortune
+hello Adele hit
+helm Captain’s wheel
+help Beatles film, or a cry for aid
+hemp Rope material
+hen Coop dweller who lays
+her “___ Majesty” (royal address)
+herb Parsley or sage
+herd Bison group
+here Not there
+hero Cape wearer
+hey ___ Jude
+hide Cowhide, or play the seek-less half
+high Like Mount Everest
+hike Walk the Appalachian Trail
+hill Capitol ___
+hilt Sword’s grip
+him Pronoun for a guy
+hint Charades helper
+hip Replaced joint for some
+hire Take on a staffer
+his Possessive for Mr
+hiss Cat’s warning
+hit Baseball’s base ___
+hive Bee colony’s home
+hoax Crop circle claim, often
+hoe Weeding tool
+hog Harley, in slang
+hold Ship’s cargo area
+hole Golf’s ___ in one
+home Plate in baseball
+hone Sharpen a knife
+honey Pooh’s favorite
+honk Goose’s call
+honor Roll student’s distinction
+hood Robin ___
+hoof Horse’s foot
+hook Peter Pan’s captain
+hoop Hula ___
+hoot Owl’s sound
+hop Bunny’s move
+hope Pandora’s box leftover
+horn Rhino’s armament
+horse Seabiscuit, for one
+hose Firefighter’s water pipe
+host Party giver
+hot ___ dog
+hotel NATO’s H
+hour Sixty-minute span
+house Gregory ___, TV doctor
+how Question word
+howl Wolf’s serenade
+hub Wheel center
+hue Color
+hug Teddy bear’s purpose
+huge Gigantic
+hula Waikiki dance with swaying hips
+hulk Wreck of a ship, or Banner’s alter ego
+hull Ship’s body
+hum Tune without words
+human Homo sapiens
+humor Sense of ___
+hump Camel’s storage
+hunt Easter egg ___
+hurl Throw
+hurry Rush
+hurt Pain
+hush Quiet down
+husk Corn’s covering
+hut Pizza ___
+hymn Church song
+hype Marketing buzz
+ibis Egyptian bird
+ice Cool it, as a sore ankle?
+icon Tiny image on a screen
+idea Light bulb moment
+ideal Perfect
+idle Car engine at red lights
+idol American ___
+ill Under the weather
 image Picture
-islet Tiny island
-ivory Piano key shade
-jelly Wobbly spread
-juice Squeezed drink
-kayak Boat with a double paddle
-kneel Get down on one knee
-lemon Sour yellow fruit
-light Lamp output
-magic Rabbit-from-a-hat trickery
-maple Syrup tree
-melon Cantaloupe, for one
-metal Iron or copper
-money Cash
-mouse Tiny squeaker
-music Concert sound
-night After sunset
-north Compass heading above east
-ocean Vast body of water
-olive Small green fruit with a pit
-onion Tearful chopping task
-opera Sung drama
-orbit Planet’s path
-paint Wall coating
-paper Printer supply
-party Celebration
-peach Fuzzy fruit
-pearl Oyster treasure
+imply Hint
+inch Worm’s way of moving
+index Book’s back
+info Facts, or the “I” in FYI
+ink Squid’s escape cloud
+inn Where Mary and Joseph found no room
+inner ___ tube, for floating down a river
+input Data you feed a computer
+into “Down ___ the rabbit hole”
+ion Atom that has lost its balance?
+iota Smallest Greek letter, or a bit
+iris Rainbow goddess, or a flower
+iron Golf club, or a Man of Marvel
+isle Man or Wight, for instance
+issue Subscribers get one monthly
+itch Something you can’t help but scratch
+item Single entry on a to-do list
+its Pronoun with no apostrophe, unlike “it’s”
+ivory Elephant’s tusk material
+ivy Clinging plant on old brick walls
+jack Poker face card, or flat-tire fixer
+jade Chinese carving stone
+jail Monopoly square for the unlucky
+jam Traffic trouble, or a toast topper
+jar Lightning bug’s bedroom
+jaw Hinge for chewing
+jazz Louis Armstrong’s home turf
+jeep Off-road Wrangler maker
+jelly Wobbly dessert, or a doughnut filling
+jet Plane that breaks the sound barrier
+jewel Crown’s sparkling bit
+jinx Black cat’s supposed curse
+jive Talk nonsense, or a lively dance
+job Biblical man of patience
+jog Easy way to burn calories outdoors
+join Become a member
+joke Knock-knock, for one
+joker Wild card in a deck
+jolt Sudden electric surprise
+joy Emotion in an Inside Out lead
+jug Lemonade holder with a handle
+juice Pulp-free OJ
+jumbo Extra large, like some shrimp
+jump Rope-skipping move
+junk Chinese sailing ship
+jury Panel hearing a trial
+just Merely, or fair
+kale Smoothie green of the 2010s
+kayak Paddler’s one-person craft
+keel Boat’s bottom beam
+keen Eager, or sharp
+keep Castle’s strongest tower
+kelp Giant ocean forest
+key Piano part, or a lock opener
+kick Soccer move
+kiln Potter’s oven
+kilt Plaid wraparound in the Highlands
+kind Type, or considerate
+king Chess piece you must protect
+kink Twist in a garden hose
+kiss Hershey’s foil-wrapped drop
+kit Young fox, or a model plane box
+kite Franklin flew one in a storm
+kiwi Fuzzy green fruit
+knack Natural flair
+knee Joint that bends forward-to-back
+kneel Get down on one leg to propose
+knife Cutlery with a blade
+knit Do what needles do
+knob Doorknob part
+knock Rap at the door
+knot Boy Scout’s tie project
+know Be certain, as in “I ___ it!”
+lab White-coat workplace
+label Tag on a sweater, or a record company
+labor ___ Day, September holiday
+lace Shoe string, or delicate doily fabric
+lack Not have enough
+lady Fair ___, musical heroine
+lag Delay in an online game
+lair Villain’s hideout
+lake Superior or Erie
+lamb Mary’s little pet
+lame Weak, as an excuse
+lamp Genie’s home
+lance Jousting pole
+land Where the buffalo roam, say
+lane Bowling alley strip
+lap Racetrack circuit
+lard Pie crust fat
+large Supersize
+lark Early riser, or a prank
+laser Cat’s red-dot nemesis
+lash Eye fringe, or a whip crack
+last Final, or to endure
+late Not on time, or deceased
+later See you ___
+laugh Sound of “ha ha”
+lava Magma that has surfaced
+law Newton’s, say
+lawn Weekend mower target
+lay Hen’s daily task
+layer Part of a cake or an onion
+lazy Like a sloth on a Sunday
+lead Be first, or pencil center
+leaf Maple’s green blade
+leak Slow drip from a pipe
+lean Tilt, like Pisa’s tower
+leap Year with an extra February day
+learn Study up
+lease Apartment contract
+least Opposite of most
+leave Take off, as a train does
+leek Soup veggie, Wales’s emblem
+left Opposite of right
+leg Table’s support
+legal Above board
+lei Hawaiian welcome necklace
+lemon Sour fruit, or a faulty car
+lend Let someone borrow
+lens Camera’s glass eye
+less Fewer, in a way
+let Tennis serve do-over
+level Even, like a carpenter’s tool bubble
+lever Archimedes’ moving aid
+liar Pinocchio, for one
+lice Scalp pests
+lick Ice cream cone action
+lid Pot’s hat
+lie Fib
+lieu In ___ of
+life Board game of careers and a small spinner
+lift Raise, or a British elevator
+light Not heavy
+like Thumbs-up on social media
+lily Pad-dwelling bloom
+limb Branch, or an arm or leg
+lime Margarita garnish
+limit Speed ___
+limp Wilted, like old lettuce
+line Queue, or the thing a fisher casts
+linen Tablecloth fabric
+link Chain piece, or a clickable web address
+lint Dryer trap catch
+lion Mane attraction
+lip Cup rim
+lisp Quirk that turns “yes” into “yeth”
+list Grocery note
+lit Illuminated
+live Reside, or not recorded
+liver Organ that filters blood
+llama Spitting Andean pack animal
+load Washer cycle
+loaf Bread unit
+loan Bank lending
+lobby Hotel check-in area
+lobe Earring’s spot
+local Neighborhood resident
+lock Canal chamber, or a curl of hair
+lodge Cabin by the slopes
+loft Hit a golf ball high
+log Captain’s record
+logic Spock’s forte
+logo Nike swoosh, for one
+loin Pork cut near the hip
+lone ___ Ranger
+long ___ Island Iced Tea
+look Glance, or a runway ensemble
+loom Weaver’s frame, or what trouble may do
+loon Bird on Canada’s dollar coin
+loop Out of the ___ (uninformed)
+loose Not tight
+loot Pirate’s haul
+lord ___ of the Rings
+lore Stories passed down through generations
+lose Misplace, as keys
+loss What an L means in a team’s record
+lost Castaway TV drama with a smoke monster
+lot Parking space
+loud Like the front row at a rock show
+love Zero, in tennis
+lover Romeo, for Juliet
+low Cow’s sound
+lower Reduce
+loyal Faithful
+luau Hawaiian feast with a roast pig
+luck Four-leaf clover’s promise
+lucky Four-leaf clover owner
+luge Feet-first Olympic sled sport
+lull Quiet before the storm
+lump Tea order: one ___ or two?
+lunar Moon-related
+lunch Midday meal
+lung Iron ___ of the polio era
+lure Angler’s enticement
+lurk Hang around menacingly
+lush Verdant, like a rainforest
+lute Renaissance strummer
+lynx Bobcat’s tuft-eared cousin
+lyre Apollo’s instrument
+mad Tea party host’s state of mind
+magic Wand’s claim to fame
+maid ___ Marian
+mail Knight’s armor of linked rings
+main Spanish ___ (old pirate waters)
+major Army rank
+make Car brand, as opposed to model
+maker Producer
+male Like a stag or a ram
+mall Anchor store’s setting
+malt Diner shake thickener
+man Adam, e.g
+mane Lion’s crowning glory
+many Not a few
+map Treasure hunter’s guide
+maple Syrup source
+march Month with ides
+mare Foal’s mother
+mark Former German currency
+mash Korean War sitcom with asterisks
+mask Zorro accessory
+mass Physics quantity measured in kilograms
+mast Crow’s nest support
+mat Yoga ___
+match Fire starter
+mate Chess finale, briefly
+math Subject with a lot of problems?
+maul Attack like a grizzly
+may Month after April
+mayo BLT spread, briefly
+mayor City hall leader
+maze Puzzle with dead ends
+meal Breakfast, for one
+mean Average, or unkind
+meat Core of an argument
+medal Olympian’s neck candy?
+media Fourth estate, collectively
+meek Said to inherit the earth
+meet Where sprinters gather, or to greet
+meld Blend, like two bands into one sound
+melon Honeydew, for one
+melt What a snowman does in April
+meme Joke that goes viral, like grumpy cat
+memo Office note that says “per my last…”
+mend Fix a sock hole
+menu It’s got appetizers on page one
+meow Kitten’s attention-getting word
+mercy Cry “uncle” to get this
+merge Zipper-style traffic move
+merit Worthy quality, or a kind of badge
+mesa Flat-topped Arizona landmark
+mess Kid’s room, usually
+met Opera house in New York, with “the”
+metal Heavy ___ band
+meter Poet’s beat counter
+might ___ makes right
+mild Opposite of extra-hot sauce
+mile Marathon’s 26th-plus unit
+milk Bovine’s contribution to cereal
+mill Where grain meets stone
+mime Street performer who never speaks
+mind Never ___ the weather
+mine Pirate’s “not yours,” or a dig site
+mini Cooper’s small cousin, or a golf style
+mink Luxury coat provider
+minor Key that sounds sad
+mint Julep herb
+miss Whiff at the plate
+mist Morning shroud over a lake
+mite Tiny pest on a dust bunny
+mitt Baseball catcher’s big glove
+mix Blend, or a party playlist
+mixer Stand ___ for dough-kneading
+moan Sound of a long Monday
+moat Drawbridge’s water
+mob Pitchforks-and-torches crowd
+mock Make fun of, or a practice test
+mode Dark ___ on your phone
+model Scale replica, or catwalk star
+mold Fungus on old bread
+mole Burrower that wrecks lawns
+molt Snake’s skin-shedding act
+mom Sunday’s honoree in May
+money Dough, bread or cheddar
+monk Brother in a monastery
+mono Record format before stereo
+month February is the shortest
+moo Dairy farm’s loudest greeting
+mood Feeling, like “not in the ___”
+moon Neil’s footprint-holder
+moor Heathcliff’s windswept home
+moot Like a debate with no point
+mop Janitor’s tool
+mope Be a gloomy gus
+moral Fable’s takeaway
+more Oliver wanted some, politely
+mosh Concert pit activity
+moss Rolling stone skips it
+most Superlative of many
+moth Wool-sweater menace
+motor Car’s power source
+mount Climb on a horse
+mouse Computer clicker
+mouth Where a river meets the sea
+move Chess player’s turn
+movie Popcorn’s companion
+mow Do the lawn
+much Not ___ of a cook
+muck Stable cleaner’s shoveling
+mud Pie ingredient for toddlers
+mug Coffee holder, or face in a photo
+mule Hybrid of a horse and donkey
+mull Think over, or spice cider
+muse Artist’s inspiration
+mush Sled-dog command
+music Beethoven’s output
+musk Aftershave scent
+must Absolute requirement
+mute Button for silent TV
+mutt Heinz 57 dog
+myna Parrot-like talker from Asia
+myth Greek tale, like Icarus
+naan Indian flatbread
+nab Snatch up
+nag Pester, or old horse
+nail Carpenter’s hammer partner
+naive Born yesterday, so to speak
+name Tag word at a party
+nap Toddler’s afternoon reset
+nape Hairline’s neighbor
+naval Like Annapolis’s academy
+navy Blue shade, or fleet
+near Close at hand
+neat Tidy, or with no ice
+neck Giraffe’s long feature
+need Wants’ stricter cousin
+neon Glowing sign gas
+nerd Bookworm, in slang
+nerve Gall, or what the dentist finds
+nest Twig-built home
+net Tennis court divider
+nets Brooklyn basketballers
+never Not even once
+new Fresh off the shelf
+newly Just freshly
+news Report on the evening show
+newt Salamander cousin
+next Please, ___ customer
+nib Fountain pen’s tip
+nice Riviera city, pronounced “niece”
+nick Prison, in British slang, or a small cut
+night Hour when owls clock in
+nip ___ and tuck
+noble Kind of gas that won’t react
+nod Bobblehead’s only move
+node Lymph ___, or a point on a graph
+noise What a toddler with a drum makes
+none Number of cookies left after the party
+nook Cozy corner for a book and a blanket
+noon Twelve on the dot, with “high”
+nor Neither’s partner in a pair
+norm Barstool regular at Cheers
+north Where Polaris points
+nose Rudolph’s glowing feature
+nosh Bite between meals
+nosy Always peeking over the fence
+not Tiny word that flips “yes” to “no”
+note Middle C, for one
+noun “Dog” or “London,” for instance
+nova Star that briefly outshines its pals
+novel Fresh, or a thick paperback
+now Not then
+null Like a vote that doesn’t count
+numb Dentist’s goal for your gums
+nurse Florence Nightingale’s calling
+nut Squirrel’s buried treasure
+nuts Mixed ___ in a party bowl
+oak Acorn’s mighty parent
+oar Crew’s stroke-maker
+oat Quaker’s grain
+oath Raise your right hand and swear it
+oats Horse’s feed bag filler
+obey Fido’s “sit” response
+oboe Orchestra’s tuning-note provider
+ocean Where Magellan sailed the Pacific
+odd Like 7, but not 8
+odds ___ and ends
+ode Keats penned one to a nightingale
+odor Something that makes you hold your nose
+off Switch position in a dark room
+offer “You can’t refuse” deal
+often How ___ do you floss?
+ogle Look at too long and rudely
+ogre Shrek’s species
+ohm Georg Simon, who has a unit named for him
+oil Dipstick’s dip
+oily Like a slippery sardine
+oink Pig’s only word
+okay Thumb-and-finger circle sign
+okra Gumbo’s green pod
+old Like the hills, in a saying
+olive Pimiento’s stuffed host
+omen Sign of things to come
+omit Cut from the guest list
+once ___ in a blue moon
+one Number in “___ for the money”
+onion Layered veggie that makes chefs weep
+only ___ child, no siblings
+onto Latching ___ an idea
+onyx Black stone in rings
+oops Butterfingers’ cry
+ooze Slime’s slow move
+opal Iridescent October gem
+open Not shut, as a door or a mind
+opera Where sopranos belt out arias
+opt Make a choice
+opus Magnum ___
+oral Spoken, as a quiz
+orb Scepter’s globe partner
+orbit Elliptical path, as Earth’s
+order Sit, stay or this in a restaurant
+ore Miner’s raw find
+orzo Tiny pasta that fakes being rice
+other The ___ woman
+otter Floats on its back to crack clams
+ouch Stubbed-toe shout
+our Pronoun in “___ Town”
+ours Belonging to me and you
+oust Throw out of power
+out Third strike’s result
+outer ___ space
+oval Egg’s outline
+oven Preheated appliance at 350
+over Done with, as a game
+ovum Female gamete
+owe IOU’s meaning
+owl Hogwarts mail carrier
+own ___ goal, in soccer
+owner Pet’s keeper
+oxen Yoked plow pullers
+pace Tortoise’s slow one
+pack Wolves’ gang, or something to hike with
+pact Faustian bargain
+pad Launch ___ at Cape Canaveral
+page Turn it for a plot twist
+pail Jill’s water carrier
+pale Beyond the ___
+pall Cloud of gloom, or what a casket has
+palm Lifeline reader’s focus
+pan Peter, who never grew up
+panda Giant that eats bamboo
+pane Glazier’s glass piece
+panel Control ___, with buttons and dials
+pang Hunger ___ before lunch
+papa Hemingway’s nickname
+paper Beats rock, loses to scissors
+par Golfer’s even score
+pare Peel down
+park Central ___ in New York
+part Middle of a hairstyle
+party Confetti’s occasion
+pass Skip a turn, or a mountain gap
+past Yesterday and before
+pasta Boiled Italian staple
+pat Gentle dog reward
+patch Pirate’s eye cover
+path Hiking trail
+pause Hit this on the remote to grab a snack
+pave Lay asphalt
+paw Cat’s cushion
+pawn Chess piece that can promote
+pay Worker’s due
+pea Princess’s mattress nuisance
+peace Olive branch’s message
+peach Georgia’s fuzzy fruit
+peak Everest’s claim to fame
+peal Church bell’s boom
+pear Bosc or Anjou
+pearl Grain of sand’s glow-up
+peat Bog fuel cut in bricks
+peck Quarter of a bushel
+pedal Piano’s sustain provider
+peek Hide-and-seek no-no
+peel Zest source, or a ringing of bells
+peep Chick’s sound, or Bo’s lost sheep
+peer Member of the House of Lords
+peg Cribbage scorer
+pelt Rain hard, or a trapper’s prize
+pen Where a writer’s ink or a pig is kept
+penny Copper-colored coin, once big on Lincoln
+pep ___ talk
+perch Roost, or a fish in a fry basket
+perk Brighten up, as coffee might
+perm Wave that lasts for months?
+peso Currency south of the border
+pest Garden gnawer, or a little brother
+pet Stroke, as a cat
+pew Seat with no armrests, in church
+phase Stage the moon goes through
+phew Sound of narrowly dodging trouble
+phone Thing people check 100 times a day
+photo Frame-worthy snapshot
 piano Instrument with 88 keys
-pilot Plane operator
-pizza Food cut into slices
-plane Aircraft
-plate Dinner dish
-point Pencil tip
-power Energy supply
-press Push down
-prize Contest reward
-queen Royal chess piece
-quiet Silent
-radio Broadcast receiver
-river Flowing waterway
-roast Cook in an oven
-robot Programmable helper
-round Circular
-salad Bowl of greens
-scale Weighing device
-scarf Neck warmer
-score Game tally
-shape Circle or square
-shirt Top with sleeves
-shore Beach edge
-skate Glide on ice
-sleep Get some rest
-smile Happy expression
-snake Legless reptile
-solar Related to the sun
-sound What you hear
-south North’s opposite
-space Astronaut’s destination
-spice Cinnamon or cumin
-spoon Soup utensil
-stage Actor’s platform
-stair Single step
-stone Small rock
-store Shop
-storm Thunder and lightning
-sugar Sweet crystals
-sweet Candy-like
-table Dining furniture
-tiger Striped big cat
-toast Browned bread
-tower Tall structure
-train Rail transport
-treat Special snack
-under Below
-water What fills a pool
-whale Giant ocean mammal
-wheel Round car part
-white Snow color
-world The globe
-write Put pen to paper
-zebra Striped equine
-ads Sales pitches
-aft Toward the stern
-aha Sound of discovery
-alb White robe
-amp Guitar booster
-any Whichever
-apt Fitting
-ark Flood shelter
-bad Opposite of good
-bam Comic impact sound
-bib Lobster dinner accessory
-bob Move up and down
-bro Brother, casually
-bye Farewell
-cam Rotating machine part
-cob Corn core
-con Opposite of pro
-coy Playfully shy
-cue Pool stick
-dad Father
-doe Female deer
-don Put on
-dye Hair coloring
-ebb Recede, as a tide
-emu Australian bird
-eon Very long time
-err Make a mistake
-etc And so on, briefly
-fad Short-lived craze
-fir Evergreen tree
-flu Seasonal virus
-foe Enemy
-fro To and ___
-fry Cook in hot oil
-gab Chat away
-gag Practical joke
-gal Woman, informally
-gee Golly
-gnu African antelope
-goo Sticky mess
-gym Workout spot
-hew Chop with an axe
-hey Attention getter
-his Belonging to him
-hoe Garden tool
-hue Color shade
-hum Sing without words
-ill Feeling unwell
-ilk Kind or sort
-ivy Climbing vine
-jog Slow run
-jug Milk container
-ken Range of knowledge
-kip Short nap in Britain
-lei Flower necklace
-lop Cut off a branch
-lye Soap ingredient
-maa Bleat from a goat
-mag Glossy publication, briefly
-maw Wide-open mouth
-mom Mother
-moo Cow sound
-mop Floor cleaner
-mow Trim the lawn
-nab Catch in the act
-nag Keep pestering
-nay No vote
-nib Pen point
-nip Tiny bite
-nun Convent resident
-ode Poem of praise
-ohm Unit of resistance
-orb Sphere
-owe Be in debt
-pal Friend
-par Golf target
-peg Tent anchor
-pep Energy
-per For each
-pew Church bench
-pip Dot on a die
-ply Layer of plywood
-pod Pea holder
-pro Expert
-pry Lever open
-pup Young dog
-quo Status ___
-rap Rhythmic verse
-ref Game official, briefly
-rep Sales agent, briefly
-rig Truck or drilling platform
+pick Choose, or a bone to ___
+pie Slice of Pi Day
+piece Chess pawn or a jigsaw bit
+pier Dock for strolling anglers
+pig Wilbur in Charlotte’s Web
+pike Medieval spear, or a toll road
+pile Heap, or a rug’s soft surface
+pill Aspirin form
+pilot First episode of a series
+pin Wrestler’s winning move
+pinch Gentle nip, or a little salt
+pine Ache with longing, like a lovesick tree?
+ping Sound of a text message
+pink Color of a flamingo’s diet
+pint Beer glass or a milk carton size
+pit Orchestra’s sunken home
+pita Falafel’s flatbread wrapper
+pitch Tar’s sticky cousin, or a sales ___
+pith Bitter white of a lemon
+pity Take ___ on me
+pizza Slice of life, with pepperoni?
+place Spot in line, or what a silver medal earns
+plain Great ___ of the Midwest
+plan Itinerary, or a scheme for the weekend
+plane Carpenter’s smoothing tool
+plant Seedling, or a spy placed in a crowd
+plate Dinner dish, or armor layer
+play Shakespeare’s output
+plaza Square with fountains
+plea Courtroom request for mercy
+plead Argue before a judge
+plop Cartoon sound of a falling cow pie
+plot Villain’s scheme
+plow Farmer’s furrow maker
+ploy Sly maneuver
+pluck Grit, or a banjo string snatch
+plug Sink stopper, or shameless promo
+plum Purple fruit, or a juicy job
+plumb Line that checks a wall’s straightness
+plume Smoke column
+plus Bonus, or the sign on a first-aid kit
+plush Teddy bear’s texture
+pod Whale family
+poem Ode, for one
+poet Shakespeare, by trade
+point Compass direction
+poke Jab, or a pig in a ___
+polar Like a bear’s home
+pole North or South
+poll Voter’s survey
+pomp Fanfare and ceremony
+pond Lily pad’s lake
+pony Pint-sized ride
+pool Place for a cannonball
+poor Lacking, like a shopper after rent
+pop Dad, or a balloon’s last words
+porch Rocking chair’s home
+pore Study intently, with “over”
+pork Pig meat
+port Harbor town
+pose Strike a ___
+posh Upper-crust
+post Mailman’s concern
+pot Poker kitty
+pound Dog’s shelter, or a hammer’s action
+pour Cats and dogs, in a rainy idiom
+pout Kid’s lower-lip display
+power Outage’s opposite
+press Reporters, collectively
+prey Hawk’s quarry
+price Tag number
+pride Lion group, or a sin of Lucifer
+prim Strait-laced
+prime Peak, or a number divisible only by itself
+print Newspaper’s ink
+prior Earlier
+prize Trophy
+pro Opposite of con
+prod Poke, as a lazy cow
+prof Campus lecturer
+prom Dress-up night in a gym
+proof Evidence, or rising bread dough’s step
+prop Stage’s fake sword
+proud Pleased as punch
+prove Demonstrate in geometry class
+prow Viking ship’s figurehead spot
+pry Nosy parker’s act
+psst Whisper to get a friend’s attention
+puck Slapshot object
+puff Cream ___ pastry
+pull Tug, or a magnet’s attraction
+pulp Orange juice’s bits
+pulse Heartbeat you can feel
+puma Mountain lion
+pump Gas station fixture
+punch Fruit-drink bowl filler
+punk Rock subgenre with safety pins
+punt Kick before the ball hits the ground
+puny Sadly small
+pup Young seal or dog
+pupa Chrysalis stage
+pupil Black dot in the eye
+puppy Fetch-learning young dog
+pure Not a drop of anything else
+purr Cat’s motor
+push Pram-moving verb
+putt Gentle golf stroke
+pyre Viking send-off fire
+quad Four-wheeler, or college courtyard
+quay Harbor landing that sounds like “key”
+queen Hive’s ruler
+quest Knight’s long mission
+quick Speedy
+quiet Hush, as in a library
+quilt Grandma’s stitched bed cover
+quip One-liner
+quirk Charming oddity
+quit Throw in the towel
+quiz Pop ___
+quote Cite exactly
+race Run for office, or the 100-meter dash
+rack Pool-table triangle, or lamb ___
+radar Weather map’s eye
+radio AM/FM device
+raft Rubber river vessel
+rag Cleaning cloth
+rage Fury, or the ___ against the machine
+raid Police sweep, or a video game’s boss fight
+rail Train’s steel track, or a bird
+rain Pitter-patter source
+raise Boost a salary, or bet more
+rake Leaf gatherer with tines
+rally Tennis back-and-forth
+ram Aries, or a battering device
+ramp Wheelchair-friendly slope
+ranch Veggie dip, or a cowboy’s spread
+range Stovetop, or where buffalo roam
+rank General, for one
+rant Long angry speech
+rap Tap on the door, or a music style
+rapid Swift
+rapt Totally absorbed
+rare Steak’s underdone option
+rash Itchy skin trouble
+rasp Harsh scratchy voice
+rat Subway scurrier
+rate Score on a scale of one to ten
+ratio 3:1, for example
+rave Glowing review, or all-night dance
+raw Not yet cooked
+ray Manta’s kin, or a sunbeam
+reach Grasp for the cookie jar
+react Do something in response
+read Pore over a book
+ready Set, ___, go
+real Not fake
+realm Kingdom
+ream Paper stack of 500
+reap What you sow
+rear Back end
+rebel Fighter against the Empire
+red Cardinal’s color
+redo Do over
+reed Clarinet’s vibrating strip
+reef Coral city
+reek Stink
+reel Fishing line spool
+ref Whistle-wielding official
+refer Mention, or send to a specialist
+rein Horse controller
+relax Take it easy
+rely Depend
+rent Landlord’s monthly demand
+rep Sales agent
+reply RSVP, for one
+rest Break from work, or the part left over
+rib Tease, or a barbecue cut
+rice Wedding shower
+rich Wealthy
+rid Clear of pests
+ride Carnival thrill
+rider Passenger on a bike’s back seat
+ridge Mountain’s top line
+riff Guitar phrase repeated
+rift Valley in East Africa
+rig Truck, or an oil platform
+right Correct, or not left
+rigid Unbending
+rile Get under one’s skin
+rim Basketball hoop’s metal circle
+rind Orange peel, or a bacon edge
+ring Wedding band, or a boxer’s arena
+rink Zamboni’s workplace
+riot Hilarious person, or a street melee
+rip Torn seam
+ripe Perfect for picking
+rise Bread dough’s job
+risk Dicey board game of world conquest
+rite Ceremonial act
+river Mississippi, for one
+road Where the rubber meets it
+roam Wander
+roar Lion’s cry
+roast Barbecue dinner, or comedy skewering
+robe Spa wear
+robin Harbinger of spring
+robot R2-D2, for one
+rock Stone, or sway back and forth
+rocky Boxer in a famous film series
+rod Fisherman’s tool
 roe Fish eggs
-rut Wheel groove
-rye Deli bread
-sag Droop
-sap Tree fluid
-sin Moral wrong
-ski Snow runner
-sly Crafty
-sod Lawn roll
-sow Plant seeds
-spa Relaxation retreat
-spy Secret agent
-sub Sandwich on a long roll
-sum Total
-sup Dine
-tar Road coating
-tat Cheap trinkets
-tax Government levy
-tee Golf peg
-the Definite article
-thy Your, in old verse
-tic Nervous twitch
-too Also
-tow Pull behind
-urn Vase with a lid
-via By way of
-vow Solemn promise
-wad Small bundle
-wag Tail motion
-wee Very small
-wig False hair
-woo Seek to charm
-wow Expression of amazement
-yam Orange tuber
-yak Shaggy ox
-yap High-pitched bark
-yaw Turn sideways
-yen Japanese currency
-yew Evergreen with red berries
-yin Yang’s partner
-zap Hit with a laser
-zen State of calm
-zoo Animal park
+role Part for an actor
+roll Drum ___ before a big reveal
+romp Puppy playtime on the lawn
+roof Cat on a hot tin ___
+rook Corvid cousin of the crow
+room Elbow ___ is what a crowd lacks
+root Tooth’s anchor, or a carrot, say
+rope Tug-of-war’s one prop
+rose Dough did this in a warm spot
+rosy Like some optimists’ outlook
+rot Fate of forgotten fruit
+rote Learned by ___, like times tables
+rough Like a diamond before cutting
+round Pub order for the whole table
+rout What a 40-3 final score is
+route Mail carrier’s daily loop
+roux Gumbo thickener
+rove Where the buffalo ___ in a song
+row ___, ___, ___ your boat
+royal Like the best flush in poker
+rub “Aye, there’s the ___,” per Hamlet
+ruby Dorothy’s slipper gem
+rude ___ awakening, in a cliché
+ruff Elizabeth I’s frilly neckwear
+rug Where dirt gets swept, in idiom
+rugby Sport of the All Blacks
+ruin What the Colosseum is, today
+rule ___ of thumb
+ruler Foot-long tool, or a king
+rump Steak cut from the hindquarters
+run Hosiery flaw, or a marathon task
+rune Letter in the Futhark alphabet
+rung Doorbell did this
+runt Smallest piglet in a litter
+rural Like Old MacDonald’s address
+ruse Trojan horse, essentially
+rush ___ hour traffic
+rust Old bike chain’s orange coat
+rut Stuck in a ___
+rye Catcher in the ___
+sack Santa’s toy carrier
+sad Like a trombone’s wah-wah
+safe Umpire’s call at second
+sag What old mattresses do
+saga Skywalker ___
+sage Wise elder, or a gray-green herb
+sail Windjammer’s canvas
+sake For goodness’ ___
+salad Cobb or Waldorf
+sale Red-tag event at the mall
+salt Take with a grain of ___
+same ___ time next year
+sand Castle building material
+sane In one’s right mind
+sari Graceful six-yard garment
+sash Miss America’s diagonal accessory
+sass Lip from a teen
+sate Feed until full
+sauce Tartar, for fish sticks
+save Hit Ctrl+S
+saw Old adage, or a carpenter’s tool
+say Have a ___ in the matter
+scab Cut’s crusty cover
+scale Fish, or a Do-Re-Mi ladder
+scam Too-good-to-be-true offer, often
+scan Barcode reader’s job
+scar Mufasa’s brother
+scarf Gobble, or a neckwarmer
+scat Jazz singing with nonsense syllables
+scene Subdivision of an act
+scent Bloodhound’s guide
+scoop Exclusive for a reporter
+score Four ___ and seven years ago
+scout Baseball’s talent hunter in the stands
+screw Driver’s partner in a toolbox
+scum Green layer on a stagnant pond
+sea Red, Dead or Black body
+seal “Kiss from a Rose” singer
+seam Pants split along this
+sear Give a steak its crust
+seat Window or aisle, on a plane
+see “I ___ what you did there”
+seed Sunflower’s kernel
+seek Ask, ___, knock
+seem Things aren’t always what they ___
+seep Groundwater’s sneaky move
+seer Nostradamus, e.g
+seize “___ the day”
+self Who you are, deep down
+sell Lemonade stand goal
+semi Prefix before final or circle
+send Last button pressed on an email
+sense Make ___ of it
+serf Medieval peasant bound to land
+serve Wait on tables, or open a point
+set Ready, ___, go
+seven Snow White’s dwarf count
+sew Thread-and-needle job
+shade Oak’s cool gift
+shake Maracas do it
+sham Pillowcase’s fancy cousin, or a fake
+shape Clay on a wheel gets it
+share Stock unit, or what toddlers learn
+shark Jaws star, or a pool hustler
+sharp Like a pencil tip, or a dapper dresser
+she H. Rider Haggard novel title
+shed Dog’s springtime chore
+sheep Counted by insomniacs
+sheet Ghost costume’s main material
+shelf Elf on the ___
+shell Beach find, or a gas station name
+shift Capital-letter key, or a work stint
+shin Place to bang on a coffee table
+shine Let your light ___
+ship Mayflower, for one
+shirt Polo, for one
+shock Absorber on a bumpy car ride
+shoe Drop the other ___
+shop ___ till you drop
+shore Jersey ___
+short Like Napoleon, in legend
+shot Photographer’s frame, or a flu jab
+shout Twist and ___
+show ___ and tell
+shrug Shoulder lift meaning “beats me”
+shun Treat as an outcast
+shut Get some ___-eye
+shy A buck ___ of a fiver
+sick ___ day, work excuse
+side Heads or tails
+sift Strain through a sieve
+sigh Wistful breath
+sight Landmark to a tourist, or vision
+sign Zodiac symbol, or write one’s autograph
+silk Smooth as ___
+sill Cat’s windowside perch
+silly ___ goose
+silo Missile launch site, or farm storage
+silt Nile’s delta deposit
+since Because, in a clause
+sine ___ qua non
+sing Perform in the shower
+sink Everything but the kitchen ___
+sip Tea-taster’s measure
+sir To ___, With Love
+sit Obedience class’s first command
+site Web address’s destination
+six Die’s highest face
+size Tag’s small, medium or large
+skate Fish related to the ray, or rink gear
+skew Make a poll’s data lopsided
+ski Alpine race gear
+skid Tire’s wet-road slide
+skill What practice sharpens
+skim Fat-free milk type, or read quickly
+skin Snake’s molted covering
+skip Stone’s move across a lake
+skirt Kilt’s lookalike
+skit Campfire comedy bit
+skull Yorick’s remains in Hamlet
+sky ___ is the limit
+slab Thick piece of marble
+slam Poetry ___ with snapping fingers
+slap Palm to cheek, or a bass technique
+slat Bed’s wooden support
+slaw Cole ___
+sled Runner-equipped hill ride
+sleep Insomniac’s wish
+slew A ___ of options
+slice Golfer’s curving mishap, or pizza serving
+slide PowerPoint page, or a base steal
+slim ___ Jim, jerky brand
+slip Pink ___, dreaded notice
+slit Mail drop opening
+slob Unkempt roommate
+slog Tough going, as a long uphill grind
+slop Pig’s dinner
+slope Algebra’s rise over run
+slot Mail ___ in a door
+slow Like molasses in January
+slug Hit hard, or a snail-like garden pest
+slum Rough it, as “___ it”
+slur Musical marking over notes
+sly Like a fox
+small Coffee size below medium
+smart Sting, as a paper cut does
+smell Something fishy has it
+smile Say cheese to get one
+smog Smoke-and-fog portmanteau
+smoke Where there’s ___, there’s fire
+smug Like the cat that got the canary
+snack Trail mix, for example
+snag Hitch, or grab a bargain
+snail ___ mail, slow postal system
+snake Plumber’s drain tool, or a viper
+snap Fastener on a baby’s onesie
+snip Small cut, as with shears
+snob Nose-in-the-air type
+snow Jon of Westeros
+snub Short, upturned, as a nose
+snug Like a bug in a rug
+soak Overnight job for dried beans
+soap Bubble source in the tub
+soar Prices do this in a bubble
+sock Foot cozy that vanishes in the dryer
+sod Layer of grass and roots
+soda Baking ___ (volcano-project powder)
+sofa Couch potato’s throne
+soft ___ spot, a weakness
+soil Earthworm’s neighborhood
+solar ___ system, our cosmic address
+sole Shoe bottom, or a flounder cousin
+solid Ice, among its states
+solo Lone-wolf performance
+solve Detective’s goal
+some ___ like it hot
+song Ballad, for one
+sonic Hedgehog of video games
+soon Coming ___ to theaters
+soot Chimney sweep’s coating
+sore Like muscles after leg day
+sort ___ of, kind of
+soul Motown’s music style
+sound Safe and ___
+soup Alphabet ___, a bowl of letters
+sour ___ grapes, in a fable
+south Pole opposite the north
+sow Reap what you ___
+spa Bath-and-facial resort
+space Gap, or the final frontier
+spam Inbox junk, or canned meat
+span Golden Gate’s stretch
+spar Ship’s mast or boom
+spare Trunk tire, or bowler’s clean second ball
+spark Flint’s creation
+spat Tiff, or an old-fashioned shoe cover
+speak Dog command that earns a bark
+speed “Need for ___” racing series
+spell Wizard’s casting, or a stretch of time
+spend Burn through cash
+spew Gush out, like lava
+spice Variety is the ___ of life
+spike Punk hairdo, or a sudden chart jump
+spill Blab secrets, or tip over a glass
+spin Bike class’s kind, or a top’s move
+spine Part of a book that faces the room
+spit Rotisserie rod, or what a llama does
+spoon Dish’s elopement partner, in a rhyme
+sport Wear proudly, as a new mustache
+spot Leopard feature it can’t change
+spray Hairdresser’s can contents
+spry Lively for one’s age
+spud Mr. Potato Head, essentially
+spur Cowboy’s jingling heel attachment
+spy Bond, for one
+squad Cheerleaders or SWAT, say
+stack Hay, as a farmer might
+staff Wizard’s stick, or the whole office
+stag Antlered buck, or a party sans dates
+stage Where Shakespeare’s “all the world” is
+stair Creaky part of a haunted house
+stamp Collector’s perforated treasure
+stand Gather ’round the lemonade ___
+star Twinkle, twinkle, little ___
+stare Rude look from a toddler
+start Get the ball rolling
+state Say it plainly
+stay Sit, ___, good dog
+steak Rare, medium or well-done cut
+steam Locomotive’s old power source
+steel Man of ___, Superman’s nickname
+steep Soak tea leaves
+steer Ox, or what a helmsman does
+stem Cherry’s little handle
+step Dance move, or half of a flight
+stew Simmer slowly, as beef might
+stick Pole in a hockey game
+still Quiet as a statue
+stir Do the cocoa’s last job
+stock Broth base or Wall Street share
+stone Rolling ___ gathers no moss
+stop Octagonal sign’s command
+store Stockpile, as a squirrel does nuts
+storm Brewing trouble on the radar
+story Floor of a building, or a tale
+stove Where kettles come to a boil
+stow Tuck a suitcase away
+straw Last thing that broke the camel’s back
+stub Toe’s unlucky collision
+stuck Like a wheel in the mud
+stud Earring type
+study Library activity before finals
+stuff Thanksgiving turkey filler
+stun Knock for a loop
+style Hairdo’s flair
+sub Hoagie, by another name
+such ___ is life
+suds Dishwater froth
+suet Woodpecker’s favorite fat
+sugar Cookie ingredient that’s sweet
+suit Spade or heart
+suite Hotel’s fancy digs
+sulk Pout in the corner
+sum Answer in addition
+sumo Japanese heavyweights’ sport
+sun Daytime light source
+sunny ___ side up
+super Hero’s prefix
+sure Bet on it
+surf Beach Boys’ favorite pastime
+swab Cotton-tipped tester
+swag Free stuff from a convention
+swamp Alligator’s home sweet home
+swan Ugly duckling’s grown-up form
+swap Trade places, or ___ meet
+swarm Bees gathering in a hive
+swat Fly’s worst enemy
+sway Tree’s dance in the breeze
+sweat Brow beads at the gym
+sweet ___ tooth
+swift Taylor of pop
+swig Gulp from a bottle
+swim Paddle in the pool
+swing Playground seat on chains
+sword Knight’s steel
+sync Line up the audio and video
+tab Browser’s page holder
+table Periodic ___ of elements
+tack Thumb ___
+taco Crunchy shell stuffer
+tact Diplomat’s greatest asset
+tag Child’s chase game
+tail Pig’s curly part
+take Director’s “one more” shot
+talc Softest mineral on the Mohs scale
+tale Fairy ___
+talk Pep ___
+tall Giraffe’s height descriptor
+tame Not wild
+tan Sun-kissed shade
+tang Sharp flavor
+tank Fish’s home, or army vehicle
+tap Dancing shoe’s noise
+tar Pits full of fossils
+taro Hawaiian root vegetable
+tarp Rain cover for the campsite
+tart Lemon’s flavor
+task Item on a to-do list
+taste Sense a tongue provides
+taut Stretched like a tightrope
+tax Uncle Sam’s cut
+taxi New York cab
+tea Earl Grey or Darjeeling
+teach Do as a professor
+teak Tropical hardwood for furniture
+teal Duck or turquoise blend
+team Group with no “I” in it
+tear Rip, or what an onion causes
+tend Bar ___ or garden ___
+tent Big top, or a camper’s roof
+term Prison sentence, or a semester
+tern Arctic migrant champion
+test Driver’s ___ includes parallel parking
+text Message that says “brb”
+thank ___ you
+that ___ was then
+the Most common English word
+theme Main idea of a story
+then If this, ___ that
+there “Hello ___!” (Obi-Wan’s greeting)
+they ___ say love is blind
+thick Like pea soup fog
+thin Like ice you shouldn’t skate on
+thing Addams Family’s disembodied hand
+think ___ pink
+third ___ time’s the charm
+thorn Rose’s defense
+three Bears in a famous porridge tale
+throw Heave a ball
+thud Dropped book’s noise
+thumb Opposable digit
+thus Therefore
+tick Itch-causing hitchhiker in tall grass
+tide Moon’s tug on the sea
+tidy Ready for Marie Kondo
+tie Dad’s neckwear, or a draw
+tier Wedding cake layer
+tiff Little spat
+tiger Striped big cat
+tight Like a drum, or a budget
+tile Mahjong piece
+till Farm the soil
+tilt Pinball machine’s “no more!” signal
+time Magazine with a red border
+timer Egg boiler’s alert
+tin Anniversary gift for ten years
+tine Fork prong
+tint Window film shade
+tiny Like Tom Thumb
+tip Waiter’s bonus
+tire Spare in the trunk
+tired Like worn-out jeans
+title Champion’s belt, or a book’s name
+toad Frog’s warty cousin
+toast Bread’s browning, or a wedding speech
+today The first day of the rest of your life
+toe Place to wear a ring, in some cultures
+tofu Vegan’s stand-in for scrambled eggs
+toga Caesar’s party wear
+toil Sweat of the brow
+token Monopoly’s top hat, e.g
+toll Bell’s sound, or bridge fee
+tomb King Tut’s final resting place
+tome Door-stopper of a book
+ton What an elephant’s weight is measured in
+tone Dial ___ on an old phone
+too ___ many cooks spoil the broth
+tool Pawn in someone’s scheme, unfairly
+toot Tugboat’s greeting
+tooth Fairy’s collectible
+top Dreidel, essentially
+topic Thing a debate team is handed
+torch Statue of Liberty’s raised item
+toss Salad action, or a coin’s start
+total Wreck beyond repair, as a car
+tote Bag carried to a farmers’ market
+touch Midas’s golden gift
+tough Like a two-day-old steak
+tour Eras, for one pop star
+tout Racetrack tipster
+tow What a truck does to a parked car
+towel Thing you throw in to quit
+tower Babel’s unfinished project
+town Place painted red on a wild night
+toy Woody or Buzz, in a film
+trace Hint of spice, or follow back
+track Where Olympians run laps
+trade Carpenter’s or plumber’s craft
+trail Where hikers leave only footprints
+train Orient Express, for one
+tram San Francisco cable car cousin
+trap Venus flytrap’s specialty
+trash Raccoon’s dinner source
+tray Ice cube mold
+treat Trick’s Halloween partner
+tree Family ___
+trek Star ___
+trend Viral dance, maybe
+trial Free ___ period for a streaming app
+tribe Group of Israel’s twelve
+trick Magician’s sleeve secret
+trim Barber’s touch-up
+trio Three Stooges, for instance
+trip Vacation, or a stumble over a rug
+troop Girl Scout unit
+trot Gait between walk and canter
+truck Big rig
+true Like a good aim
+truly Yours ___, as a letter closes
+trunk Where a spare tire sleeps
+trust Fall backward into someone’s arms, say
+truth Whole ___ and nothing but
+try Rugby’s five-point score
+tub Rubber duck’s home
+tuba Brass band’s lowest voice
+tube London’s subway
+tuck Nip and ___
+tuft Little hair clump on a cowlick
+tug ___ of war
+tulip Dutch bulb that sparked a mania
+tuna Fish in a Niçoise salad
+tune Hum it, as a song
+turf Astro___ field covering
+turn Your move in a board game
+tusk Walrus’s ivory spike
+tutu Dance of the Sugar Plum Fairy’s skirt
+twice Two times, as a charm is said to be
+twig Nest builder’s basic building block
+twin Bed size smaller than full
+twist Lemon peel garnish, or a plot surprise
+two Smallest prime number
+type Blood ___ (A, B, AB or O)
+typo Teh, for “the”
+ugly Andersen’s ___ Duckling
+ulna Forearm bone on the pinkie side
+uncle Say ___ to concede
+under Feeling ___ the weather
+undo Word processor’s oops button
+union Strikers’ organization, or a marriage
+unity There’s strength in ___
+until Not ___ the fat lady sings
+upon Once ___ a midnight dreary
+upper Gain the ___ hand
+upset Tip over, or a shocking sports result
+urban Like a legend about sewer gators
+urge Egg on, as a crowd does
+urn Coffee server at the church supper
+use Make good ___ of your time
+used Like a car with a previous owner
+user Name on a login
+usual “The ___ Suspects”
+vain Like the Queen asking the mirror
+valid Like an unexpired passport
+value ___-added tax
+van Vincent ___ Gogh
+vane Rooster-topped roof pointer
+vapor Water ___ (humidity’s source)
+vary “Results may ___”
+vase Ming piece worth a fortune, perhaps
+vast Like the Pacific, understatedly
+vault Gymnast’s leap over a horse
+veal Wiener schnitzel’s meat, traditionally
+veer Turn sharply to dodge a pothole
+veil Thing lifted at “you may kiss the bride”
+vein Rich ___ of ore
+vent Let off steam, literally or not
+verb “Run,” “be” or “think”
+very Thank you ___ much
+vest Third piece of a three-piece suit
+vet Screen a candidate carefully
+veto Latin for “I forbid”
+via Latin for “road,” on Italian street signs
+vial Blood draw’s tube
+vibe Good ___s only, says the mug
+vice Prefix for a deputy president
+video Radio star’s nemesis, in a 1979 hit
+view Window’s selling point, in real estate
+vigor Vim and ___
+vile Rotten to the core, as a fiend’s plan
+villa Tuscan getaway with a pool, maybe
+vine Grapes grow on it, Tarzan swings on it
+vino Chianti, informally
+vinyl LP material, or siding
+viola Twelfth Night heroine posing as Cesario
+virus It needs a host to multiply
+visa Card swiped at the till, or stamped abroad
+visit Pay a call on
+vital ___ signs: pulse, temperature, etc
+vivid Like a neon sign at night
+vocal Outspoken, as a critic
+voice What you lose with laryngitis
+void Null and ___
+vole Field mouse’s stubby-tailed cousin
+volt Unit named for an Italian physicist
+vote Say aye or nay in a show of hands
+voter Person in line at the polls
+vow Wedding promise, say
+wade Cross a creek without a bridge, barefoot
+waft Float, as a pleasant scent
+wage Carry on, as a war
+wagon Fall off the ___
+wail Banshee’s cry
+waist Narrow spot on an hourglass figure
+wait Hurry up and ___, as the saying goes
+wake Boat’s trailing ripples, or a vigil
+walk Pass in baseball, or a dog’s outing
+wall Pink Floyd’s “The ___”
+wand Magician’s tip-waving stick
+wane Fade away, like a gibbous moon
+want “Waste not, ___ not”
+ward Hospital wing, or a minor in guardianship
+warm Getting ___: close, in hide-and-seek
+warn Give a heads-up
+warp ___ speed, Mr. Sulu
+wart Folk tale says a toad gives you one
+wary Like a cat near a cucumber
+was Kilroy ___ here
+wash Spin cycle’s goal
+wasp Hornet’s slimmer cousin
+waste Haste makes ___
+watch Apple product on your wrist
+water Fish out of ___
+watt Unit named for a steam engine pioneer
+wave Surfer’s ride, or a silent hello
+wavy Like ruffled chips
+wax Grow, as a moon does
+way Where there’s a will, there’s a ___
+weak Like a link in a chain, proverbially
+wear ___ and tear
+weary Like a long-haul traveler
+weave Basket-maker’s technique
+web World Wide ___
+wedge Sand shot club, or a cheese cut
+weed Dandelion, to a gardener
+week Shark ___ on TV
+weep Blubber in a tearjerker scene
+weigh ___ anchor!
+weird Macbeth’s ___ sisters
+weld Fuse with a torch
+well Oil source, or “fine, thanks”
+west Go ___, young man
+wet Like paint you shouldn’t touch
+whale Jonah’s lodging
+wham George Michael’s early duo
+what “___’s up, Doc?”
+wheat Kansas’s sea of grain
+wheel Hamster’s treadmill
+when “___ pigs fly”
+where “___ in the world is Carmen Sandiego?”
+whey Miss Muffet’s curds partner
+which “___ came first, chicken or egg?”
+while Make hay ___ the sun shines
+whim Spontaneous purchase’s cause
+whip Indiana Jones’s trademark tool
+white Dreaming of a ___ Christmas
+whiz Math ___ at the science fair
+whoa Horse-stopping word
+whole The ___ nine yards
+whom To ___ it may concern
+whose “___ Line Is It Anyway?”
+wick Candle’s thin, burning thread
+wide Open ___ and say ah
+widen Dilate, as pupils do in the dark
+widow Black ___, famous venomous spider
+width Length’s partner in a rectangle’s area
+wife Chaucer’s “___ of Bath”
+wig Judge’s headgear in a London court
+wiki Hawaiian “quick,” and a type of site
+wild Like a card that can be anything
+will Last ___ and testament
+wilt Plant’s wordless cry for water
+wily Like the fox in fables
+win Gold-medal result
+wind Gone with the ___
+windy Chicago’s ___ City
+wing Improvise: “___ it”
+wink Forty ___s
+wipe Windshield blade’s motion
+wire High ___ act
+wiry Like a terrier’s coat
+wise Penny-___ and pound-foolish
+wish What you make before blowing out candles
+wisp Smoke trail’s thin trace
+wit At my ___’s end
+witch Wicked ___ of the West
+with “Do you want fries ___ that?”
+wolf Boy who cried ___
+woman Wonder ___
+won South Korea’s currency
+wood Knock on ___
+woof Weaver’s crosswise thread, or a dog’s say
+wool Pull the ___ over someone’s eyes
+word A picture’s worth a thousand of these
+work All ___ and no play
+world Hello, ___!
+worm Apple’s unwelcome lodger
+worn Threadbare, like old jeans
+worry Don’t ___, be happy
+worse “It could be ___!”
+worth Texas’s Fort ___
+would “___ you rather?”
+woven Like a tapestry
+wow Upside-down “mom”
+wrap That’s a ___, say film crews
+wren Architect Christopher ___ of St Paul’s
+wrist Carpal tunnel’s location
+writ Habeas corpus, for one
+write Pen pal’s duty
+wrong Two ___s don’t make a right
+yacht Sleek boat for a regatta
+yak Butter tea’s source in Tibet
+yam Popeye’s “I ___ what I am”
+yang Light half of the Taoist circle
+yank Pull hard, as a tooth
+yap Chihuahua’s chatter
+yard Gain 10 of these for a first down
+yarn Tall tale, or knitting material
+yawn Contagious mouth opener
+yeah “She loves you, ___, ___, ___”
+year Leap ___
+yell Raise your voice at a game
+yelp Review site, or a puppy’s cry
+yen Strong desire, or Japanese currency
+yes “Si,” “oui,” or “ja”
+yet “Are we there ___?”
+yeti Himalayan legend with big feet
+yew Tree used in English longbows
+yield Triangular road sign’s command
+yoga Class where you might do tree pose
+yoke Shake off the ___ of oppression
+yolk Center of a sunny-side-up
+you “___’ve Got Mail”
+young ___ at heart
+your “___ call!”
+youth Fountain of ___
+yuck Kid’s reaction to broccoli
+yurt Round tent on the steppes
+zany Like Looney Tunes humor
+zap Heat up leftovers in a flash
+zeal Passion of a die-hard fan
+zebra Savanna animal in black and white
+zen ___ and the Art of Motorcycle Maintenance
+zero Absolute ___: coldest possible temperature
+zest Grated lime rind, or enthusiasm
+zinc ___ oxide in sunscreen
+zing Quick, witty retort
+zip Compress, as a big file
+zone Twilight ___
+zoo Place with a petting section, maybe
+zoom Close-up lens feature

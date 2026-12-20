@@ -99,11 +99,11 @@ static func mini_entries(grid: String) -> Array:
 	var m := Mini.new()
 	m.grid = grid
 	var out := []
-	for k in 10:
+	for k in m.starts.size():
 		var word := ""
 		for i in m.cells(k):
 			word += grid[i]
-		out.append([Mini.NUMBER[k], "Across" if k < 5 else "Down", word, Mini.clues.get(word, "")])
+		out.append([m.numbers[k], "Across" if k < m.across else "Down", word, Mini.clues.get(word, "")])
 	return out
 
 static func _mini(item: CanvasItem, area: Rect2, e: Dictionary) -> void:
@@ -144,6 +144,8 @@ static func _mini(item: CanvasItem, area: Rect2, e: Dictionary) -> void:
 		y += step
 
 static func _mini_grid(item: CanvasItem, r: Rect2, grid: String) -> void:
+	var m := Mini.new()
+	m.grid = grid
 	var side := r.size.x / 5
 	Style.box(item, r.grow(2), Style.color(&"deep"), side * 0.1)
 	for i in 25:
@@ -151,9 +153,9 @@ static func _mini_grid(item: CanvasItem, r: Rect2, grid: String) -> void:
 			continue
 		var cell := Rect2(r.position + Vector2(i % 5, i / 5) * side, Vector2.ONE * side).grow(-1)
 		Style.box(item, cell, Style.color(&"mini_cell"), side * 0.07)
-		var n := Mini.START.find(i)
+		var n := m.starts.find(i)
 		if n >= 0:
-			Style.text(item, cell.position + Vector2.ONE * side * 0.17, str(Mini.NUMBER[n]), side * 0.25, Style.color(&"text"))
+			Style.text(item, cell.position + Vector2.ONE * side * 0.17, str(m.numbers[n]), side * 0.25, Style.color(&"text"))
 		Style.title(item, cell.get_center(), grid[i].to_upper(), side * 0.53, Style.color(&"text"))
 
 ## Word Hive: the seven letters, then every word of the puzzle's list, found ones bright (pangrams in the hive colour)

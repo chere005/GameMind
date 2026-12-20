@@ -904,6 +904,15 @@ func _mini_core() -> void:
 	var m := Mini.new()
 	m.load_puzzle(0)
 	_check("Mini Crossword plays this app's deck", m.tone == Edition.TONE)
+	var shape := Mini.new()
+	shape.grid = "#abcd" + "efghi".repeat(3) + "jklm#"
+	_check("Mini Crossword numbers any grid shape", shape.starts == [1,5,10,15,20,1,2,3,4,5] and shape.numbers == [1,5,6,7,8,1,2,3,4,5] and shape.across == 5 and shape.cells(0) == [1,2,3,4] and shape.cells(9) == [5,10,15,20] and shape.cells(5) == [1,6,11,16,21])
+	shape.letters = ".".repeat(25)
+	shape.select_entry(0)
+	shape.select(6)
+	_check("Mini Crossword picks the entry under a tapped cell", shape.entry == 1 and shape.cell == 6)
+	shape.select(6)
+	_check("Mini Crossword switches direction on the same cell", shape.entry == 5)
 	for deck in Words.DECKS:
 		var path := "res://data/mini_%s.txt" % deck
 		_check(deck + " grids are here exactly when it is this app's deck", FileAccess.file_exists(path) == (deck == Edition.TONE))
@@ -916,13 +925,17 @@ func _mini_core() -> void:
 			m.grid = grid
 			unique[grid]=true
 			var seen := {}
-			for k in 10:
+			var covered := {}
+			for k in m.starts.size():
 				var word := ""
 				for i in m.cells(k):
 					word += grid[i]
-				valid = valid and Mini.clues.has(word) and not seen.has(word)
+					covered[i] = covered.get(i, 0) + 1
+				valid = valid and word.length() >= 3 and Mini.clues.has(word) and not seen.has(word)
 				seen[word]=true
-			valid = valid and seen.size()==10
+			valid = valid and seen.size()==m.starts.size() and covered.size()==25-grid.count("#")
+			for i: int in covered:
+				valid = valid and covered[i] == 2  # every letter is in one across and one down entry
 		_check(deck+" grids are unique and fully clued",valid and unique.size()==730)
 	Mini.save_path = _path+".mini"
 	m = Mini.new()
@@ -933,9 +946,10 @@ func _mini_core() -> void:
 	m.load_puzzle(15,2)
 	_check("Mini Crossword never shows the other deck's letters",not m.in_progress() and m.letters==".".repeat(25))
 	var start := m.grid
-	m.type_letter(start[0])
+	var first := m.starts[0]
+	m.type_letter(start[first])
 	m.load_puzzle(15,2)
-	_check("Mini Crossword resumes",m.letters[0]==start[0] and m.number==2)
+	_check("Mini Crossword resumes",m.letters[first]==start[first] and m.number==2)
 	m.load_puzzle(16,3)
 	_check("Mini Crossword moves on to another puzzle",not m.in_progress() and m.grid!=start)
 	m.load_puzzle(15,2)
@@ -954,11 +968,11 @@ func _mini_ui(size: Vector2i) -> void:
 	var mini: Control = app.get_node("MiniScreen")
 	_click(home,home.button_rects()[4].get_center())
 	_check("Mini Crossword opens",mini.visible)
-	_click(mini,mini.hit_rect(0).get_center())
-	_check("Mini Crossword direction switches",app.mini.entry==5)
+	_click(mini,mini.hit_rect(app.mini.cell).get_center())
+	_check("Mini Crossword direction switches",app.mini.entry>=app.mini.across)
 	_click(mini,mini.hit_rect(&"new").get_center())
 	_check("Mini Crossword check",mini.checks)
-	for i in 17:
+	for i in 25-app.mini.grid.count("#"):
 		_click(mini,mini.hit_rect(app.mini.grid[app.mini.cell]).get_center())
 	_check("Mini Crossword solved",app.mini.solved())
 	var before: int = app.mini.value

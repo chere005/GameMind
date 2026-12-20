@@ -1,18 +1,23 @@
 ## Mini Crossword: a 5x5 crossword of this app's deck picked by the seed, entry selection and progress (kept per deck).
+## A grid is 25 letters or "#" (black); its entries are the runs of 3+ letters, across ones first, numbered as in print.
 ## No nodes/ui; only App and MiniScreen call it.
 class_name Mini
 extends RefCounted
 
 signal changed  ## a letter was typed
 
-const START := [0,5,10,17,22,0,1,2,13,14]
-const NUMBER := [1,4,5,8,9,1,2,3,6,7]
 static var save_path := "user://mini.cfg"
 static var clues := {}
 var value := -1  ## the puzzle (SharedSeed.sequence); -1 until loaded
 var number := 1  ## 1-based puzzle number, shown only
 var tone := Edition.TONE
-var grid := ""
+var grid := "":  ## the answer; setting it lays out the entries
+	set(value):
+		grid = value
+		_lay_out()
+var starts: Array[int] = []  ## first cell of each entry, across ones first
+var numbers: Array[int] = []  ## each entry's printed number
+var across := 0  ## entries below this index are across
 var letters := ""
 var entry := 0
 var cell := 0
@@ -73,9 +78,32 @@ func save() -> void:
 
 func cells(k: int) -> Array[int]:
 	var result: Array[int] = []
-	for j in (5 if k%5 == 2 else 3):
-		result.append(START[k] + j*(1 if k<5 else 5))
+	var i := starts[k]
+	while i < 25 and grid[i] != "#" and (k >= across or i/5 == starts[k]/5):
+		result.append(i)
+		i += 1 if k < across else 5
 	return result
+
+func _lay_out() -> void:
+	starts.clear()
+	numbers.clear()
+	var downs: Array[int] = []
+	var number_at := {}
+	for i in 25:
+		if grid.length() != 25 or grid[i] == "#":
+			continue
+		var opens_across := (i%5 == 0 or grid[i-1] == "#") and i%5 < 4 and grid[i+1] != "#"
+		var opens_down := (i < 5 or grid[i-5] == "#") and i < 20 and grid[i+5] != "#"
+		if opens_across or opens_down:
+			number_at[i] = number_at.size() + 1
+		if opens_across:
+			starts.append(i)
+		if opens_down:
+			downs.append(i)
+	across = starts.size()
+	starts.append_array(downs)
+	for i in starts:
+		numbers.append(number_at[i])
 
 func clue() -> String:
 	var word := ""
@@ -84,16 +112,18 @@ func clue() -> String:
 	return clues[word]
 
 func select_entry(k: int) -> void:
-	entry = posmod(k,10)
-	cell = START[entry]
+	entry = posmod(k,starts.size())
+	cell = starts[entry]
 	for i in cells(entry):
 		if letters[i] == ".":
 			cell = i
 			break
 
 func select(i: int) -> void:
-	var across := (entry<5) != (cell==i)
-	entry = i/5 if across else 5+i%5
+	var want_across := (entry<across) != (cell==i)
+	for k in starts.size():
+		if (k<across) == want_across and i in cells(k):
+			entry = k
 	cell = i
 
 func solved() -> bool:
@@ -158,8 +188,8 @@ func _type(letter: String) -> void:
 				save()
 				return
 		if letters.contains("."):
-			for k in range(1,11):
-				for i in cells((entry+k)%10):
+			for k in range(1,starts.size()+1):
+				for i in cells((entry+k)%starts.size()):
 					if letters[i] == ".":
 						select_entry(entry+k)
 						save()

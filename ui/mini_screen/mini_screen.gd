@@ -89,7 +89,7 @@ func _body() -> void:
 	var line := game.cells(game.entry)
 	var side := _side/5
 	var done := game.solved()
-	var label := "Puzzle %d  ·  %d %s" % [game.number,Mini.NUMBER[game.entry],"Across" if game.entry<5 else "Down"]
+	var label := "Puzzle %d  ·  %d %s" % [game.number,game.numbers[game.entry],"Across" if game.entry<game.across else "Down"]
 	if done:
 		label = "Solved  ·  Puzzle %d" % game.number
 	elif checks:
@@ -106,9 +106,9 @@ func _body() -> void:
 			fill = Style.color(&"hive_fill")
 		var ink := Style.color(&"deep" if current else &"text")
 		Style.box(self,r,fill,side*0.07)
-		var n := Mini.START.find(i)
+		var n := game.starts.find(i)
 		if n>=0:
-			Style.text(self,r.position+Vector2.ONE*side*0.17,str(Mini.NUMBER[n]),side*0.25,ink)
+			Style.text(self,r.position+Vector2.ONE*side*0.17,str(game.numbers[n]),side*0.25,ink)
 		if game.letters[i]!=".":
 			var wrong := checks and game.letters[i]!=game.grid[i]
 			Style.title(self,r.get_center(),game.letters[i].to_upper(),side*0.53,ink)
