@@ -1,4 +1,4 @@
-## GameMind opens Info first. Attribution reveals the licence notices (Notices.text(): Godot's, its components', the fonts'), read-only, in a scrolling list.
+## Info opens first. Attribution reveals the licence notices (Notices.text(): Godot's, its components', the fonts'), read-only, in a scrolling list.
 ## Built the first time it is shown (the text is long). Scrolls by touch drag, wheel, Up/Down, PageUp/PageDown, Home/End.
 ## Emits back_pressed (button or Escape).
 extends Control
@@ -8,7 +8,6 @@ signal back_pressed
 const _BACK := "‹ Games"
 const _LINKS := ["https://seancheren.com/support/", "https://seancheren.com/privacy/"]
 const _ACTIONS := ["Support", "Privacy", "Attribution"]
-const _HAS_MENU := Edition.NAME == "GameMind"
 const _CHUNK := 60  ## lines per Label
 
 var open_link: Callable = OS.shell_open
@@ -31,12 +30,12 @@ func _ready() -> void:
 	resized.connect(_layout)
 	_layout()
 	if visible:
-		_set_reading(not _HAS_MENU)
+		_set_reading(false)
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_VISIBILITY_CHANGED and is_node_ready() and visible:
 		_focus = -1
-		_set_reading(not _HAS_MENU)
+		_set_reading(false)
 
 func _set_reading(active: bool) -> void:
 	_reading = active
@@ -47,7 +46,7 @@ func _set_reading(active: bool) -> void:
 	queue_redraw()
 
 func _back() -> void:
-	if _HAS_MENU and _reading:
+	if _reading:
 		_set_reading(false)
 	else:
 		back_pressed.emit()
@@ -141,7 +140,7 @@ func back_rect() -> Rect2:
 	return Rect2(0, 0, Style.width(_back_label(), px) + 1.2 * px, h)
 
 func _back_label() -> String:
-	return "‹ Info" if _reading and _HAS_MENU else _BACK
+	return "‹ Info" if _reading else _BACK
 
 ## The area under the bar that scrolls.
 func body_rect() -> Rect2:
@@ -176,7 +175,7 @@ func _draw() -> void:
 		_menu()
 		return
 	var room := size.x - 2 * back_rect().size.x
-	Style.say(self, Vector2(size.x / 2, bar / 2), "Attribution" if _HAS_MENU else "Licences", Style.px(self, &"heading"), Style.color(&"heading-1"), maxf(room, 0.3 * size.x), 1, &"head")
+	Style.say(self, Vector2(size.x / 2, bar / 2), "Attribution", Style.px(self, &"heading"), Style.color(&"heading-1"), maxf(room, 0.3 * size.x), 1, &"head")
 	draw_line(Vector2(0, bar), Vector2(size.x, bar), Style.color(&"line"))
 	var ink := Style.color(&"text").lerp(Style.color(&"bg"), 0.15)
 	if _styled != ink:

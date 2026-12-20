@@ -1,6 +1,6 @@
 <p align="center"><img src="icon.svg" width="80" height="80" alt=""></p>
 <h1 align="center">GameMind</h1>
-<p align="center">Sudoku · Word Guess · Tiny Crossword · 2048</p>
+<p align="center">Tiny Crossword · Word Guess · Sudoku · 2048</p>
 <p align="center">
   <a href="https://seancheren.com/gamemind/"><strong>Play online</strong></a> ·
   <a href="https://seancheren.com/installers/">Download</a> ·

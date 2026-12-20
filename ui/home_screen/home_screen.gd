@@ -4,6 +4,9 @@ extends Control
 
 const Art := preload("res://ui/art.gd")
 
+const SIGNATURE := preload("res://ui/home_screen/signature.svg")
+const CREDIT := "Made with love by Sean Cheren"
+
 signal game_chosen(name: String)
 signal quit_chosen(name: String)
 signal seed_chosen
@@ -11,10 +14,10 @@ signal licences_chosen
 
 ## [id, title, rules]
 const GAMES: Array = [
-	["sudoku", "Sudoku", "Complete the 9 × 9 grid."],
-	["word_guess", "Word Guess", "Five letters, six tries."],
-	["tiles", "2048", "Slide and merge tiles."],
 	["mini", "Tiny Crossword", "Solve a 5 × 5 crossword."],
+	["word_guess", "Word Guess", "Five letters, six tries."],
+	["sudoku", "Sudoku", "Complete the 9 × 9 grid."],
+	["tiles", "2048", "Slide and merge tiles."],
 ]
 
 var game: Game
@@ -22,10 +25,12 @@ var word_guess: WordGuess
 var tiles: Tiles
 var mini: Mini
 var seeds: SeedState
+var _credit: SceneTreeTimer
 var asking := ""  ## game id in the quit window, "" if closed
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_VISIBILITY_CHANGED:
+		_credit = null
 		asking = ""  # never outlives the screen
 
 func _draw() -> void:
@@ -40,8 +45,37 @@ func _draw() -> void:
 	Style.panel(self, seed, Style.color(&"key"), seed.size.y * 0.5)
 	Style.say(self, seed.get_center(), "Seed " + SharedSeed.display(seeds.code), minf(Style.px(self, &"label"), 0.5 * seed.size.y), Style.color(&"link"), seed.size.x * 0.9, 1, true)
 	_draw_info()
+	_draw_signature()
 	if asking != "":
 		_draw_window()
+
+## Keep the small signature on the same baseline as Info, with a full touch target.
+func signature_rect() -> Rect2:
+	var touch := 44.0 * Style.scale()
+	return Rect2((size.x - touch) / 2, size.y - touch - 0.25 * Style.px(self, &"small"), touch, touch)
+
+func _draw_signature() -> void:
+	var center := signature_rect().get_center()
+	var px := Style.px(self, &"small")
+	if _credit != null:
+		var room := 2 * (info_rect().position.x - center.x) - px
+		Style.say(self, center, CREDIT, px, Style.color(&"text"), room)
+	else:
+		var w := minf(1.65 * px, 32.0 * Style.scale())
+		var extent := Vector2(w, w * 0.875)
+		draw_texture_rect(SIGNATURE, Rect2(center - extent / 2, extent), false, Style.color(&"link"))
+
+func _toggle_credit() -> void:
+	if _credit == null:
+		var timer := get_tree().create_timer(3.0)
+		_credit = timer
+		timer.timeout.connect(func() -> void:
+			if _credit == timer:
+				_credit = null
+				queue_redraw())
+	else:
+		_credit = null
+	queue_redraw()
 
 ## The ⓘ: a thin circle with a lowercase i, 1.1 small-text sizes across, in the dim colour; its touch target is info_rect().
 func _draw_info() -> void:
@@ -68,13 +102,14 @@ func info_rect() -> Rect2:
 
 func _game_row(k: int, r: Rect2) -> void:
 	var live := _in_progress(k)
-	var accent := Style.color(Art.ACCENTS[k])
-	var ink := Style.color(Art.INKS[k])
+	var id: String = GAMES[k][0]
+	var accent := Style.color(Art.ACCENTS[id])
+	var ink := Style.color(Art.INKS[id])
 	var h := r.size.y
 	var fill := Style.color(&"key").lerp(accent, 0.055)
 	var mid := r.get_center()
 	Style.panel(self, r, fill, h * 0.32)
-	Art.icon(self, k, Vector2(r.position.x + 0.62 * h, mid.y), h * 0.82)
+	Art.icon(self, id, Vector2(r.position.x + 0.62 * h, mid.y), h * 0.82)
 	var left := r.position.x + 1.21 * h
 	var right := quit_rect(k).position.x if live else r.end.x - 0.46 * h
 	var width := right - left
@@ -102,6 +137,12 @@ func _gui_input(event: InputEvent) -> void:
 	var b := event as InputEventMouseButton
 	if b == null or not b.pressed or b.button_index != MOUSE_BUTTON_LEFT:
 		return
+	if asking == "" and signature_rect().has_point(b.position):
+		_toggle_credit()
+		return
+	if _credit != null:
+		_credit = null
+		queue_redraw()
 	if asking == "" and seed_rect().has_point(b.position):
 		seed_chosen.emit()
 		return
@@ -160,7 +201,8 @@ func button_rects() -> Array[Rect2]:
 ## the title band (0.85 rows) and the seed. A short window first closes the gaps between rows, then shrinks the rows.
 func _fit() -> Dictionary:
 	var touch := 44 * Style.scale()
-	var room := 0.985 * size.y
+	var footer := touch + 0.5 * Style.px(self, &"small")
+	var room := size.y - footer - 0.015 * size.y
 	var best := {}
 	for cols in [1, 2]:
 		var rows := ceili(GAMES.size() / float(cols))
@@ -175,7 +217,8 @@ func _fit() -> Dictionary:
 			h = maxf(0.0, (room - touch) / (0.85 + rows + (rows - 1) * gap))
 			seed = maxf(0.55 * h, touch)
 			total = (0.85 + rows + (rows - 1) * gap) * h + seed
-		var fit := {"cols": cols, "h": h, "gap": gap, "seed": seed, "top": (size.y - total) / 2 + 0.85 * h + seed}
+		var top := minf((size.y - total) / 2, size.y - footer - total)
+		var fit := {"cols": cols, "h": h, "gap": gap, "seed": seed, "top": top + 0.85 * h + seed}
 		if best.is_empty() or h >= 0.75 * best["h"]:
 			best = fit
 	return best

@@ -3,6 +3,8 @@
 ## Never touches the real save or start.cfg (save_path/start_path emptied or sent to the cache folder).
 extends SceneTree
 
+const TileBoard := preload("res://ui/tiles_screen/tile_board.gd")
+
 const App := preload("res://ui/app.gd")
 
 var _failed := 0
@@ -193,13 +195,18 @@ func _ui(size: Vector2i) -> void:
 	var play: Control = app.get_node("PlayScreen")
 	var home: Control = app.get_node("HomeScreen")
 	var game: Game = app.game
+	_click(home, home.signature_rect().get_center())
+	_check(where + "the signature shows only a local credit", home._credit != null and home.CREDIT == "Made with love by Sean Cheren" and home.visible)
+	_click(home, home.signature_rect().get_center())
+	_check(where + "the credit can be dismissed", home._credit == null and home.visible)
+	_check(where + "picker order matches its number keys", home.GAMES.map(func(g: Array) -> String: return g[0]) == ["mini", "word_guess", "sudoku", "tiles"])
 	_check(where + "no save: opens on the game picker", home.visible and not level_screen.visible and not play.visible)
-	_click(home, home.button_rects()[0].get_center())
+	_click(home, home.button_rects()[2].get_center())
 	_check(where + "Sudoku opens the level screen with no Continue", level_screen.visible and not home.visible and level_screen.button_rects().size() == Puzzle.LEVELS.size())
 	_click(level_screen, Vector2(2, 2))
 	_check(where + "the Games button returns to the picker", home.visible and not level_screen.visible)
-	_key(KEY_1)
-	_check(where + "key 1 opens Sudoku", level_screen.visible and not home.visible)
+	_key(KEY_3)
+	_check(where + "key 3 opens Sudoku", level_screen.visible and not home.visible)
 	_click(level_screen, level_screen.button_rects()[0].get_center())
 	_check(where + "picking Easy opens a fresh Easy puzzle", play.visible and not level_screen.visible and game.level == "Easy" and game.givens.count(0) < 81 and game.grid == game.givens)
 	var window := Rect2(Vector2.ZERO, Vector2(size))
@@ -292,6 +299,24 @@ func _ui(size: Vector2i) -> void:
 	_check(where + "key 2 on the level screen starts Medium", play.visible and game.level == "Medium")
 	_key(KEY_5)
 	_check(where + "key 2 reached only the level screen; play keys work once shown", play.locked == 5 and game.grid == game.givens)
+	var bar := views[0]
+	var fresh: Vector2 = bar.new_rect().get_center()
+	var sequence: int = app.seeds.count("sudoku")
+	_click(bar, fresh)
+	_check(where + "Sudoku New advances once at the current level", app.seeds.count("sudoku") == sequence + 1 and game.level == "Medium" and play.locked == 0)
+	var blank := game.grid.find(0)
+	game.note(blank, 3)
+	_click(bar, fresh)
+	_check(where + "New protects notes until confirmed", bar._action() == "Sure?" and game.has_entries() and app.seeds.count("sudoku") == sequence + 1)
+	_key(KEY_ESCAPE)
+	_check(where + "Escape cancels New", bar._action() == "New" and game.has_entries())
+	_click(bar, fresh)
+	_click(bar, bar.history_rect().get_center())
+	_key(KEY_ESCAPE)
+	_check(where + "visiting History cancels New", play.visible and bar._action() == "New")
+	_click(bar, fresh)
+	_click(bar, fresh)
+	_check(where + "confirmed New deals once and clears notes", app.seeds.count("sudoku") == sequence + 2 and not game.has_entries() and bar._action() == "New")
 	app.queue_free()
 	await process_frame
 	await _opening(size)
@@ -319,7 +344,7 @@ func _opening(size: Vector2i) -> void:
 	g.new_game("Expert")
 	app = await _open()
 	_check(where + "an untouched puzzle opens on the game picker, with it kept", app.get_node("HomeScreen").visible and app.game.givens == g.givens)
-	_click(app.get_node("HomeScreen"), app.get_node("HomeScreen").button_rects()[0].get_center())
+	_click(app.get_node("HomeScreen"), app.get_node("HomeScreen").button_rects()[2].get_center())
 	_check(where + "Sudoku from the picker continues that puzzle", app.get_node("PlayScreen").visible and app.game.givens == g.givens)
 	app.queue_free()
 	await process_frame
@@ -428,7 +453,7 @@ func _notices() -> void:
 	_check("the full dictionary notices are available in Attribution and in the release notices", dictionary.contains("SCOWL") and text.contains(dictionary))
 	_check("the notices carry Godot's licence, its components and the fonts'", text.contains("Godot Engine") and text.contains("Source Sans 3") and text.contains("SIL OPEN FONT LICENSE") and text.contains("Reserved Font Name") and text.length() > 50000)
 
-# GameMind opens Info before Attribution; Escape and its button leave; it scrolls by keys and wheel.
+# Each edition opens Info before Attribution; Escape and its button leave; it scrolls by keys and wheel.
 func _licences_ui(size: Vector2i) -> void:
 	var where := "at %dx%d: " % [size.x, size.y]
 	root.size = size
@@ -439,19 +464,18 @@ func _licences_ui(size: Vector2i) -> void:
 	_click(home, home.info_rect().get_center())
 	await process_frame
 	await process_frame
-	if Edition.NAME == "GameMind":
-		var opened: Array[String] = []
-		screen.open_link = func(url: String) -> void: opened.append(url)
-		_check(where + "Info initially hides notices", _only(app, "LicencesScreen") and not screen._built and not screen._scroll.visible)
-		for i in 3:
-			var r: Rect2 = screen.action_rect(i)
-			_check(where + "Info action fits and can be tapped", screen.body_rect().encloses(r) and r.size.y >= 44 * Style.scale())
-			if i < 2:
-				_click(screen, r.get_center())
-		_check(where + "Support and Privacy open only their web pages", opened == ["https://seancheren.com/support/", "https://seancheren.com/privacy/"] and not screen._built)
-		_click(screen, screen.action_rect(2).get_center())
-		await process_frame
-		await process_frame
+	var opened: Array[String] = []
+	screen.open_link = func(url: String) -> void: opened.append(url)
+	_check(where + "Info initially hides notices", _only(app, "LicencesScreen") and not screen._built and not screen._scroll.visible)
+	for i in 3:
+		var r: Rect2 = screen.action_rect(i)
+		_check(where + "Info action fits and can be tapped", screen.body_rect().encloses(r) and r.size.y >= 44 * Style.scale())
+		if i < 2:
+			_click(screen, r.get_center())
+	_check(where + "Support and Privacy open only their web pages", opened == ["https://seancheren.com/support/", "https://seancheren.com/privacy/"] and not screen._built)
+	_click(screen, screen.action_rect(2).get_center())
+	await process_frame
+	await process_frame
 	_check(where + "the licence reader shows the notices", _only(app, "LicencesScreen") and screen._built and screen._labels.size() > 1 and screen._labels[0].text.begins_with(Edition.NAME + " ©"))
 	_check(where + "the notices are readable: body size or larger, Source Sans 3, wrapped inside the window", screen._labels[0].get_theme_font_size("font_size") >= Style.px(screen, &"small") - 1 and screen._labels[0].get_theme_font("font") == Style.font(false) and screen._labels[0].size.x <= screen.size.x and screen._labels[0].size.y > 0)
 	_check(where + "the back button keeps its touch height", screen.back_rect().size.y >= 2.2 * Style.px(screen, &"label") - 0.5)
@@ -473,20 +497,18 @@ func _licences_ui(size: Vector2i) -> void:
 	await process_frame
 	_check(where + "the mouse wheel scrolls (%d)" % screen.scrolled(), screen.scrolled() > 0)
 	_key(KEY_ESCAPE)
-	if Edition.NAME == "GameMind":
-		_check(where + "Escape returns to Info", _only(app, "LicencesScreen") and not screen._scroll.visible)
-		_key(KEY_ESCAPE)
+	_check(where + "Escape returns to Info", _only(app, "LicencesScreen") and not screen._scroll.visible)
+	_key(KEY_ESCAPE)
 	_check(where + "Escape leaves for the picker", _only(app, "HomeScreen"))
 	_click(home, home.info_rect().get_center())
 	await process_frame
-	if Edition.NAME == "GameMind":
-		_check(where + "reopening Info hides Attribution", not screen._scroll.visible)
-		_key(KEY_UP)
-		_key(KEY_ENTER)
-		await process_frame
-		_check(where + "keyboard opens Attribution", screen._scroll.visible)
-		_click(screen, screen.back_rect().get_center())
-		_check(where + "the reader's back button opens Info", not screen._scroll.visible)
+	_check(where + "reopening Info hides Attribution", not screen._scroll.visible)
+	_key(KEY_UP)
+	_key(KEY_ENTER)
+	await process_frame
+	_check(where + "keyboard opens Attribution", screen._scroll.visible)
+	_click(screen, screen.back_rect().get_center())
+	_check(where + "the reader's back button opens Info", not screen._scroll.visible)
 	_check(where + "the screen opens at the top again", _only(app, "LicencesScreen") and screen.scrolled() == 0)
 	_click(screen, screen.back_rect().get_center())
 	_check(where + "its back button returns to the picker", _only(app, "HomeScreen"))
@@ -779,7 +801,9 @@ func _tiles_ui(size: Vector2i) -> void:
 	for k in rects.size() - 1:
 		fits = fits and not rects[k].intersects(rects[k + 1])
 	_check(where + "the picker's four buttons fit and do not overlap", fits and rects.size() == 4)
-	_click(home, home.button_rects()[2].get_center())
+	_click(home, home.button_rects()[3].get_center())
+	_check(where + "the touch hint describes swiping only", ts.move_hint(true) == "Swipe to slide the tiles.")
+	_check(where + "the desktop hint describes arrow keys", "arrow keys" in ts.move_hint(false))
 	_check(where + "2048 starts a game", ts.visible and app.tiles.in_progress() and app.tiles.score == 0)
 	var board: Rect2 = ts.board_rect()
 	var ok: bool = window.encloses(board) and absf(board.size.x - board.size.y) < 1.0 and board.position.y > ts.bar_height() and board.size.x > 150
@@ -787,11 +811,14 @@ func _tiles_ui(size: Vector2i) -> void:
 		ok = ok and window.encloses(ts.hit_rect(a))
 	_check(where + "the board is a square inside the window below the bar", ok)
 	var c := board.get_center()
-	for dir in [[Vector2(-board.size.x / 3, 0), Tiles.LEFT], [Vector2(0, -board.size.y / 3), Tiles.UP], [Vector2(board.size.x / 3, 0), Tiles.RIGHT], [Vector2(0, board.size.y / 3), Tiles.DOWN]]:
-		app.tiles.grid.assign([0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+	var step := board.size.x / 3
+	for dir in [[Vector2(-step, 0), Tiles.LEFT], [Vector2(0, -step), Tiles.UP],
+			[Vector2(step, 0), Tiles.RIGHT], [Vector2(0, step), Tiles.DOWN],
+			[Vector2(step * 0.2, -step), Tiles.UP], [Vector2(step * 0.2, step), Tiles.DOWN]]:
+		app.tiles.grid.assign([0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
 		_drag(ts, c, c + dir[0])
 		var want: int = {Tiles.LEFT: 4, Tiles.UP: 1, Tiles.RIGHT: 7, Tiles.DOWN: 13}[dir[1]]
-		_check(where + "a swipe %s slides the tile to the edge" % str(dir[1]), app.tiles.grid[want] == 2)
+		_check(where + "swipe %s follows its dominant axis" % str(dir[0]), app.tiles.grid[want] == 8)
 	app.tiles.grid.assign([0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
 	_drag(ts, c, c + Vector2(2, 1))
 	_check(where + "a tap is not a swipe", app.tiles.grid[5] == 2 and app.tiles.grid.count(0) == 15)
@@ -831,7 +858,7 @@ func _quit_ui(size: Vector2i) -> void:
 	await process_frame
 	var rects: Array[Rect2] = []
 	ok = true
-	for k in 3:
+	for k in [2, 1, 3]:
 		var q: Rect2 = home.quit_rect(k)
 		ok = ok and window.encloses(q) and q.size.x > 40 and home.button_rects()[k].encloses(q)
 		rects.append(q)
@@ -839,7 +866,7 @@ func _quit_ui(size: Vector2i) -> void:
 	_click(home, rects[1].get_center())
 	var dialog: Array[Rect2] = home.dialog_rects()
 	_check(where + "Quit opens the window and quits nothing yet", home.asking == "word_guess" and app.word_guess.in_progress() and window.encloses(dialog[0]) and dialog[0].encloses(dialog[1]) and dialog[0].encloses(dialog[2]) and not dialog[1].intersects(dialog[2]) and home.visible)
-	_click(home, home.button_rects()[2].get_center())
+	_click(home, home.button_rects()[3].get_center())
 	_check(where + "while asking, other presses do nothing", home.asking == "word_guess" and home.visible and app.tiles.in_progress())
 	_click(home, dialog[1].get_center())
 	_check(where + "Keep playing closes the window and keeps the game", home.asking == "" and app.word_guess.in_progress())
@@ -849,7 +876,7 @@ func _quit_ui(size: Vector2i) -> void:
 	_click(home, rects[1].get_center())
 	_click(home, dialog[2].get_center())
 	_check(where + "Quit in the window quits that game only", home.asking == "" and not app.word_guess.in_progress() and app.game.in_progress() and app.tiles.in_progress() and home.quit_rect(1) == Rect2())
-	for k in [0, 2]:
+	for k in [2, 3]:
 		_click(home, home.quit_rect(k).get_center())
 		_click(home, dialog[2].get_center())
 	_check(where + "Sudoku and 2048 quit the same way", not app.game.in_progress() and not app.tiles.in_progress() and app.tiles.best >= 0)
@@ -880,9 +907,12 @@ func _palette() -> void:
 		for role in data.roles:
 			ok = ok and Style.color(role) == Color(data.roles[role][mode])
 		_check(mode + " palette roles", ok)
-		for i in 13:
-			ok = ok and _contrast(&"deep" if i < 4 else &"mark_text", "tile%d" % i) >= 7.0
-		_check(mode + " tile contrast", ok)
+		var fills := {}
+		for i in 17:
+			var fill := "tile%d" % i
+			fills[Style.color(fill)] = true
+			_check(mode + " readable tile %d" % (2 << i), _contrast(TileBoard.ink(i), fill) >= 7.0)
+		_check(mode + " each tile value has its own color", fills.size() == 17)
 		var readable := true
 		for fill in [&"bg", &"cell", &"key", &"key_down"]:
 			readable = readable and _contrast(&"line", fill) >= 3 and _contrast(&"link", fill) >= 4.5
@@ -969,7 +999,7 @@ func _mini_ui(size: Vector2i) -> void:
 	var app := await _open()
 	var home: Control = app.get_node("HomeScreen")
 	var mini: Control = app.get_node("MiniScreen")
-	_click(home,home.button_rects()[3].get_center())
+	_click(home, home.button_rects()[0].get_center())
 	_check("Tiny Crossword opens",mini.visible)
 	_click(mini,mini.hit_rect(app.mini.cell).get_center())
 	_check("Tiny Crossword direction switches",app.mini.entry>=app.mini.across)
@@ -1349,6 +1379,8 @@ func _fit_ui(size: Vector2i) -> void:
 		_check(where + "a wide picker takes most of the width (two columns, %.0f%%)" % (100 * _union(rows).size.x / size.x), _union(rows).size.x >= 0.75 * size.x)
 	var target := 44 * Style.scale() - 0.5
 	_check(where + "the seed button keeps its touch height (%.0f)" % home.seed_rect().size.y, home.seed_rect().size.y >= target)
+	var mark: Rect2 = home.signature_rect()
+	_check(where + "SC has its own touch target clear of games and Info", window.encloses(mark) and mark.size.x >= 44 * Style.scale() and not _overlaps([mark], picker) and not mark.intersects(home.info_rect()))
 	var info: Rect2 = home.info_rect()
 	_check(where + "the info button fits the window, keeps most of its touch size and overlaps no game or seed button (%s)" % info, window.encloses(info) and info.size.x >= 0.75 * target and info.size.y >= 0.75 * target and not _overlaps(rows + [home.seed_rect()], [info]))
 	home.asking = "word_guess"
@@ -1933,7 +1965,7 @@ func _history_fit(app: Control, where: String, window: Rect2, touch: float) -> v
 		var screen: Control = app.get_node("PlayScreen/TopBar" if sudoku else _SCREENS[id])
 		var hit: Rect2 = screen.history_rect() if sudoku else screen.hit_rect(&"history")
 		var back: Rect2 = screen._back_rect() if sudoku else screen.hit_rect(&"back")
-		var right: Rect2 = Rect2() if sudoku else screen.hit_rect(&"new")
+		var right: Rect2 = screen.new_rect() if sudoku else screen.hit_rect(&"new")
 		var h: float = screen.size.y if sudoku else screen.bar_height()
 		var bar := Rect2(0, 0, screen.size.x, h)
 		_check(where + id + ": History is a single centred icon", hit.get_center().is_equal_approx(bar.get_center()) and screen._get_tooltip(hit.get_center()) == "History" and not screen.has_method("_title"))

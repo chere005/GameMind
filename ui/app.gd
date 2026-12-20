@@ -65,6 +65,7 @@ func _ready() -> void:
 		pair[0].history_pressed.connect(_open_history.bind(pair[1], pair[0]))
 	_level.level_chosen.connect(_level_chosen)
 	_level.continue_pressed.connect(_show.bind(_play))
+	_play.new_pressed.connect(_deal.bind("sudoku"))
 	_play.back_pressed.connect(_show.bind(_level))
 	if not (OS.has_feature("mobile") or OS.has_feature("web")):
 		var w := get_window()  # pixels at the largest display scale

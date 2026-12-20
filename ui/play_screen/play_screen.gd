@@ -3,6 +3,7 @@
 extends Control
 
 signal back_pressed
+signal new_pressed
 signal history_pressed  ## the history button (or [)
 
 var game: Game  ## set by App
@@ -17,6 +18,7 @@ var notes_mode := false
 func _ready() -> void:
 	for view: Control in [_top_bar, _board, _keypad]:
 		view.play = self
+	_top_bar.new_pressed.connect(new_pressed.emit)
 	_top_bar.back_pressed.connect(back_pressed.emit)
 	_top_bar.history_pressed.connect(history_pressed.emit)
 	_board.cell_pressed.connect(_cell_pressed)
@@ -33,6 +35,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		return
 	if k.echo and k.keycode not in [KEY_LEFT, KEY_RIGHT, KEY_UP, KEY_DOWN]:
 		return  # held digits and N must not repeat
+	_top_bar.cancel_new()
 	match k.keycode:
 		KEY_LEFT: _move(-1, 0)
 		KEY_RIGHT: _move(1, 0)
@@ -58,6 +61,7 @@ func refresh() -> void:
 		view.queue_redraw()
 
 func reset() -> void:
+	_top_bar.cancel_new()
 	selected = -1
 	locked = 0
 	notes_mode = false
@@ -65,6 +69,7 @@ func reset() -> void:
 
 ## A solved puzzle ends selection and lock.
 func game_changed() -> void:
+	_top_bar.cancel_new()
 	if game.solved():
 		selected = -1
 		locked = 0
@@ -85,6 +90,7 @@ func _apply(i: int, d: int) -> void:
 		game.place(i, d)
 
 func _cell_pressed(i: int, erase: bool) -> void:
+	_top_bar.cancel_new()
 	if not _live():
 		return
 	if erase:
@@ -96,6 +102,7 @@ func _cell_pressed(i: int, erase: bool) -> void:
 	refresh()
 
 func _key_pressed(id: Variant) -> void:
+	_top_bar.cancel_new()
 	if not _live():
 		return
 	match id:

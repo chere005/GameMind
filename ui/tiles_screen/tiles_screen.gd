@@ -1,6 +1,8 @@
 ## Screen: 2048. Moves by swipe (press-release over a fifth of a tile) or arrows/WASD; changes Tiles only via move().
 extends "res://ui/game_screen/game_screen.gd"
 
+const TileBoard := preload("res://ui/tiles_screen/tile_board.gd")
+
 const _KEYS := {KEY_LEFT: &"left", KEY_RIGHT: &"right", KEY_UP: &"up", KEY_DOWN: &"down", KEY_A: &"left", KEY_D: &"right", KEY_W: &"up", KEY_S: &"down"}
 const _DIRS := {&"left": Vector2i.LEFT, &"right": Vector2i.RIGHT, &"up": Vector2i.UP, &"down": Vector2i.DOWN}
 
@@ -65,7 +67,10 @@ func _gui_input(event: InputEvent) -> void:
 			var d := b.position - _press_at
 			_press_at = Vector2(-1, -1)
 			if _board.has_point(b.position - d) and maxf(absf(d.x), absf(d.y)) > _board.size.x / 20:
-				_press(&"right" if d.x > 0 else &"left" if absf(d.x) > absf(d.y) else &"down" if d.y > 0 else &"up")
+				if absf(d.x) > absf(d.y):
+					_press(&"right" if d.x > 0 else &"left")
+				else:
+					_press(&"down" if d.y > 0 else &"up")
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	var k := event as InputEventKey
@@ -78,28 +83,16 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	elif _KEYS.has(k.keycode):
 		_press(_KEYS[k.keycode])
 
+static func move_hint(touch: bool) -> String:
+	return "Swipe to slide the tiles." if touch else "Use the arrow keys to slide."
+
 func _body() -> void:
 	if game.grid.is_empty():
 		return
 	_stat(_score_box, "Score", game.score)
 	_stat(_best_box, "Best", game.best)
-	Style.panel(self, _board, Style.color(&"tile_board"), 0.045 * _board.size.x, Style.color(&"tile_empty"))
-	var pad := 0.021 * _board.size.x
-	var cell := (_board.size.x - 5 * pad) / Tiles.SIDE
-	for i in game.grid.size():
-		var r := Rect2(_board.position + Vector2(pad + (i % Tiles.SIDE) * (cell + pad), pad + (i / Tiles.SIDE) * (cell + pad)), Vector2(cell, cell))
-		var v: int = game.grid[i]
-		if v == 0:
-			Style.box(self, r, Style.color(&"tile_empty"), 0.15 * cell)
-			continue
-		var level := mini(12, roundi(log(v) / log(2.0)) - 1)
-		var paint := Style.color("tile%d" % level)
-		Style.box(self, r, paint.darkened(0.18), cell * 0.15)
-		r.size.y -= cell * 0.038
-		var rim := Style.color(&"tile1") if v >= Tiles.GOAL else paint.lightened(0.24)
-		Style.box(self, r, paint, cell * 0.15, rim, cell * (0.035 if v >= Tiles.GOAL else 0.015))
-		Style.title(self, r.get_center(), str(v), cell * 0.5, Style.color(&"deep" if level < 4 else &"mark_text"), cell * 0.84)
-	var status := "Swipe or use the arrow keys."
+	TileBoard.draw(self, _board, game.grid)
+	var status := move_hint(OS.has_feature("mobile") or DisplayServer.is_touchscreen_available())
 	var ink := Style.color(&"dim")
 	if game.over():
 		status = "No moves left."

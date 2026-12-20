@@ -163,64 +163,56 @@
       "dark": "#0d0420"
     },
     "tile0": {
-      "light": "#f9f5ff",
-      "dark": "#f9f5ff"
+      "light": "#e9dcff",
+      "dark": "#e9dcff"
     },
     "tile1": {
-      "light": "#e4cdff",
-      "dark": "#e4cdff"
+      "light": "#a7caff",
+      "dark": "#a7caff"
     },
     "tile2": {
-      "light": "#bdbaff",
-      "dark": "#bdbaff"
+      "light": "#ffb196",
+      "dark": "#ffb196"
     },
     "tile3": {
-      "light": "#d798ff",
-      "dark": "#d798ff"
+      "light": "#d899ff",
+      "dark": "#d899ff"
     },
     "tile4": {
-      "light": "#603ac6",
-      "dark": "#603ac6"
+      "light": "#6536ca",
+      "dark": "#6536ca"
     },
     "tile5": {
-      "light": "#8c209e",
-      "dark": "#8c209e"
+      "light": "#a01959",
+      "dark": "#a01959"
     },
     "tile6": {
-      "light": "#4834b3",
-      "dark": "#4834b3"
+      "light": "#2249ae",
+      "dark": "#2249ae"
     },
     "tile7": {
-      "light": "#6f157d",
-      "dark": "#6f157d"
+      "light": "#711794",
+      "dark": "#711794"
     },
     "tile8": {
-      "light": "#372075",
-      "dark": "#372075"
+      "light": "#005263",
+      "dark": "#005263"
     },
     "tile9": {
-      "light": "#4c0f5e",
-      "dark": "#4c0f5e"
+      "light": "#35126b",
+      "dark": "#35126b"
     },
     "tile10": {
-      "light": "#21094a",
-      "dark": "#21094a"
+      "light": "#ffcf54",
+      "dark": "#ffcf54"
     },
     "tile11": {
-      "light": "#380e37",
-      "dark": "#380e37"
+      "light": "#6ff4d9",
+      "dark": "#6ff4d9"
     },
     "tile12": {
-      "light": "#130621",
-      "dark": "#130621"
-    },
-    "tile_board": {
-      "light": "#413058",
-      "dark": "#281c40"
-    },
-    "tile_empty": {
-      "light": "#6c597f",
-      "dark": "#504268"
+      "light": "#ffa6de",
+      "dark": "#ffa6de"
     },
     "mini_cell": {
       "light": "#ffffff",
@@ -229,6 +221,34 @@
     "mini_active": {
       "light": "#e6e1fb",
       "dark": "#6c509a"
+    },
+    "tile13": {
+      "light": "#8ee3ff",
+      "dark": "#8ee3ff"
+    },
+    "tile14": {
+      "light": "#ffa35c",
+      "dark": "#ffa35c"
+    },
+    "tile15": {
+      "light": "#c5ed73",
+      "dark": "#c5ed73"
+    },
+    "tile16": {
+      "light": "#fff5fa",
+      "dark": "#fff5fa"
+    },
+    "tile_rim": {
+      "light": "#fff6cd",
+      "dark": "#fff6cd"
+    },
+    "tile_board": {
+      "light": "#392b54",
+      "dark": "#241a39"
+    },
+    "tile_empty": {
+      "light": "#604e7b",
+      "dark": "#45365f"
     }
   },
   "colors": {

@@ -1,9 +1,9 @@
 ## Icons in a 100-unit square.
 extends RefCounted
 
-const ACCENTS := [&"lilac_fill", &"guess_fill", &"tile3", &"mini_fill"]
+const ACCENTS := {"mini": &"mini_fill", "word_guess": &"guess_fill", "sudoku": &"lilac_fill", "tiles": &"tile3"}
 const MARK := [&"lilac_fill", &"guess_fill", &"mini_fill", &"tile3"]
-const INKS := [&"entry", &"guess", &"entry", &"mini"]
+const INKS := {"mini": &"mini", "word_guess": &"guess", "sudoku": &"entry", "tiles": &"entry"}
 
 static func mark(item: CanvasItem, center: Vector2, side: float) -> void:
 	var unit := side * 0.46
@@ -11,25 +11,25 @@ static func mark(item: CanvasItem, center: Vector2, side: float) -> void:
 		var at := center + Vector2((i % 2) - 0.5, (i >> 1) - 0.5) * side * 0.54
 		Style.box(item, Rect2(at - Vector2.ONE * unit / 2, Vector2.ONE * unit), Style.color(MARK[i]), unit * (0.5 if i == 1 else 0.25))
 
-static func icon(item: CanvasItem, index: int, center: Vector2, side: float) -> void:
+static func icon(item: CanvasItem, id: String, center: Vector2, side: float) -> void:
 	item.draw_set_transform(center, -0.10, Vector2.ONE * side / 100)
-	var paint := Style.color(ACCENTS[index])
-	match index:
-		0:
+	var paint := Style.color(ACCENTS[id])
+	match id:
+		"sudoku":
 			for i in 9:
 				var pos := Vector2(i % 3 - 1, i / 3 - 1) * 29
 				_tile(item, pos, 25, paint if i in [0, 4, 7] else paint.lightened(0.66), ["3","","","","7","","","5",""][i])
-		1:
+		"word_guess":
 			for i in 3:
 				var pos := Vector2((i - 1) * 29, -12 if i == 1 else 4)
 				_tile(item, pos, 27, paint if i != 0 else Style.color(&"mini_fill"), "WIN"[i])
 			for i in 3:
 				item.draw_circle(Vector2((i - 1) * 12, 32), 3.5, paint, true, -1, true)
-		2:
+		"tiles":
 			for i in 4:
 				var pos := Vector2(-22 + 43 * (i % 2), -21 + 43 * (i / 2))
 				_tile(item, pos, 39, Style.color("tile%d" % i), str(2 << i))
-		3:
+		"mini":
 			for y in 5:
 				for x in 5:
 					if (y < 2 and x > 2) or (y > 2 and x < 2):

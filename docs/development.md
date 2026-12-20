@@ -74,7 +74,8 @@ ui/                  everything drawn or touched
   word_guess_screen/
     word_guess_screen.gd WordGuessScreen: tiles and keyboard
   tiles_screen/
-    tiles_screen.gd  TilesScreen: score boxes, board, swipe and arrow keys
+    tiles_screen.gd  TilesScreen: score boxes, touch and keyboard input
+    tile_board.gd    Tile colors, numbers and geometry for play and history
   history_screen/
     history_screen.gd HistoryScreen: the one screen of solved puzzles for every game (bar, Previous/Next, details, keys)
     history_boards.gd Read-only pictures of a finished puzzle per game (static)

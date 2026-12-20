@@ -3,6 +3,8 @@
 ## being played.
 extends RefCounted
 
+const TileBoard := preload("res://ui/tiles_screen/tile_board.gd")
+
 ## Draws `e` of game `id` in `area`.
 static func draw(item: CanvasItem, id: String, area: Rect2, e: Dictionary) -> void:
 	match id:
@@ -72,23 +74,7 @@ static func _tiles(item: CanvasItem, area: Rect2, e: Dictionary) -> void:
 	var side := minf(area.size.x, area.size.y)
 	var board := _square(area, side)
 	board.position.y += (area.size.y - side) / 2
-	Style.panel(item, board, Style.color(&"tile_board"), 0.045 * side, Style.color(&"tile_empty"))
-	var pad := 0.021 * side
-	var cell := (side - 5 * pad) / Tiles.SIDE
-	var grid: Array = e["grid"]
-	for i in grid.size():
-		var r := Rect2(board.position + Vector2(pad + (i % Tiles.SIDE) * (cell + pad), pad + (i / Tiles.SIDE) * (cell + pad)), Vector2(cell, cell))
-		var v := int(grid[i])
-		if v == 0:
-			Style.box(item, r, Style.color(&"tile_empty"), 0.15 * cell)
-			continue
-		var level := mini(12, roundi(log(v) / log(2.0)) - 1)
-		var paint := Style.color("tile%d" % level)
-		Style.box(item, r, paint.darkened(0.18), cell * 0.15)
-		r.size.y -= cell * 0.038
-		var rim := Style.color(&"tile1") if v >= Tiles.GOAL else paint.lightened(0.24)
-		Style.box(item, r, paint, cell * 0.15, rim, cell * (0.035 if v >= Tiles.GOAL else 0.015))
-		Style.title(item, r.get_center(), str(v), cell * 0.5, Style.color(&"deep" if level < 4 else &"mark_text"), cell * 0.84)
+	TileBoard.draw(item, board, e["grid"])
 
 ## The words of a crossword's entries in order: [number, "Across"/"Down", word, clue].
 static func mini_entries(grid: String) -> Array:
