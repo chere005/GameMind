@@ -116,6 +116,13 @@ codesign --verify --deep --strict "$app"
 dl=build/web/downloads
 if [ "$private" = 1 ]; then
   echo "== private edition: no downloads, no publish"
+  # Private editions skip the download loop, so submit the installed universal bundle here.
+  ditto -c -k --keepParent "$app" build/notarize-universal.zip
+  xcrun notarytool submit build/notarize-universal.zip --keychain-profile "$profile" --wait > build/notarize-universal.log 2>&1 \
+    && grep -q "status: Accepted" build/notarize-universal.log || { cat build/notarize-universal.log >&2; exit 1; }
+  xcrun stapler staple "$app"
+  xcrun stapler validate "$app"
+  spctl --assess --type execute "$app"
   test ! -e data/update-key.pub.pem || { echo "a private edition must not ship the update key (edition.json remove)" >&2; exit 1; }
 else
 echo "== downloads"
