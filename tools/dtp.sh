@@ -166,6 +166,9 @@ release = {"tag_name": version, "published_at": time.strftime("%Y-%m-%dT%H:%M:%S
 (dl / "release.json").write_text(json.dumps(release, indent=1) + "\n")
 PY
 
+# Keep the web runtime notices with the web export, separate from desktop packages.
+printf '\n' >> build/web/COPYRIGHT.txt
+cat tools/LICENSE-web.txt >> build/web/COPYRIGHT.txt
 echo "== publish $url/"
 # Upload beside live, verify, swap; keep one previous copy.
 stage=$(ssh -o BatchMode=yes "$host" "mktemp -d /home/protected/$slug-stage.XXXXXXXX")
@@ -191,7 +194,7 @@ mv "$stage" "$live" || { if [ -d "$previous" ]; then mv "$previous" "$live"; fi;
 REMOTE
 trap - EXIT
 # Live only when the site serves the built bytes.
-for f in index.html index.js index.wasm index.pck; do
+for f in index.html index.js index.wasm index.pck COPYRIGHT.txt; do
   served=$(curl -fsS --retry 5 --retry-delay 2 "$url/$f" | shasum -a 256)
   [ "$served" = "$(shasum -a 256 < "build/web/$f")" ] || { echo "$url/$f is not this build" >&2; exit 1; }
 done

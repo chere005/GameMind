@@ -30,6 +30,9 @@ FILES = ("main.tscn", "project.godot", "export_presets.cfg", "icon.svg", "icon.s
 LEFT_OUT = {"tools/words.py", "tools/mini.py", "tools/stage.py", "tests/test_editions.py"}
 
 
+STORE_BUNDLE = "com.seancheren.gamemind"
+
+
 def manifest(edition):
     """The edition's settings ({} keys filled from GameMind's for none)."""
     if edition is None:
@@ -101,18 +104,32 @@ def _copy(source, target):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--edition", type=Path, help="overlay folder holding edition.json")
+    parser.add_argument("--app-store", action="store_true", help="use the registered iOS ID in the GameMind store stage")
     parser.add_argument("--info", action="store_true", help='print "<name> <slug> <bundle id>" and stop')
     parser.add_argument("paths", nargs="*", type=Path, help="[overlay dir] <new dir>")
     args = parser.parse_args()
     edition, paths = args.edition, list(args.paths)
     if len(paths) == 2 and edition is None:
         edition = paths.pop(0)
+    if args.app_store and edition is not None:
+        parser.error("GameMind's store identifier cannot be used by another edition")
     if args.info:
         if paths:
             parser.error("--info takes no paths")
         m = manifest(edition)
-        print(m["name"], m["slug"], m["bundle_id"])
+        print(m["name"], m["slug"], STORE_BUNDLE if args.app_store else m["bundle_id"])
     elif len(paths) != 1:
         parser.error("give one new directory (and at most one overlay)")
     else:
-        print(stage(paths[0], edition))
+        dest = stage(paths[0], edition)
+        if args.app_store:
+            presets = dest / "export_presets.cfg"
+            config = presets.read_text(encoding="utf-8")
+            before, marker, rest = config.partition('platform="iOS"')
+            ios, sep, after = rest.partition("\n[preset.3]")
+            field = 'application/bundle_identifier="%s"'
+            if not marker or not sep or ios.count(field % BASE["bundle_id"]) != 1:
+                parser.error("Unexpected iOS preset")
+            ios = ios.replace(field % BASE["bundle_id"], field % STORE_BUNDLE)
+            presets.write_text(before + marker + ios + sep + after, encoding="utf-8")
+        print(dest)

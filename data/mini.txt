@@ -8,15 +8,15 @@ act Curtain-to-curtain chunk of a play
 actor Oscar hopeful, perhaps
 add Make 2 into 3, say
 ado Much ___ About Nothing
-adult Tadpole, once it’s all grown up
+adult Someone past childhood
 aft Toward a ship’s stern
 after Happily ever ___
-again Play it ___, Sam
+again Word after try on a second attempt
 agar Lab dish gel from seaweed
 age Ice, Stone or Bronze, e.g
 aged Like a fine cheddar
 agent Smith of The Matrix, for one
-ago A long time ___ in a galaxy far away
+ago Word after a stretch of time in the past
 agree See eye to eye, in a way
 aha Light-bulb moment’s exclamation
 ahead Full speed ___!
@@ -34,7 +34,7 @@ album Thriller or Abbey Road, e.g
 ale Ginger ___ for an upset tummy
 alert Tornado warning on your phone
 alike Like two peas in a pod
-alive Bee Gees’ “Stayin’ ___”
+alive Still in the running, or breathing
 all Musketeers’ “___ for one”
 allow Grant a green light to
 aloe Succulent in after-sun gels
@@ -254,7 +254,7 @@ broke Flat ___, penniless
 brook Tolerate, as no argument
 broom Quidditch ride
 brow Furrowed by worry
-brown What can ___ do for you, per UPS?
+brown Color of a paper lunch bag
 brush Painter’s tool, or a narrow escape
 buck Passing it dodges responsibility
 bud Rose before it blooms
@@ -535,7 +535,7 @@ drag Wind resistance on a plane
 drain Use up, as a phone battery
 drama Teen’s specialty, parents say
 draw Pencil’s job, or a 0-0 score
-dream I Have a ___ (famous speech)
+dream Nighttime story your brain tells itself
 dress Cinderella’s ball outfit
 drill Fire ___ (school routine)
 drink In the ___ (slangy ocean)
@@ -719,7 +719,7 @@ food Meals
 fool Dessert made with whipped cream
 foot Bottom of the bed
 for ___ better or worse
-force Star Wars energy field
+force A push or a pull, in physics
 ford Cross a stream without a bridge
 fore Golfer’s cry of caution
 forge Counterfeit
@@ -982,7 +982,7 @@ isle Man or Wight, for instance
 issue Subscribers get one monthly
 itch Something you can’t help but scratch
 item Single entry on a to-do list
-its Pronoun with no apostrophe, unlike “it’s”
+its Possessive form of it
 ivory Elephant’s tusk material
 ivy Clinging plant on old brick walls
 jack Poker face card, or flat-tire fixer
@@ -1355,7 +1355,7 @@ odds ___ and ends
 ode Keats penned one to a nightingale
 odor Something that makes you hold your nose
 off Switch position in a dark room
-offer “You can’t refuse” deal
+offer A bid on a house
 often How ___ do you floss?
 ogle Look at too long and rudely
 ogre Shrek’s species
@@ -1370,7 +1370,7 @@ olive Pimiento’s stuffed host
 omen Sign of things to come
 omit Cut from the guest list
 once ___ in a blue moon
-one Number in “___ for the money”
+one Number on the smallest dollar bill
 onion Layered veggie that makes chefs weep
 only ___ child, no siblings
 onto Latching ___ an idea
@@ -1541,7 +1541,7 @@ prey Hawk’s quarry
 price Tag number
 pride Lion group, or a sin of Lucifer
 prim Strait-laced
-prime Peak, or a number divisible only by itself
+prime Number with exactly two positive divisors
 print Newspaper’s ink
 prior Earlier
 prize Trophy
@@ -1696,7 +1696,7 @@ round Pub order for the whole table
 rout What a 40-3 final score is
 route Mail carrier’s daily loop
 roux Gumbo thickener
-rove Where the buffalo ___ in a song
+rove Wander without a set route
 row ___, ___, ___ your boat
 royal Like the best flush in poker
 rub “Aye, there’s the ___,” per Hamlet
@@ -1756,7 +1756,7 @@ scout Baseball’s talent hunter in the stands
 screw Driver’s partner in a toolbox
 scum Green layer on a stagnant pond
 sea Red, Dead or Black body
-seal “Kiss from a Rose” singer
+seal Ocean swimmer with flippers and whiskers
 seam Pants split along this
 sear Give a steak its crust
 seat Window or aisle, on a plane
@@ -2048,7 +2048,7 @@ that ___ was then
 the Most common English word
 theme Main idea of a story
 then If this, ___ that
-there “Hello ___!” (Obi-Wan’s greeting)
+there Opposite of here
 they ___ say love is blind
 thick Like pea soup fog
 thin Like ice you shouldn’t skate on
@@ -2113,7 +2113,7 @@ tow What a truck does to a parked car
 towel Thing you throw in to quit
 tower Babel’s unfinished project
 town Place painted red on a wild night
-toy Woody or Buzz, in a film
+toy What a child might wind up and let loose
 trace Hint of spice, or follow back
 track Where Olympians run laps
 trade Carpenter’s or plumber’s craft
@@ -2242,7 +2242,7 @@ want “Waste not, ___ not”
 ward Hospital wing, or a minor in guardianship
 warm Getting ___: close, in hide-and-seek
 warn Give a heads-up
-warp ___ speed, Mr. Sulu
+warp What damp wood may do
 wart Folk tale says a toad gives you one
 wary Like a cat near a cucumber
 was Kilroy ___ here
@@ -2273,17 +2273,17 @@ west Go ___, young man
 wet Like paint you shouldn’t touch
 whale Jonah’s lodging
 wham George Michael’s early duo
-what “___’s up, Doc?”
+what Question word that asks for a thing
 wheat Kansas’s sea of grain
 wheel Hamster’s treadmill
 when “___ pigs fly”
-where “___ in the world is Carmen Sandiego?”
+where One-word request for directions
 whey Miss Muffet’s curds partner
 which “___ came first, chicken or egg?”
 while Make hay ___ the sun shines
 whim Spontaneous purchase’s cause
 whip Indiana Jones’s trademark tool
-white Dreaming of a ___ Christmas
+white Color of a freshly painted crosswalk stripe
 whiz Math ___ at the science fair
 whoa Horse-stopping word
 whole The ___ nine yards
@@ -2314,7 +2314,7 @@ wish What you make before blowing out candles
 wisp Smoke trail’s thin trace
 wit At my ___’s end
 witch Wicked ___ of the West
-with “Do you want fries ___ that?”
+with Accompanied by
 wolf Boy who cried ___
 woman Wonder ___
 won South Korea’s currency
@@ -2340,14 +2340,14 @@ write Pen pal’s duty
 wrong Two ___s don’t make a right
 yacht Sleek boat for a regatta
 yak Butter tea’s source in Tibet
-yam Popeye’s “I ___ what I am”
+yam Starchy tuber with a rough skin
 yang Light half of the Taoist circle
 yank Pull hard, as a tooth
 yap Chihuahua’s chatter
 yard Gain 10 of these for a first down
 yarn Tall tale, or knitting material
 yawn Contagious mouth opener
-yeah “She loves you, ___, ___, ___”
+yeah Casual nod in word form
 year Leap ___
 yell Raise your voice at a game
 yelp Review site, or a puppy’s cry

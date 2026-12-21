@@ -11,6 +11,6 @@
 
 **Privacy** · Games and progress stay on your device. Desktop builds check for updates. [Privacy policy](https://seancheren.com/privacy/)
 
-**Docs** · [Controls and history](docs/play.md) · [Build and test](docs/development.md) · [Install and update](docs/distribution.md)
+**Docs** · [Controls and history](docs/play.md) · [Build and test](docs/development.md) · [Distribution](docs/distribution.md)
 
 **License** · [AGPL-3.0-or-later](LICENSE) · © 2026 Sean Cheren

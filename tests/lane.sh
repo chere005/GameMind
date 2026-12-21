@@ -67,6 +67,7 @@ linux_presets() {
     END { for (k in arch) if (e[k]) print k ": " arch[k] }' export_presets.cfg | LC_ALL=C sort
 }
 check "presets: Linux x86_64 and arm64, pck embedded" '[ "$(linux_presets)" = "$(printf "Linux arm64: arm64\nLinux: x86_64")" ]'
+check "dtp: the web build adds Emscripten and musl notices after packaging" 'grep -Fqx "cat tools/LICENSE-web.txt >> build/web/COPYRIGHT.txt" tools/dtp.sh && grep -Fq "Emscripten authors" tools/LICENSE-web.txt && grep -Fq "Rich Felker" tools/LICENSE-web.txt'
 check "dtp: exports both Linux presets" 'grep -q -- "--export-release Linux \"build/linux-x86_64/\$name\"" tools/dtp.sh && grep -q -- "--export-release \"Linux arm64\" \"build/linux-arm64/\$name\"" tools/dtp.sh'
 check "dtp: packages and verifies each Linux arch" 'grep -q "for arch in x86_64 arm64; do" tools/dtp.sh && grep -q "tools/linux.sh package \"\$name\"" tools/dtp.sh && grep -q "tools/linux.sh verify" tools/dtp.sh'
 check "dtp: GameMind by default, an edition from --edition <overlay>, each from its own stage" 'grep -q -- "--edition) \[ -d" tools/dtp.sh && grep -q "tools/stage.py --info \${overlay:+--edition \"\$overlay\"}" tools/dtp.sh && grep -q "tools/stage.py \${overlay:+--edition \"\$overlay\"} \"\$proj_root/\$name\"" tools/dtp.sh'
@@ -74,7 +75,7 @@ check "dtp: only the GameMind run tags and pushes" 'grep -B3 "git tag \"\$versio
 check "dtp: a private edition publishes nothing and tags only its overlay" 'grep -q "\"private\", False" tools/dtp.sh && grep -q "private edition: no downloads, no publish" tools/dtp.sh && grep -q "git -C \"\$overlay\" tag \"\$version\"" tools/dtp.sh'
 check "dtp: notarizes the private universal bundle before installation" 'sed -n "/private edition: no downloads/,/^else$/p" tools/dtp.sh | grep -q "notarytool submit build/notarize-universal.zip --keychain-profile" && grep -q "stapler validate" tools/dtp.sh'
 check "dtp: runs an edition's own tests when the stage has them" 'grep -q "tests/edition.gd" tools/dtp.sh'
-check "ios: takes an overlay, stages it, checks the export-compliance key" 'grep -q -- "--edition) \[ -d" tools/ios.sh && grep -q "tools/stage.py \${overlay:+--edition \"\$overlay\"}" tools/ios.sh && grep -q "ITSAppUsesNonExemptEncryption" tools/ios.sh'
+check "ios: takes an overlay, stages it, checks the export-compliance key" 'grep -q -- "--edition) \[ -d" tools/ios.sh && grep -Fq "tools/stage.py \$store_flag \${overlay:+--edition \"\$overlay\"}" tools/ios.sh && grep -q "ITSAppUsesNonExemptEncryption" tools/ios.sh'
 check "stage: GameMind by default (checkout only: a stage has no stage.py)" '[ ! -f tools/stage.py ] || [ "$(python3 -I tools/stage.py --info)" = "GameMind gamemind com.seancheren.sudokumind" ]'
 check "lanes: both scripts parse" 'bash -n tools/dtp.sh && bash -n tools/ios.sh && bash -n tools/linux.sh'
 check "dtp: the signed sums list the Linux archives" 'grep -q "shasum -a 256 \*.zip \*-setup.exe \*.tar.gz > SHA256SUMS.txt" tools/dtp.sh'

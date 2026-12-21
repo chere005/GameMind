@@ -100,6 +100,7 @@ tools/icons.gd       every platform icon from icon.svg (or an overlay's: -- <ove
 tools/stage.py       copies an isolated project: GameMind, or an edition from an overlay
 tools/dtp.sh         release lane: tools/dtp.sh [--edition <overlay>]
 tools/ios.sh         iPhone lane: export, themed launch screen, build, install: tools/ios.sh [--edition <overlay>]
+tools/appstore.sh    App Store lane: archive, Distribution .ipa, optional upload: tools/appstore.sh --version X.Y.Z [--edition <overlay>] [--plan | --check | --upload]
 ```
 
 ## How it fits together

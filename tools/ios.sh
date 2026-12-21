@@ -25,7 +25,9 @@ while [ $# -gt 0 ]; do
   esac
   shift
 done
-read -r edition _ bundle < <(python3 -I tools/stage.py --info ${overlay:+--edition "$overlay"})
+store_flag=
+if [ -n "${MIND_STORE_VERSION:-}" ] && [ -z "$overlay" ]; then store_flag=--app-store; fi
+read -r edition _ bundle < <(python3 -I tools/stage.py --info $store_flag ${overlay:+--edition "$overlay"})
 [ -n "$bundle" ] || { echo "no edition settings" >&2; exit 1; }
 dir=${args[0]:-$area/$edition/ios}
 case "$dir" in /*) ;; *) dir=$here/$dir ;; esac  # the export runs from the stage
@@ -37,8 +39,14 @@ fi
 echo "== stage $edition"
 proj_root=$(mktemp -d "${TMPDIR:-/tmp}/$edition-ios-stage.XXXXXXXX")
 trap 'rm -rf "$proj_root"' EXIT
-python3 -I tools/stage.py ${overlay:+--edition "$overlay"} "$proj_root/$edition" > /dev/null
+python3 -I tools/stage.py $store_flag ${overlay:+--edition "$overlay"} "$proj_root/$edition" > /dev/null
 cd "$proj_root/$edition"
+if [ -n "${MIND_STORE_VERSION:-}" ]; then
+  # Set the displayed version in the temporary project only, before Godot reads it.
+  [ "$patch_only" = 1 ] && [[ "$MIND_STORE_VERSION" =~ ^[1-9][0-9]*\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]] || exit 1
+  sed -i '' "s|^config/version=.*|config/version=\"$MIND_STORE_VERSION\"|" project.godot
+  grep -Fxq "config/version=\"$MIND_STORE_VERSION\"" project.godot
+fi
 "$godot" --headless --editor --import --path . > /dev/null 2>&1 || true
 grep -q "^config/name=\"$edition\"$" project.godot || { echo "this project is not $edition" >&2; exit 1; }
 

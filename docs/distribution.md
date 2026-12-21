@@ -21,6 +21,7 @@
 | Windows (x86_64) | `/gamemind/downloads/GameMind-<version>-windows-x64-setup.exe` (per-user installer, no admin, unsigned) and `-windows-x64.zip` (one exe, kept for compatibility) | `tools/dtp.sh` |
 | Linux, x86_64 and arm64 | `/gamemind/downloads/GameMind-<version>-linux-x86_64.tar.gz` and `-linux-arm64.tar.gz`: a `GameMind/` folder with the binary (pck embedded), `GameMind.desktop`, `GameMind.png`, `README.txt` (run `./GameMind`) and `COPYRIGHT.txt`; packaged and checked by `tools/linux.sh` | `tools/dtp.sh` |
 | iPhone | installed on the paired phone | `tools/ios.sh`, run last by `tools/dtp.sh` |
+| App Store | App Store Connect build (Distribution-signed .ipa) | `tools/appstore.sh --version X.Y.Z --upload` |
 
 An edition has the same rows under its own slug and file names: `tools/dtp.sh --edition <overlay>` builds them and `tools/ios.sh --edition <overlay>` the iPhone app.
 
@@ -50,3 +51,32 @@ The web build is a single-threaded PWA, so it needs no special headers and can b
 For the iPhone, `tools/ios.sh [--edition <overlay>] [build dir]` stages the app, exports the `iOS` preset (an Xcode project), checks that its Info.plist sets `ITSAppUsesNonExemptEncryption` to false (Godot 4.6's iOS template already does, so uploads skip the export-compliance question; the preset does not add it a second time), patches the launch screen to a `LaunchBackground` colour set (#0f1115 dark, #f6f5f2 light), builds it with the Apple Development identity and installs it on every paired device that already has the app. The default build dir is in the ClaudeDev build image (`~/Library/Developer/ClaudeDev/<App>/ios`, an APFS image from Big Music's `CLAUDIO` folder); the script refuses to run when it is not attached. `--patch-only` stops after the export and the patch.
 
 Exports need Godot's export templates for the editor's exact version (Web, macOS, iOS) in `~/Library/Application Support/Godot/export_templates/`.
+
+## App Store
+
+The App Store stage uses the registered iOS bundle ID `com.seancheren.gamemind`. Ordinary development installs and the desktop app retain `com.seancheren.sudokumind`. The store app gets its own sandbox, so existing test progress stays with the test app.
+
+App Store versions are independent of website releases. Use `tools/appstore.sh --version 1.0.0 --plan` to preview the iPhone and iPad version and tag. Add `--check` instead of `--plan` to verify the local build tools without signing or uploading. Run `bash tests/store-version.sh` to check the separation. Record the tag `app-store/ios/X.Y.Z` in private release history on the shipped commit only after the version is live. Archiving, uploading and TestFlight do not create tags. Website installers retain the existing bare version tags and project version.
+
+Private editions cannot use this lane. For the App Store, `tools/appstore.sh --version X.Y.Z [--edition <overlay>] [--plan | --check | --upload]` runs `tools/ios.sh --patch-only` into `$MIND_BUILD_AREA/<App>/appstore` on the APFS build image, archives it with the build number set to the UTC time (`yymmdd.HHMM`, so every upload is higher; the marketing version comes from `--version` in the disposable iOS stage only), checks the archived Info.plist (bundle ID, build number, `ITSAppUsesNonExemptEncryption` false) and exports a Distribution-signed `.ipa` with Xcode's automatic signing (`method` app-store-connect). `--upload` sends it to App Store Connect instead of writing the `.ipa`; that needs the app record to exist there. The team ID comes from the keychain, as in `tools/ios.sh`. The Distribution certificate and profile come from an Apple ID signed in to Xcode (Admin role) or, without one, an App Store Connect API key: `ASC_KEY_ID`, `ASC_ISSUER_ID` and the key at `~/.appstoreconnect/private_keys/AuthKey_<ASC_KEY_ID>.p8` (never in a repo). The archive itself is development-signed because Godot's Release identity conflicts with automatic signing; the export re-signs it.
+
+Exports need Godot's export templates for the editor's exact version (Web, macOS, iOS) in `~/Library/Application Support/Godot/export_templates/`.
+
+## Google Play
+
+`python3 -IB tools/play.py --version 1.0.0 --code 1 --plan` previews a separate Android version. Increment the version code on each upload. Confirm the package name before first use. Only record `google-play/android/X.Y.Z` in private history after publication. Staging, testing and uploading never tag a release.
+
+To prepare an **unsigned** Android App Bundle, use the matching Godot 4.6 stable `android_source.zip`, JDK 17, Android SDK 36 and the Android export templates. Set the Android and Java SDK paths for the editor. Pick a new directory outside the checkout on the build volume.
+
+```sh
+python3 -IB tests/play-version.py "$TEMPLATE"
+python3 -IB tools/play.py --version 1.0.0 --code 1 --stage "$STAGE" --template "$TEMPLATE"
+godot --headless --path "$STAGE" --import
+godot --headless --path "$STAGE" --export-release Android "$STAGE/../GameMind-1.0.0-1.aab"
+```
+
+The disposable project uses Android API 36 and disables backups and Internet access. Run bundletool validation, inspect the final manifest and check 16 KB page support before device testing. Keep upload signing separate from desktop updates. The staging script has no signing or upload step.
+
+## Runtime source notices
+
+The Attribution screen includes the [Mozilla CA bundle in Godot 4.6](https://github.com/godotengine/godot/blob/4.6-stable/thirdparty/certs/ca-bundle.crt) under MPL-2.0. Update the link and its test when the export templates change. The same screen lists the engine and component licenses, FreeType, Source Sans 3, SCOWL and, on Apple platforms, MoltenVK and its [cereal dependency](https://github.com/KhronosGroup/MoltenVK/blob/v1.2.9/ExternalRevisions/cereal_repo_revision). Preserve the full upstream notice in `data/LICENSE-cereal.txt`. Android staging copies the C++ runtime license from `tools/LICENSE-android.txt` to the data directory. Reconcile it with the native and Gradle release dependencies whenever the template changes. The web release adds the Emscripten, Node.js and musl notices in `tools/LICENSE-web.txt` after packaging the desktop apps.
