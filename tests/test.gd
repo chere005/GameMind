@@ -2103,6 +2103,9 @@ func size_of(c: Control) -> Vector2:
 # Windows the Tiny Crossword history must show every clue whole in: phones (one inside its safe area, a small one, one
 # on its side), a tablet and a desktop window.
 const _CLUE_SIZES := [Vector2i(393, 852), Vector2i(393, 759), Vector2i(360, 640), Vector2i(768, 1024), Vector2i(852, 393), Vector2i(1280, 800)]
+# Near-square windows (one is half a 1920x1080 screen) set the grid beside a narrow list, where one long hyphenated word
+# may be wider than its line: these must show every clue a puzzle shows whole too.
+const _CLUE_SQUARE := [Vector2i(960, 1040), Vector2i(768, 800), Vector2i(600, 640)]
 # Clues of the greatest length an edition writes (43 characters), from narrow letters to wide ones.
 const _LONG_CLUES := ["Little light that tells you the oven is hot", "Fruit in a pie that wins at the county fair", "Short trip to the lake on a hot July Friday",
 	"It follows “Now you see me” in a magic show", "A warm woolly jumper Grandma might knit you", "Window-washing chore someone may moan about",
@@ -2111,8 +2114,9 @@ const _LONG_CLUES := ["Little light that tells you the oven is hot", "Fruit in a
 # The history of a finished Tiny Crossword shows every clue whole. For every grid of the deck, as each puzzle shows it
 # (so with every clue of its words), with each word's widest clue, and with a 43-character clue in every row (what an
 # edition may add), no clue is cut, no word is split, the number and the answer sit on the clue's first line, text is
-# never under the small size, and no line touches another or leaves the list, the picture or the window. Pure
-# arithmetic: the rows come from HistoryBoards.mini_layout, which the draw uses too.
+# never under the small size, and no line touches another or leaves the list, the picture or the window. Near-square
+# windows are held to the first of those: the clues each puzzle shows. Pure arithmetic: the rows come from
+# HistoryBoards.mini_layout, which the draw uses too.
 func _history_clues() -> void:
 	Mini.load_clues()
 	var long_ok := true
@@ -2148,7 +2152,7 @@ func _history_clues() -> void:
 	Style.force_scale = 1.0
 	var memo := {}  # what mini_layout measured, kept from list to list
 	var seen := {}  # rows whose widths were checked
-	for size: Vector2i in _CLUE_SIZES:
+	for size: Vector2i in _CLUE_SIZES + _CLUE_SQUARE:
 		var where := "at %dx%d: " % [size.x, size.y]
 		var app := await _open()
 		root.min_size = Vector2i.ZERO
@@ -2160,7 +2164,8 @@ func _history_clues() -> void:
 		var px := Style.px(history, &"body")
 		var small := Style.px(history, &"small")
 		_check(where + "the Tiny Crossword history's picture lies inside the window (%s)" % body, Rect2(Vector2.ZERO, Vector2(size)).grow(0.5).encloses(body))
-		for kind in 3:
+		_check(where + "the Tiny Crossword history's Previous and Next sit over the picture's two edges", absf(history.hit_rect(&"older").position.x - body.position.x) < 0.5 and absf(history.hit_rect(&"newer").end.x - body.end.x) < 0.5)
+		for kind in (3 if size in _CLUE_SIZES else 1):
 			var faults := []
 			for rows: Array in lists[kind]:
 				# the grid keeps 3/10 of the picture's height, 2/10 under ten clues of the greatest length

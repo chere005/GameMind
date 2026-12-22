@@ -69,21 +69,20 @@ func _layout() -> void:
 	var m := 0.03 * minf(size.x, size.y)
 	var back := Style.fit_label(_BACK, px, 0.6 * size.x)
 	_hits = [[Rect2(0, 0, Style.width(back, px) + 0.3 * px + Style.PILL_PAD * px, bh), &"back"]]
+	var body := Style.px(self, &"body")
 	var col_w := minf(size.x - 2 * m, 1.4 * size.y)
+	if id == "mini":  # a window as short as a phone on its side has the height for one line a clue: 38 text sizes hold the grid and such a list
+		col_w = clampf(38 * body, col_w, size.x - 2 * m)
 	var x := (size.x - col_w) / 2
 	var nav_h := maxf(2.2 * px, 0.055 * size.y)
 	var y := bh + m
 	var button_w := minf(0.4 * col_w, maxf(Style.width(_OLDER, px), Style.width(_NEWER, px)) + 2.4 * px)
 	_hits.append([Rect2(x, y, button_w, nav_h), &"older"])
 	_hits.append([Rect2(x + col_w - button_w, y, button_w, nav_h), &"newer"])
-	var body := Style.px(self, &"body")
 	y += nav_h + 0.5 * m
 	_meta = Rect2(x, y, col_w, 3.9 * body)
 	y = _meta.end.y + 0.3 * m
 	_body = Rect2(x, y, col_w, maxf(0.0, size.y - y - m))
-	if id == "mini":  # a window as short as a phone on its side has the height for one line a clue: 38 text sizes hold the grid and such a list
-		var wide := clampf(38 * body, col_w, size.x - 2 * m)
-		_body = Rect2((size.x - wide) / 2, y, wide, _body.size.y)
 
 func _draw() -> void:
 	_layout()

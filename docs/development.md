@@ -89,7 +89,7 @@ ui/updater.gd        Updater: checks the feed, shows the Install / Later bar, do
 data/update-key.pub.pem  public key the updater verifies with (committed; the private key is never in a repo)
 tests/update.gd      updater checks: feed, asset per platform and arch, signatures, loopback downloads, the Linux swap script
 tests/lane.sh        lane checks: Linux packaging and verification, presets, what tools/dtp.sh builds and signs
-tests/test.gd        headless checks, including damaged saves and settings (the app opens on the picker and Escape leaves every game) and the history's clue list (every grid, every clue of its words and 43-character clues, at six window sizes); runs in any stage too
+tests/test.gd        headless checks, including damaged saves and settings (the app opens on the picker and Escape leaves every game) and the history's clue list (every grid, every clue of its words and 43-character clues, at six window sizes; the clues each puzzle shows at three near-square ones); runs in any stage too
 tests/test_editions.py  stage checks: GameMind stages as it is, an overlay brings its files, additions, removals and names; the checkout holds GameMind's deck only; opaque RGB iOS icon
 tools/mini.py        Rebuild data/mini_tame.txt from data/mini.txt (--count N grids, default 1095; an edition's flagged clues and grids: --flagged FILE --flagged-out FILE)
 tools/notices.gd     writes Notices.text(): the engine's licence notices and the fonts' (fonts/OFL.txt)

@@ -95,8 +95,9 @@ const _ROW := 0.25  ## added between rows, so a one-line row steps 1.45 text siz
 const _TIGHT := 1.15  ## the least line step, for a list with too little height
 
 ## One row of the Tiny Crossword list at text size `lpx` in a list `width` wide: its answer ("word", left edge "at")
-## and its clue in "lines" of whole words that start at "x" and have "room" (a word too long for a line is cut with …).
-## `memo` keeps what was measured, for a caller that lays out many lists; the row is the memo's own, not to be changed.
+## and its clue in "lines" of whole words that start at "x" and have "room" (a word too long for a line is cut with …,
+## and "cut" says so). `memo` keeps what was measured, for a caller that lays out many lists; the row is the memo's
+## own, not to be changed.
 static func _mini_row(entry: Array, lpx: float, width: float, memo: Dictionary) -> Dictionary:
 	var key := [entry[2], entry[3], lpx, width]
 	if not memo.has(key):
@@ -105,12 +106,15 @@ static func _mini_row(entry: Array, lpx: float, width: float, memo: Dictionary) 
 		var x := at + Style.strong_width(word, lpx) + 0.7 * lpx
 		var room := maxf(0.0, width - x)
 		var lines := PackedStringArray([entry[3]])
+		var cut := false
 		if Style.width(entry[3], lpx) > room:
 			lines = Style.wrap_lines(entry[3], lpx, room)
 			for i in lines.size():
 				if not lines[i].contains(" "):
-					lines[i] = Style.clip(lines[i], lpx, room)
-		memo[key] = {"word": word, "at": at, "x": x, "room": room, "lines": lines}
+					var whole := lines[i]
+					lines[i] = Style.clip(whole, lpx, room)
+					cut = cut or lines[i] != whole
+		memo[key] = {"word": word, "at": at, "x": x, "room": room, "lines": lines, "cut": cut}
 	return memo[key]
 
 ## Where a finished Tiny Crossword's grid and its list of `entries` (mini_entries) go in `area`, for body text of `px`
@@ -119,8 +123,9 @@ static func _mini_row(entry: Array, lpx: float, width: float, memo: Dictionary) 
 ## clue too long for the line goes on under itself, broken between words. The list takes the height its rows need and
 ## the grid what is left. Where that is too little (stacked: under 3/10 of the area's height for the grid) the text
 ## drops toward the small size, then the lines close up, then a stacked grid gives way down to 2/10; only an area
-## that still cannot hold the list cuts the longest clues with …. Pure arithmetic: _mini draws it and tests/test.gd
-## measures it (`memo`: see _mini_row).
+## that still cannot hold the list cuts the longest clues with …. The text also drops toward the small size while a
+## word is too long for its line (a hyphenated one in the narrow list beside the grid). Pure arithmetic: _mini draws it
+## and tests/test.gd measures it (`memo`: see _mini_row).
 static func mini_layout(area: Rect2, px: float, small: float, entries: Array, memo := {}) -> Dictionary:
 	var wide := area.size.x >= 1.3 * area.size.y
 	var gap := 0.04 * area.size.x if wide else 0.03 * area.size.y
@@ -129,11 +134,14 @@ static func mini_layout(area: Rect2, px: float, small: float, entries: Array, me
 	var room := area.size.y if wide else area.size.y - gap - side
 	var lpx := px
 	var lines := 0
-	while true:  # the largest text whose rows fit at their usual spacing; the small size when none does
+	while true:  # the largest text that cuts no word and whose rows fit at their usual spacing; the small size when none does
 		lines = 0
+		var cut := false
 		for entry: Array in entries:
-			lines += _mini_row(entry, lpx, width, memo)["lines"].size()
-		if (lines * _LINE + entries.size() * _ROW) * lpx <= room or lpx <= minf(px, small):
+			var row := _mini_row(entry, lpx, width, memo)
+			lines += row["lines"].size()
+			cut = cut or row["cut"]
+		if (not cut and (lines * _LINE + entries.size() * _ROW) * lpx <= room) or lpx <= minf(px, small):
 			break
 		lpx = maxf(minf(px, small), lpx - 1)
 	var rows := []
