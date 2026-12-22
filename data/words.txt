@@ -7018,7 +7018,6 @@ boniness
 boning
 bonito
 bonitos
-bonkers
 bonnet
 bonnets
 bonnier
@@ -14840,7 +14839,6 @@ crannies
 cranny
 crape
 crappie
-crappies
 crapshooter
 crapshooters
 crash
@@ -31319,7 +31317,6 @@ husks
 husky
 hussar
 hussars
-hussies
 hustings
 hustle
 hustled
@@ -47691,7 +47688,6 @@ pimpled
 pimples
 pimplier
 pimpliest
-pimply
 pinafore
 pinafores
 pinata
@@ -66194,7 +66190,6 @@ titter
 tittered
 tittering
 titters
-titties
 tittle
 tittles
 titular
