@@ -82,6 +82,9 @@ check "dtp: the signed sums list the Linux archives" 'grep -q "shasum -a 256 \*.
 check "dtp: release.json lists every download" 'grep -q "for f in sorted(dl.glob(\"\*\")) if f.name != \"release.json\"" tools/dtp.sh'
 check "dtp: runs these lane checks and the updater tests" 'grep -qx "tests/lane.sh" tools/dtp.sh && grep -q "tests/update.gd" tools/dtp.sh'
 
+check "dtp: a deploy lock sends the site through its gate instead of ssh" 'sed -n "/^if locked; then$/,/^else$/p" tools/dtp.sh | grep -Fqx "  \"\$lock_push\" \"\$slug\" site=build/web" && grep -q "^locked || ssh" tools/dtp.sh'
+check "signing: a private edition gets the notary profile too" 'grep -B1 "if \[ \"\$private\" = 0 \]; then" tools/signing.sh | grep -q "profile="'
+
 check "signing: one Developer ID, team, profile and matching update key" "bash tests/signing.sh"
 echo "$failed failed"
 [ "$failed" = 0 ]

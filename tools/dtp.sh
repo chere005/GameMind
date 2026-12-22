@@ -34,6 +34,14 @@ godot=${GODOT:-/Applications/Godot.app/Contents/MacOS/Godot}
 host=ssh.nyc1.nearlyfreespeech.net
 url=https://seancheren.com/$slug
 app=build/mac/$name.app
+# The deploy lock, if this Mac has one: DEPLOY_LOCK_ON (a file that exists while it is on) and DEPLOY_LOCK_PUSH (its
+# upload command) in the environment or the untracked machine settings, as in BoardMind.
+machine=${MIND_MACHINE_ENV:-.local/machine.env}
+setting() { [ ! -f "$machine" ] || sed -n "s/^$1=//p" "$machine" | tail -1 | sed -e 's/^"\(.*\)"$/\1/' -e "s|^\\\$HOME/|$HOME/|"; }
+lock_on=${DEPLOY_LOCK_ON:-$(setting DEPLOY_LOCK_ON)}
+lock_push=${DEPLOY_LOCK_PUSH:-$(setting DEPLOY_LOCK_PUSH)}
+locked() { [ -n "$lock_on" ] && [ -e "$lock_on" ]; }
+! locked || [ -x "$lock_push" ] || { echo "the deploy lock is on, but DEPLOY_LOCK_PUSH is not a command" >&2; exit 1; }
 updatekey=${MIND_UPDATE_KEY:-$HOME/.mindgames/update-key.pem}  # private, outside every repo; signs SHA256SUMS.txt
 updatepub=data/update-key.pub.pem  # its public half, committed, built into the app
 version=$(sed -n 's/^config\/version="\(.*\)"$/\1/p' project.godot)
@@ -109,7 +117,7 @@ test -x "build/linux-x86_64/$name" && test -x "build/linux-arm64/$name"
 "$godot" --headless --path . -s tools/notices.gd -- build/web/COPYRIGHT.txt
 cp build/web/COPYRIGHT.txt "$app/Contents/Resources/"
 # Universal template; check both archs.
-lipo "$app/Contents/MacOS/$name" -verify_arch arm64 x86_64
+for arch in arm64 x86_64; do lipo "$app/Contents/MacOS/$name" -verify_arch "$arch"; done  # some lipo versions refuse two at once
 codesign --force --options runtime --timestamp --sign "$identity" "$app"
 codesign --verify --deep --strict "$app"
 
@@ -170,6 +178,11 @@ PY
 printf '\n' >> build/web/COPYRIGHT.txt
 cat tools/LICENSE-web.txt >> build/web/COPYRIGHT.txt
 echo "== publish $url/"
+# Where a deploy lock is on, only its gate can reach the website: it checks the signed downloads and uploads them, the
+# site, then the feed, and refreshes the installers page. Earlier downloads stay.
+if locked; then
+  "$lock_push" "$slug" site=build/web
+else
 # Upload beside live, verify, swap; keep one previous copy.
 stage=$(ssh -o BatchMode=yes "$host" "mktemp -d /home/protected/$slug-stage.XXXXXXXX")
 case "$stage" in
@@ -193,17 +206,19 @@ fi
 mv "$stage" "$live" || { if [ -d "$previous" ]; then mv "$previous" "$live"; fi; exit 1; }
 REMOTE
 trap - EXIT
-# Live only when the site serves the built bytes.
+fi
+# Live only when the site serves the built bytes. The edge cache serves old copies for minutes, so ask for ?x=<random>.
+fresh() { echo "$1?x=$(openssl rand -hex 8)"; }
 for f in index.html index.js index.wasm index.pck COPYRIGHT.txt; do
-  served=$(curl -fsS --retry 5 --retry-delay 2 "$url/$f" | shasum -a 256)
+  served=$(curl -fsS --retry 5 --retry-delay 2 "$(fresh "$url/$f")" | shasum -a 256)
   [ "$served" = "$(shasum -a 256 < "build/web/$f")" ] || { echo "$url/$f is not this build" >&2; exit 1; }
 done
 for f in "$dl"/*; do
-  size=$(curl -fsSI --retry 5 --retry-delay 2 "$url/downloads/$(basename "$f")" | tr -d '\r' | sed -n 's/^[Cc]ontent-[Ll]ength: //p' | tail -1)
+  size=$(curl -fsSI --retry 5 --retry-delay 2 "$(fresh "$url/downloads/$(basename "$f")")" | tr -d '\r' | sed -n 's/^[Cc]ontent-[Ll]ength: //p' | tail -1)
   [ "$size" = "$(stat -f %z "$f")" ] || { echo "$url/downloads/$(basename "$f") is not this build" >&2; exit 1; }
 done
 
-ssh -o BatchMode=yes "$host" 'touch /home/protected/installers-refresh'
+locked || ssh -o BatchMode=yes "$host" 'touch /home/protected/installers-refresh'  # the gate does it itself
 fi
 
 echo "== install /Applications/$name.app"

@@ -31,8 +31,8 @@ print(*matches.pop())
 check_release_signing() {
   local failed=0 public
   select_developer_id || failed=1
+  profile=${MIND_NOTARY_PROFILE:-${NOTARY_PROFILE:-DisplayMind}}  # private editions are notarized too
   if [ "$private" = 0 ]; then
-    profile=${MIND_NOTARY_PROFILE:-${NOTARY_PROFILE:-DisplayMind}}
     if ! xcrun notarytool history --keychain-profile "$profile" >/dev/null 2>&1; then
       echo "Cannot access notarization history. Check Xcode, network and MIND_NOTARY_PROFILE." >&2
       failed=1
