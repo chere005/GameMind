@@ -2,18 +2,20 @@
 
 Every grid is a 5x5 with a few black squares, symmetric under a half turn, whose entries are 3-5 letters (mostly 4
 and 5); every letter is in one across and one down entry. A backtracking fill tries the entry with the fewest
-fitting words first and prefers the words used least so far, so the 730 grids spread the whole bank.
+fitting words first and prefers the words used least so far, so the grids (1095 unless --count says otherwise)
+spread the whole bank. A bank line is `word clue`, with alternative clues separated by " | ".
 An edition's flagged clues ("!" before the clue) live in its overlay: --flagged FILE adds them, and grids that use
 a flagged word (at least one each) go to --flagged-out FILE (that edition's mini_<tone>.txt). Each deck has its own
 random sequence, so the tame grids never depend on the flagged clues.
-Usage (repo root): python3 tools/mini.py [--flagged FILE --flagged-out FILE]
+A word is flagged when its first clue is.
+Usage (repo root): python3 tools/mini.py [--count N] [--flagged FILE --flagged-out FILE]
 """
 from collections import Counter, defaultdict
 from pathlib import Path
 import argparse
 import random
 
-COUNT = 730
+COUNT = 1095
 CAP = 20  # most grids one word may appear in
 # Black squares ("#") of each shape, rows top to bottom; mirror images are added below. Weights favour 5-letter runs.
 SHAPES = [
@@ -26,13 +28,15 @@ SHAPES = [
 parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 parser.add_argument("--flagged", type=Path)
 parser.add_argument("--flagged-out", type=Path)
+parser.add_argument("--count", type=int, default=COUNT)
 args = parser.parse_args()
 root = Path(__file__).resolve().parents[1] / "data"
 def bank(path):
     out = {}
     for line in path.read_text(encoding="utf-8").splitlines():
         word, clue = line.split(" ", 1)
-        assert word not in out and 3 <= len(word) <= 5 and word.isalpha() and word.islower() and clue.strip("!"), line
+        options = [o.strip().removeprefix("!").strip() for o in clue.split(" | ")]
+        assert word not in out and 3 <= len(word) <= 5 and word.isalpha() and word.islower() and all(options), line
         out[word] = clue
     return out
 
@@ -42,7 +46,7 @@ words = dict(base)
 if args.flagged:
     words.update(bank(args.flagged))  # an edition's clue replaces the tame one, as the stage appends it last
 flagged = {w for w, clue in words.items() if clue.startswith("!")}
-assert not any(c.startswith("!") for c in base.values()), "flagged clues belong in an edition's overlay"
+assert not any(o.strip().startswith("!") for c in base.values() for o in c.split(" | ")), "flagged clues belong in an edition's overlay"
 
 
 def slots(mask):
@@ -155,9 +159,9 @@ def build(tone):
     seeds = sorted(flagged)
     result, seen = [], set()
     tries = 0
-    while len(result) < COUNT:
+    while len(result) < args.count:
         tries += 1
-        assert tries < COUNT * 60, f"{tone}: only {len(result)} grids"
+        assert tries < args.count * 60, f"{tone}: only {len(result)} grids"
         shape = rng.choices(range(len(shapes)), [w * (made[i] + 1) / (tried[i] + 2) for i, (_, _, w) in enumerate(shapes)])[0]
         tried[shape] += 1
         mask, runs, _ = shapes[shape]

@@ -218,7 +218,8 @@ func _load_mini(next := false) -> void:
 	if next:
 		seeds.advance("mini")
 	mini.seed_code = seeds.code
-	mini.load_puzzle(seeds.value("mini"), seeds.count("mini") + 1)
+	var pick := SharedSeed.deal(SharedSeed.number(seeds.code), "mini", seeds.count("mini"), Mini.grid_count())
+	mini.load_puzzle(seeds.value("mini"), seeds.count("mini") + 1, pick)
 
 func _game_chosen(which: String) -> void:
 	match which:

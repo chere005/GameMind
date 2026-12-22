@@ -19,6 +19,7 @@ func _initialize() -> void:
 	Tiles.save_path = ""
 	App.start_path = ""
 	_seed_core()
+	_deal_core()
 	_mini_core()
 	_palette()
 	_puzzle()
@@ -957,7 +958,7 @@ func _mini_core() -> void:
 			continue
 		var boards := FileAccess.get_file_as_string("res://data/mini_%s.txt" % deck).split("\n",false)
 		var unique := {}
-		var valid := boards.size() == 730
+		var valid := boards.size() >= 730
 		for grid in boards:
 			m.grid = grid
 			unique[grid]=true
@@ -973,7 +974,7 @@ func _mini_core() -> void:
 			valid = valid and seen.size()==m.starts.size() and covered.size()==25-grid.count("#")
 			for i: int in covered:
 				valid = valid and covered[i] == 2  # every letter is in one across and one down entry
-		_check(deck+" grids are unique and fully clued",valid and unique.size()==730)
+		_check(deck+" grids are at least 730, unique and fully clued",valid and unique.size()==boards.size())
 	Mini.save_path = _path+".mini"
 	m = Mini.new()
 	var other := ConfigFile.new()  # letters an older version kept for the other deck's crossword 15
@@ -991,7 +992,7 @@ func _mini_core() -> void:
 	_check("Tiny Crossword moves on to another puzzle",not m.in_progress() and m.grid!=start)
 	m.load_puzzle(15,2)
 	var file := FileAccess.open(Mini.save_path,FileAccess.WRITE)
-	file.store_string("[%s]\npuzzle=15\nletters=\"AB\"\n" % Edition.TONE)
+	file.store_string("[%s]\npuzzle=15\ngrid=\"%s\"\nletters=\"AB\"\n" % [Edition.TONE, m.grid])
 	file.close()
 	m.load_puzzle(15,2)
 	_check("Tiny Crossword ignores damaged letters",not m.in_progress() and m.letters==".".repeat(25))
@@ -1142,6 +1143,13 @@ func _seed_core() -> void:
 	DirAccess.remove_absolute(Tiles.save_path)
 	Tiles.save_path = ""
 
+# Puzzle `n` (1-based) of Word Guess and crossword `index` (0-based) as App deals them.
+func _deal_word(w: WordGuess, code: String, n: int) -> void:
+	w.new_game(SharedSeed.sequence(SharedSeed.number(code), "word_guess", n - 1), {"seed": code, "n": n})
+
+func _deal_cross(m: Mini, number: int, index: int) -> void:
+	m.load_puzzle(SharedSeed.sequence(number, "mini", index), index + 1, SharedSeed.deal(number, "mini", index, Mini.grid_count()))
+
 var _quiet_failed := 0
 
 # Counts a failure without printing every passing line; _check_quiet's total is read through _quiet_failed.
@@ -1216,11 +1224,11 @@ func _seed_ui(size: Vector2i) -> void:
 	var level := Game.new()
 	level.new_game("Easy", SharedSeed.sequence(number, "sudoku", 0))
 	var deck := WordGuess.new()
-	deck.new_game(SharedSeed.sequence(number, "word_guess", 0))
+	_deal_word(deck, "001234", 1)
 	var start := Tiles.new()
 	start.new_game("", SharedSeed.sequence(number, "tiles", 0))
 	var cross := Mini.new()
-	cross.load_puzzle(SharedSeed.sequence(number, "mini", 0))
+	_deal_cross(cross, number, 0)
 	app._game_chosen("sudoku")
 	_check(where + "Sudoku asks for a level first", _only(app, "LevelScreen"))
 	app._level_chosen("Easy")
@@ -1244,7 +1252,7 @@ func _seed_ui(size: Vector2i) -> void:
 	var word: Control = app.get_node("WordGuessScreen")
 	_check(where + "a solved Word Guess offers Next", app.word_guess.won() and word._top_action() == "Next ›")
 	await _later()
-	deck.new_game(SharedSeed.sequence(number, "word_guess", 1))
+	_deal_word(deck, "001234", 2)
 	_check(where + "Word Guess brings up the next word of the seed", app.word_guess.answer == deck.answer and app.word_guess.answer != answer and app.word_guess.guesses.is_empty() and app.seeds.count("word_guess") == 2)
 	app.tiles.grid.assign([2, 4, 2, 4, 4, 2, 4, 2, 2, 4, 2, 4, 4, 2, 4, 2])
 	app.tiles.changed.emit()
@@ -1264,7 +1272,7 @@ func _seed_ui(size: Vector2i) -> void:
 	app.mini.type_letter(".")
 	_check(where + "a finished Tiny Crossword is solved", app.mini.solved())
 	await _later()
-	cross.load_puzzle(SharedSeed.sequence(number, "mini", 1))
+	_deal_cross(cross, number, 1)
 	_check(where + "Tiny Crossword brings up the next crossword of the seed", app.mini.value == cross.value and app.mini.value != puzzle and app.mini.grid == cross.grid and not app.mini.solved() and app.mini.number == 2 and app.seeds.count("mini") == 1)
 	_check(where + "the games after solving are not left on a finished board", not app.word_guess.finished() and not app.tiles.over() and not app.game.solved() and not app.mini.solved())
 	# a lost Word Guess keeps its answer until Next; Next deals now, and the pause then deals nothing more
@@ -1284,7 +1292,7 @@ func _seed_ui(size: Vector2i) -> void:
 	app.word_guess.guess(gone)
 	app._show(app.get_node("WordGuessScreen"))
 	_click(word, word.hit_rect(&"new").get_center())
-	deck.new_game(SharedSeed.sequence(number, "word_guess", 2))
+	_deal_word(deck, "001234", 3)
 	_check(where + "the Next button deals the next word at once", app.word_guess.answer == deck.answer and app.word_guess.answer != gone and app.seeds.count("word_guess") == 3)
 	# a restart resumes the unsolved puzzles and moves on from the saved counters
 	var sudoku_before: PackedInt32Array = app.game.givens
@@ -1305,7 +1313,7 @@ func _seed_ui(size: Vector2i) -> void:
 	app.next_delay = 0.0
 	app.word_guess.guess(app.word_guess.answer)
 	await _later()
-	deck.new_game(SharedSeed.sequence(number, "word_guess", 3))
+	_deal_word(deck, "001234", 4)
 	_check(where + "after a restart the next puzzle follows the saved counter", app.word_guess.answer == deck.answer and app.seeds.count("word_guess") == 4)
 	# a solved game left unplayed is replaced on open, never shown dead
 	app.next_delay = 60.0
@@ -1332,7 +1340,7 @@ func _seed_ui(size: Vector2i) -> void:
 	_check(where + "a new seed clears every game and counter", app.seeds.counts.is_empty() and not app.game.in_progress() and app.word_guess.answer == "" and app.tiles.grid.is_empty() and not app.mini.in_progress() and app.mini.number == 1)
 	app._set_seed("001234")
 	app._game_chosen("word_guess")
-	deck.new_game(SharedSeed.sequence(number, "word_guess", 0))
+	_deal_word(deck, "001234", 1)
 	_check(where + "entering the same seed again restarts its sequence", app.word_guess.answer == deck.answer and app.seeds.count("word_guess") == 1)
 	app.queue_free()
 	await process_frame
@@ -1342,6 +1350,102 @@ func _seed_ui(size: Vector2i) -> void:
 	Game.save_path = ""
 	WordGuess.save_path = ""
 	Tiles.save_path = ""
+	Mini.save_path = ""
+
+# Nothing repeats until a whole list is dealt; a puzzle shows one clue per word; letters stay with their grid.
+func _deal_core() -> void:
+	var permuted := true
+	var reopened := true
+	for size: int in [1, 2, 5, 730]:
+		for seed_value: int in [0, 1234, 999999]:
+			var last := -1
+			for lap in 4:
+				var seen := {}
+				for i in size:
+					var got := SharedSeed.deal(seed_value, "t", lap * size + i, size)
+					permuted = permuted and got >= 0 and got < size
+					seen[got] = true
+					if i == 0 and size > 2:
+						reopened = reopened and got != last
+					last = got
+				permuted = permuted and seen.size() == size
+	_check("deal: every lap holds every entry once", permuted)
+	_check("deal: no lap opens with the entry the last one closed on", reopened)
+	var run := func(seed_value: int) -> Array: return range(1500).map(func(i: int) -> int: return SharedSeed.deal(seed_value, "t", i, 730))
+	_check("deal: a seed repeats its order, another has its own", run.call(1) == run.call(1) and run.call(1) != run.call(2))
+	_check("deal: an empty deck deals 0", SharedSeed.deal(1, "t", 3, 0) == 0)
+	var began := Time.get_ticks_msec()
+	_check("deal: a counter far past any real one still deals a word, at once", WordGuess.dealt_answer("001234", 2000000000) in Words.word_guess_answers() and WordGuess.dealt_answer("001234", 0) in Words.word_guess_answers() and Time.get_ticks_msec() - began < 5000)
+	# Word Guess through new_game, as App deals it. An edition may deal from more than one pool (the puzzle's roll
+	# picks it): every lap of a pool holds each of its words once.
+	var pools: Array = []  # the different answer lists
+	for roll in 5:
+		var list := Array(Words.word_guess_answers(roll))
+		if list not in pools:
+			pools.append(list)
+	var total := Words.word_guess_answers().size()
+	var w := WordGuess.new()
+	var runs: Array = pools.map(func(_p: Array) -> Array: return [])  # each pool's dealt answers, in order
+	var order: Array[String] = []
+	for n in range(1, total + 1):
+		_deal_word(w, "001234", n)
+		order.append(w.answer)
+		var roll := SharedSeed.pick(5, SharedSeed.random(SharedSeed.sequence(SharedSeed.number("001234"), "word_guess", n - 1)))
+		runs[pools.find(Array(Words.word_guess_answers(roll)))].append(w.answer)
+	var once := true
+	for k in pools.size():
+		var width: int = pools[k].size()
+		for at in range(0, runs[k].size(), width):
+			var part: Array = runs[k].slice(at, at + width)
+			var met := {}
+			for a: String in part:
+				met[a] = true
+			once = once and met.size() == part.size()
+	var same := true
+	for n: int in [1, 2, total / 2, total]:
+		_deal_word(w, "001234", n)
+		same = same and w.answer == order[n - 1] and WordGuess.dealt_answer("001234", n) == order[n - 1]
+	_check("Word Guess: every answer of a pool comes once before any repeats (%d answers, %d pools)" % [total, pools.size()], once and order.size() == total and runs.all(func(r: Array) -> bool: return not r.is_empty()))
+	_check("Word Guess: the same seed deals the same order", same)
+	# Tiny Crossword
+	var m := Mini.new()
+	var grids := {}
+	for i in Mini.grid_count():
+		_deal_cross(m, 1234, i)
+		grids[m.grid] = true
+	_check("Tiny Crossword: every grid comes once before any repeats", grids.size() == Mini.grid_count() and grids.size() >= 730)
+	# Clue options
+	_check("clues: alternatives are split", Mini.split_line("core Apple’s center | The heart of the matter") == ["core", PackedStringArray(["Apple’s center", "The heart of the matter"])])
+	_check("clues: \"!\" is dropped from any alternative", Mini.split_line("core !First | !Second") == ["core", PackedStringArray(["First", "Second"])])
+	_check("clues: a plain line has one clue", Mini.split_line("core Apple’s center") == ["core", PackedStringArray(["Apple’s center"])])
+	m.load_puzzle(15)
+	var word := ""
+	for i in m.cells(0):
+		word += m.grid[i]
+	var kept: PackedStringArray = Mini.options[word]
+	Mini.options[word] = PackedStringArray(["one", "two", "three"])
+	var shown := m.clue()
+	var again := Mini.new()
+	again.load_puzzle(15)
+	_check("clues: a puzzle shows one of the word's clues, the same when loaded again", shown in Mini.options[word] and again.clue() == shown)
+	var every := {}
+	for v in 3:
+		again.value = v
+		every[again.clue_for(word)] = true
+	_check("clues: other puzzles show the other clues", every.size() == 3)
+	Mini.options[word] = kept
+	# Saved letters belong to a grid.
+	Mini.save_path = _path + ".deal"
+	DirAccess.remove_absolute(Mini.save_path)
+	m.load_puzzle(15, 1, 3)
+	var first := m.starts[0]
+	m.type_letter(m.grid[first])
+	var typed := m.letters
+	m.load_puzzle(15, 1, 3)
+	_check("saved letters are restored for the same grid", m.letters == typed and m.in_progress())
+	m.load_puzzle(15, 1, 4)
+	_check("saved letters are dropped when the grid differs", m.letters == ".".repeat(25))
+	DirAccess.remove_absolute(Mini.save_path)
 	Mini.save_path = ""
 
 # --- screen size ---
@@ -1677,7 +1781,7 @@ func _history_replay() -> void:
 	w.clear()
 	w.new_game(31, origin)
 	_check("history: the same Word Guess dealt again hides the entry with its answer", w.answer == answer and w.history.size() == 1 and w.history[-1]["answer"] == answer and w.shown_history().is_empty())
-	w.new_game(32, origin)
+	w.new_game(32, {"seed": "123456", "n": 2})
 	_check("history: an untouched replay dropped shows the old entry again", w.shown_history().size() == 1)
 	var t := Tiles.new()
 	t.new_game("", 31, origin)

@@ -76,8 +76,9 @@ static func _tiles(item: CanvasItem, area: Rect2, e: Dictionary) -> void:
 	board.position.y += (area.size.y - side) / 2
 	TileBoard.draw(item, board, e["grid"])
 
-## The words of a crossword's entries in order: [number, "Across"/"Down", word, clue].
-static func mini_entries(grid: String) -> Array:
+## The words of a crossword's entries in order: [number, "Across"/"Down", word, clue]: the clues puzzle `pick`
+## showed (a history entry's "pick"), or each word's first clue when it is null.
+static func mini_entries(grid: String, pick: Variant = null) -> Array:
 	Mini.load_clues()
 	var m := Mini.new()
 	m.grid = grid
@@ -86,7 +87,7 @@ static func mini_entries(grid: String) -> Array:
 		var word := ""
 		for i in m.cells(k):
 			word += grid[i]
-		out.append([m.numbers[k], "Across" if k < m.across else "Down", word, Mini.clues.get(word, "")])
+		out.append([m.numbers[k], "Across" if k < m.across else "Down", word, Mini.clue_of(word, pick) if pick is int else Mini.clues.get(word, "")])
 	return out
 
 static func _mini(item: CanvasItem, area: Rect2, e: Dictionary) -> void:
@@ -115,7 +116,7 @@ static func _mini(item: CanvasItem, area: Rect2, e: Dictionary) -> void:
 	var lpx := minf(px, 0.72 * step)
 	lpx = maxf(lpx, minf(small, px))
 	var y := list.position.y + step / 2
-	for entry: Array in mini_entries(grid):
+	for entry: Array in mini_entries(grid, e.get("pick")):
 		var head := "%d %s" % [entry[0], entry[1].substr(0, 1)]
 		Style.text(item, Vector2(list.position.x + Style.width(head, lpx) / 2, y), head, lpx, Style.color(&"dim"))
 		var word: String = String(entry[2]).to_upper()

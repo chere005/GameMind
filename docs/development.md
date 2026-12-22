@@ -41,9 +41,9 @@ core/                rules and state; knows nothing of ui/
   puzzle.gd          Puzzle: generate, solve, count solutions, peers, conflicts, LEVELS (pure static functions)
   game.gd            Game: one session: givens, grid, notes, undo, save/load
   words.gd           Words: the dictionary (data/words.txt) and this app's answer lists (Edition)
-  word_guess.gd      WordGuess: one Word Guess game: marks, guesses, save/load
-  mini.gd            Tiny Crossword: crossword of this app's deck picked by the seed, entry selection and progress
-  shared_seed.gd     SharedSeed: seed text, `sequence(seed, game, n)` and the seeded random helpers (pure static)
+  word_guess.gd      WordGuess: one Word Guess game: the dealt answer, marks, guesses, save/load
+  mini.gd            Tiny Crossword: crossword of this app's deck dealt from the seed, one clue per word per puzzle, entry selection and progress
+  shared_seed.gd     SharedSeed: seed text, `sequence(seed, game, n)`, `deal` (a deck dealt without repeats) and the seeded random helpers (pure static)
   seed_state.gd      SeedState: the one seed and each game's puzzle counter, saved in user://shared-sequence.cfg
   tiles.gd           Tiles: one 2048 game: slide and merge, score, best, save/load
   notices.gd         Notices: `text()`, the app's own notice and licence (Edition), the engine's, its components' and the font and dictionary licence notices (no nodes; the attribution reader and COPYRIGHT.txt)
@@ -52,8 +52,8 @@ core/                rules and state; knows nothing of ui/
 LICENSE              AGPL-3.0 full text (GameMind's licence; shipped in every export)
 fonts/               Source Sans 3 body.ttf, title.ttf, strong.ttf and OFL.txt
 data/                words.txt (every accepted word), LICENSE-words.txt (dictionary licence)
-  mini.txt           Clue bank: 3-5 letter answers and clues (an edition may append clues; ! marks an edition's flagged clue)
-  mini_*.txt         Generated grids, 730 per deck (tools/mini.py)
+  mini.txt           Clue bank: `word clue | another clue` per 3-5 letter answer (an edition may append lines, which replace the word's; ! marks an edition's flagged clue)
+  mini_*.txt         Generated grids, at least 730 per deck (tools/mini.py)
 ui/                  everything drawn or touched
   style.gd           Style: theme, typography, panels, Word Guess shape marks
   art.gd             Picker illustrations and honeycomb geometry
@@ -91,7 +91,7 @@ tests/update.gd      updater checks: feed, asset per platform and arch, signatur
 tests/lane.sh        lane checks: Linux packaging and verification, presets, what tools/dtp.sh builds and signs
 tests/test.gd        headless checks, including damaged saves and settings (the app opens on the picker and Escape leaves every game); runs in any stage too
 tests/test_editions.py  stage checks: GameMind stages as it is, an overlay brings its files, additions, removals and names; the checkout holds GameMind's deck only; opaque RGB iOS icon
-tools/mini.py        Rebuild data/mini_tame.txt from data/mini.txt (an edition's flagged clues and grids: --flagged FILE --flagged-out FILE)
+tools/mini.py        Rebuild data/mini_tame.txt from data/mini.txt (--count N grids, default 1095; an edition's flagged clues and grids: --flagged FILE --flagged-out FILE)
 tools/notices.gd     writes Notices.text(): the engine's licence notices and the fonts' (fonts/OFL.txt)
 tools/words.py       builds data/words.txt from a Hunspell en_US dictionary (words left out: --blocklist FILE, an overlay's; --extra-out FILE) and checks the answer lists
 tools/windows/installer.nsi  NSIS script for the per-user Windows setup (same file in every Mind app)

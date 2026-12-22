@@ -49,6 +49,25 @@ static func shuffle(items: Array, rng: RandomNumberGenerator) -> void:
 static func pick(count: int, rng: RandomNumberGenerator) -> int:
 	return randi_range(0, count - 1) if rng == null else rng.randi_range(0, count - 1)
 
+## Entry `index` (0-based) of a deck of `size` entries dealt from this seed under `key`: the seed's own shuffle of
+## the whole deck, lap after lap, so no entry comes twice before every entry has come once, and a new lap never
+## opens with the entry the last lap closed on.
+static func deal(seed_value: int, key: String, index: int, size: int) -> int:
+	if size <= 0:
+		return 0
+	var lap := index / size
+	var order := _lap(seed_value, key, lap, size)
+	if lap > 0 and size > 2 and order[0] == _lap(seed_value, key, lap - 1, size)[-1]:  # a swap never moves a last entry
+		var first: int = order[0]
+		order[0] = order[1]
+		order[1] = first
+	return order[index % size]
+
+static func _lap(seed_value: int, key: String, lap: int, size: int) -> Array:
+	var order := range(size)
+	shuffle(order, random(sequence(seed_value, key, lap)))
+	return order
+
 static func sequence(seed_value: int, game: String, index: int) -> int:
 	# Word Guess keeps hashing under its old id so a seed deals the same words as before the rename.
 	var key: String = OLD_IDS.find_key(game) if OLD_IDS.find_key(game) != null else game

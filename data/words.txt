@@ -5067,7 +5067,6 @@ bawdiest
 bawdily
 bawdiness
 bawds
-bawdy
 bawl
 bawled
 bawling
@@ -8499,7 +8498,6 @@ bustled
 bustles
 bustling
 busts
-busty
 busy
 busybodies
 busybody
@@ -8555,7 +8553,6 @@ buttress
 buttressed
 buttresses
 buttressing
-buxom
 buyback
 buybacks
 buyer
@@ -19102,7 +19099,6 @@ donged
 donging
 dongle
 dongles
-dongs
 donkey
 donkeys
 donned
@@ -23357,9 +23353,7 @@ fangs
 fanlight
 fanlights
 fanned
-fannies
 fanning
-fanny
 fans
 fantail
 fantails
@@ -27686,9 +27680,7 @@ gollies
 golliwog
 golliwogs
 golly
-gonad
 gonadal
-gonads
 gondola
 gondolas
 gondolier
@@ -28353,12 +28345,8 @@ groovier
 grooviest
 grooving
 groovy
-grope
-groped
 groper
 gropers
-gropes
-groping
 grosbeak
 grosbeaks
 grosgrain
@@ -35663,7 +35651,6 @@ label
 labeled
 labeling
 labels
-labia
 labial
 labials
 labile
@@ -36381,7 +36368,6 @@ leerier
 leeriest
 leeriness
 leering
-leers
 leery
 lees
 leeward
@@ -37662,7 +37648,6 @@ lubberly
 lubbers
 lube
 lubed
-lubes
 lubing
 lubricant
 lubricants
@@ -43769,7 +43754,6 @@ ogle
 ogled
 ogler
 oglers
-ogles
 ogling
 ogre
 ogreish
@@ -50786,7 +50770,6 @@ ptomaine
 ptomaines
 pubertal
 puberty
-pubes
 pubescence
 pubescent
 pubis
@@ -51939,7 +51922,6 @@ randomly
 randomness
 randomnesses
 randoms
-randy
 ranee
 ranees
 rang
@@ -59828,7 +59810,6 @@ snobs
 snog
 snogged
 snogging
-snogs
 snood
 snoods
 snooker
@@ -71120,7 +71101,6 @@ vulpine
 vulture
 vultures
 vulturous
-vulva
 vulvae
 vuvuzela
 vuvuzelas

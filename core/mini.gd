@@ -7,7 +7,9 @@ extends RefCounted
 signal changed  ## a letter was typed
 
 static var save_path := "user://mini.cfg"
-static var clues := {}
+static var clues := {}  ## word -> its first clue
+static var options := {}  ## word -> all its clues (PackedStringArray, never empty)
+static var _grids := PackedStringArray()  ## this app's grids file
 var value := -1  ## the puzzle (SharedSeed.sequence); -1 until loaded
 var number := 1  ## 1-based puzzle number, shown only
 var tone := Edition.TONE
@@ -38,26 +40,48 @@ static func wipe() -> void:
 	else:
 		DirAccess.remove_absolute(save_path)
 
-## Fills `clues` (word -> clue) once.
+## [word, clues] of a bank line `word clue | another clue`; a "!" before a clue is dropped.
+static func split_line(line: String) -> Array:
+	var found := PackedStringArray()
+	for part in line.substr(line.find(" ")+1).split(" | ",false):
+		var text := part.strip_edges().trim_prefix("!").strip_edges()
+		if not text.is_empty():
+			found.append(text)
+	if found.is_empty():
+		found.append("")
+	return [line.get_slice(" ",0), found]
+
+## Fills `clues` and `options` once; a later line for a word replaces the earlier one.
 static func load_clues() -> void:
 	if clues.is_empty():
 		for line in FileAccess.get_file_as_string("res://data/mini.txt").split("\n",false):
-			clues[line.get_slice(" ",0)] = line.substr(line.find(" ")+1).trim_prefix("!")
+			var parts := split_line(line)
+			options[parts[0]] = parts[1]
+			clues[parts[0]] = parts[1][0]
 
-## This app's grid for `seed_value`, with its saved letters if they belong to it.
-func load_puzzle(seed_value: int, puzzle_number := 1) -> void:
+static func grid_count() -> int:
+	return _deck().size()
+
+static func _deck() -> PackedStringArray:
+	if _grids.is_empty():
+		_grids = FileAccess.get_file_as_string("res://data/mini_%s.txt" % Edition.TONE).split("\n",false)
+	return _grids
+
+## This app's grid for the puzzle `seed_value`, with its saved letters if they were typed into that grid.
+## `pick` is the grid's place in the grids file; -1: `seed_value` chooses it.
+func load_puzzle(seed_value: int, puzzle_number := 1, pick := -1) -> void:
 	tone = Edition.TONE
 	value = seed_value
 	number = puzzle_number
 	load_clues()
-	var grids := FileAccess.get_file_as_string("res://data/mini_%s.txt" % tone).split("\n",false)
-	grid = grids[seed_value % grids.size()]
+	var grids := _deck()
+	grid = grids[(pick if pick >= 0 else seed_value) % grids.size()]
 	letters = ".".repeat(25)
 	started = 0
 	var cfg := ConfigFile.new()
 	if save_path != "" and cfg.load(save_path) == OK:
 		history = History.clean(cfg.get_value("history","entries",[]),_entry_ok)
-		if cfg.get_value(tone,"puzzle",-1) == value:
+		if cfg.get_value(tone,"puzzle",-1) == value and str(cfg.get_value(tone,"grid","")) == grid:
 			var saved: Variant = cfg.get_value(tone,"letters","")
 			if saved is String and _fits(saved):
 				letters = saved
@@ -71,6 +95,7 @@ func save() -> void:
 	var cfg := ConfigFile.new()
 	cfg.load(save_path)
 	cfg.set_value(tone,"puzzle",value)
+	cfg.set_value(tone,"grid",grid)
 	cfg.set_value(tone,"letters",letters)
 	cfg.set_value(tone,"started",started)
 	cfg.set_value("history","entries",history)
@@ -109,7 +134,22 @@ func clue() -> String:
 	var word := ""
 	for i in cells(entry):
 		word += grid[i]
-	return clues[word]
+	return clue_for(word)
+
+## The clue this puzzle shows for `word`: the puzzle alone picks among the word's clues.
+func clue_for(word: String) -> String:
+	return clue_of(word, value)
+
+## The clue puzzle `pick` (a puzzle's `value`) shows for `word`; "" for a word the bank no longer has.
+static func clue_of(word: String, pick: int) -> String:
+	load_clues()
+	if not options.has(word):
+		return ""
+	var all: PackedStringArray = options[word]
+	var letters := 0  # from the word's letters alone: the same in every build, which String.hash() does not promise
+	for i in word.length():
+		letters = (letters * 31 + word.unicode_at(i)) % 1000003
+	return all[posmod(pick + letters, all.size())]
 
 func select_entry(k: int) -> void:
 	entry = posmod(k,starts.size())
@@ -145,6 +185,7 @@ func type_letter(letter: String) -> void:
 		var e := History.stamp(History.SOLVED, started, {"seed": seed_code, "n": number})
 		e["tone"] = tone
 		e["grid"] = grid
+		e["pick"] = value  # which of each word's clues it showed (clue_of)
 		History.add(history, e)
 		save()
 	changed.emit()
@@ -161,6 +202,10 @@ static func _entry_ok(e: Dictionary) -> bool:
 	for c: String in e["grid"]:
 		if c != "#" and (c < "a" or c > "z"):
 			return false
+	if e.has("pick"):  # entries from before a word had several clues have none
+		if not (e["pick"] is int or e["pick"] is float):
+			return false
+		e["pick"] = int(e["pick"])
 	return true
 
 func _fits(text: String) -> bool:

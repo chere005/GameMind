@@ -64,19 +64,45 @@ static func marks(guess: String, answer: String) -> Array[int]:
 			spare[guess[i]] -= 1
 	return out
 
-## A new puzzle of this app's deck.
+## The answer of puzzle `n` (1-based) of `seed_code`: the puzzle's roll picks the pool, and the pool's words are dealt
+## in the seed's order to the puzzles that rolled it, so none repeats before all have come. With one pool (GameMind)
+## that is puzzle n itself; with several, the rolls of the puzzles before are counted, and past WALK_MAX puzzles the
+## count starts over (a damaged counter must not hang the app).
+const WALK_MAX := 100000
+static func dealt_answer(seed_code: String, n: int) -> String:
+	var number := SharedSeed.number(seed_code)
+	var pools: Array[String] = []  # an id per roll, from the pool's own text (the same in every build)
+	for roll in 5:
+		pools.append(Edition.word_guess_pool(roll).sha256_text().substr(0, 16))
+	var roll := 0
+	var before := maxi(0, n - 1)  # earlier puzzles of the same pool
+	if pools.any(func(id: String) -> bool: return id != pools[0]):
+		var seen := {}  # pool id -> puzzles so far
+		for i in posmod(n - 1, WALK_MAX) + 1:
+			roll = SharedSeed.pick(5, SharedSeed.random(SharedSeed.sequence(number, "word_guess", i)))
+			before = seen.get(pools[roll], 0)
+			seen[pools[roll]] = before + 1
+	var list := Words.word_guess_answers(roll)
+	return list[SharedSeed.deal(number, "word_guess:" + pools[roll], before, list.size())]
+
+## A new puzzle of this app's deck. With a seed and `from` {"seed", "n"} it is that puzzle's dealt answer.
 func new_game(seed_value := -1, from := {}) -> void:
 	_abandon()
 	started = History.now()
 	origin = from
 	_logged = false
 	tone = Edition.TONE
-	var rng := SharedSeed.random(seed_value)
-	var list := Words.word_guess_answers(SharedSeed.pick(5, rng))
-	var next := list[SharedSeed.pick(list.size(), rng)]
-	while rng == null and list.size() > 1 and next == answer:
-		next = list[SharedSeed.pick(list.size(), rng)]
-	answer = next
+	var code: Variant = from.get("seed")
+	var n: Variant = from.get("n")
+	if seed_value >= 0 and code is String and not code.is_empty() and SharedSeed.normalize(code) == code and n is int and n >= 1:
+		answer = dealt_answer(code, n)
+	else:
+		var rng := SharedSeed.random(seed_value)
+		var list := Words.word_guess_answers(SharedSeed.pick(5, rng))
+		var next := list[SharedSeed.pick(list.size(), rng)]
+		while rng == null and list.size() > 1 and next == answer:
+			next = list[SharedSeed.pick(list.size(), rng)]
+		answer = next
 	guesses = []
 	changed.emit()
 	save()
