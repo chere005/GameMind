@@ -4,6 +4,7 @@
 extends SceneTree
 
 const TileBoard := preload("res://ui/tiles_screen/tile_board.gd")
+const HistoryBoards := preload("res://ui/history_screen/history_boards.gd")
 
 const App := preload("res://ui/app.gd")
 
@@ -41,6 +42,7 @@ func _initialize() -> void:
 		await _licences_ui(size)
 		await _history_ui(size)
 		await _damaged_ui(size)
+	await _history_clues()
 	# [pixels, display scale]: phones in points (both ways up, and inside the safe area), tablets, desktop windows
 	# down to the smallest (320x400 points: 640x800 pixels on a Retina screen, 320x400 at 1x), TVs.
 	var sizes := [[Vector2i(640, 1136), 2.0], [Vector2i(393, 852), 1.0], [Vector2i(390, 844), 1.0], [Vector2i(390, 763), 1.0], [Vector2i(844, 390), 1.0], [Vector2i(750, 369), 1.0],
@@ -2097,3 +2099,117 @@ func _history_fit(app: Control, where: String, window: Rect2, touch: float) -> v
 
 func size_of(c: Control) -> Vector2:
 	return c.size
+
+# Windows the Tiny Crossword history must show every clue whole in: phones (one inside its safe area, a small one, one
+# on its side), a tablet and a desktop window.
+const _CLUE_SIZES := [Vector2i(393, 852), Vector2i(393, 759), Vector2i(360, 640), Vector2i(768, 1024), Vector2i(852, 393), Vector2i(1280, 800)]
+# Clues of the greatest length an edition writes (43 characters), from narrow letters to wide ones.
+const _LONG_CLUES := ["Little light that tells you the oven is hot", "Fruit in a pie that wins at the county fair", "Short trip to the lake on a hot July Friday",
+	"It follows “Now you see me” in a magic show", "A warm woolly jumper Grandma might knit you", "Window-washing chore someone may moan about",
+	"Museum room where mammoth bones welcome you", "Wham! Mom’s new drum makes more warm thumps"]
+
+# The history of a finished Tiny Crossword shows every clue whole. For every grid of the deck, as each puzzle shows it
+# (so with every clue of its words), with each word's widest clue, and with a 43-character clue in every row (what an
+# edition may add), no clue is cut, no word is split, the number and the answer sit on the clue's first line, text is
+# never under the small size, and no line touches another or leaves the list, the picture or the window. Pure
+# arithmetic: the rows come from HistoryBoards.mini_layout, which the draw uses too.
+func _history_clues() -> void:
+	Mini.load_clues()
+	var long_ok := true
+	for clue: String in _LONG_CLUES:
+		long_ok = long_ok and clue.length() == 43
+	_check("history clues: the test's edition clues are 43 characters each", long_ok)
+	var most := 1  # the most clues a word has: puzzles 0 to most - 1 show every clue of every word
+	var widest := {}  # word -> its widest clue
+	var long := {}  # word -> a 43-character clue
+	for word: String in Mini.options:
+		var best := ""
+		for clue: String in Mini.options[word]:
+			if best == "" or Style.width(clue, 20) > Style.width(best, 20):
+				best = clue
+		widest[word] = best
+		long[word] = _LONG_CLUES[long.size() % _LONG_CLUES.size()]
+		most = maxi(most, Mini.options[word].size())
+	var lists := [[], [], []]  # the rows to show: as each puzzle shows a grid, each word's widest clue, 43 characters in every row
+	var every := {}  # word and clue, for each one in a list
+	for grid in Mini._deck():
+		for pick in most:
+			lists[0].append(HistoryBoards.mini_entries(grid, pick))
+			for row: Array in lists[0][-1]:
+				every[[row[2], row[3]]] = true
+		lists[1].append(lists[0][-1].map(func(row: Array) -> Array: return [row[0], row[1], row[2], widest[row[2]]]))
+		lists[2].append(lists[0][-1].map(func(row: Array) -> Array: return [row[0], row[1], row[2], long[row[2]]]))
+	var in_grids := 0  # the clues of the words that are in a grid
+	for word: String in Mini.options:
+		if every.has([word, Mini.options[word][0]]):
+			in_grids += Mini.options[word].size()
+	_check("history clues: the lists hold every clue of every word in a grid (%d)" % in_grids, every.size() == in_grids and in_grids > 3000)
+	var scale := Style.force_scale
+	Style.force_scale = 1.0
+	var memo := {}  # what mini_layout measured, kept from list to list
+	var seen := {}  # rows whose widths were checked
+	for size: Vector2i in _CLUE_SIZES:
+		var where := "at %dx%d: " % [size.x, size.y]
+		var app := await _open()
+		root.min_size = Vector2i.ZERO
+		root.size = size
+		await process_frame
+		var history: Control = app.get_node("HistoryScreen")
+		history.open("mini")
+		var body: Rect2 = history.body_rect()
+		var px := Style.px(history, &"body")
+		var small := Style.px(history, &"small")
+		_check(where + "the Tiny Crossword history's picture lies inside the window (%s)" % body, Rect2(Vector2.ZERO, Vector2(size)).grow(0.5).encloses(body))
+		for kind in 3:
+			var faults := []
+			for rows: Array in lists[kind]:
+				# the grid keeps 3/10 of the picture's height, 2/10 under ten clues of the greatest length
+				var fault := _clue_fault(HistoryBoards.mini_layout(body, px, small, rows, memo), rows, body, minf(px, small), 0.2 if kind == 2 else 0.3, seen)
+				if fault != "":
+					faults.append(fault)
+			var what: String = ["the clues each puzzle shows", "each word's widest clue", "a 43-character clue in every row"][kind]
+			_check(where + "the Tiny Crossword history shows every grid whole with %s (%d lists, %d wrong%s)" % [what, lists[kind].size(), faults.size(), "" if faults.is_empty() else ", first: " + faults[0]], faults.is_empty())
+		app.queue_free()
+		await process_frame
+	Style.force_scale = scale
+
+## What is wrong with the list `lay` (HistoryBoards.mini_layout) of `entries` in the picture `body`; "" when every clue
+## shows whole. `least` is the smallest text allowed and `share` the least share of the picture's height for the grid.
+## `seen` keeps the rows whose widths were measured and found right, so a row is measured once.
+func _clue_fault(lay: Dictionary, entries: Array, body: Rect2, least: float, share: float, seen: Dictionary) -> String:
+	var list: Rect2 = lay["list"]
+	var grid: Rect2 = lay["grid"]
+	var lpx: float = lay["px"]
+	var rows: Array = lay["rows"]
+	if lpx < least:
+		return "text of %.0f px, under the small size" % lpx
+	if not body.grow(0.5).encloses(list) or not body.grow(0.5).encloses(grid) or grid.intersects(list):
+		return "the grid %s or the list %s leaves the picture or they overlap" % [grid, list]
+	if grid.size.x < share * body.size.y - 0.5 or absf(grid.size.x - grid.size.y) > 0.01:
+		return "a grid of %.0f px" % grid.size.x
+	if rows.size() != entries.size():
+		return "%d rows for %d entries" % [rows.size(), entries.size()]
+	var last := -INF  # centre of the line above
+	for k in rows.size():
+		var row: Dictionary = rows[k]
+		var entry: Array = entries[k]
+		if row["head"] != "%d %s" % [entry[0], entry[1][0]] or row["word"] != String(entry[2]).to_upper():
+			return "row %d shows another entry" % k
+		if " ".join(row["lines"]) != entry[3]:
+			return "%s: clue cut or a word split: %s" % [entry[2], row["lines"]]
+		var key := [row["head"], entry[2], entry[3], lpx, list.size.x]
+		if not seen.has(key):
+			if Style.width(row["head"], lpx) + 0.3 * lpx > row["at"] or row["at"] + Style.strong_width(row["word"], lpx) + 0.3 * lpx > row["x"]:
+				return "%s: number, answer and clue run together" % entry[2]
+			for line: String in row["lines"]:
+				if row["x"] + Style.width(line, lpx) > list.size.x + 0.5:
+					return "%s: a line runs past the list's right edge: %s" % [entry[2], line]
+			seen[key] = true
+		for n in row["lines"].size():
+			var y: float = row["y"] + n * lay["line"]
+			if y - last < 1.1 * lpx:
+				return "%s: lines %.1f px apart at %.0f px text" % [entry[2], y - last, lpx]
+			if y - 0.55 * lpx < list.position.y - 0.5 or y + 0.55 * lpx > list.end.y + 0.5:
+				return "%s: a line leaves the list" % entry[2]
+			last = y
+	return ""

@@ -81,6 +81,9 @@ func _layout() -> void:
 	_meta = Rect2(x, y, col_w, 3.9 * body)
 	y = _meta.end.y + 0.3 * m
 	_body = Rect2(x, y, col_w, maxf(0.0, size.y - y - m))
+	if id == "mini":  # a window as short as a phone on its side has the height for one line a clue: 38 text sizes hold the grid and such a list
+		var wide := clampf(38 * body, col_w, size.x - 2 * m)
+		_body = Rect2((size.x - wide) / 2, y, wide, _body.size.y)
 
 func _draw() -> void:
 	_layout()

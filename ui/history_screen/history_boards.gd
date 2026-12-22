@@ -90,42 +90,105 @@ static func mini_entries(grid: String, pick: Variant = null) -> Array:
 		out.append([m.numbers[k], "Across" if k < m.across else "Down", word, Mini.clue_of(word, pick) if pick is int else Mini.clues.get(word, "")])
 	return out
 
-static func _mini(item: CanvasItem, area: Rect2, e: Dictionary) -> void:
-	var grid: String = e["grid"]
-	var px := Style.px(item, &"body")
-	var step := 1.45 * px
+const _LINE := 1.2  ## line step of a clue's wrapped lines, in text sizes
+const _ROW := 0.25  ## added between rows, so a one-line row steps 1.45 text sizes
+const _TIGHT := 1.15  ## the least line step, for a list with too little height
+
+## One row of the Tiny Crossword list at text size `lpx` in a list `width` wide: its answer ("word", left edge "at")
+## and its clue in "lines" of whole words that start at "x" and have "room" (a word too long for a line is cut with …).
+## `memo` keeps what was measured, for a caller that lays out many lists; the row is the memo's own, not to be changed.
+static func _mini_row(entry: Array, lpx: float, width: float, memo: Dictionary) -> Dictionary:
+	var key := [entry[2], entry[3], lpx, width]
+	if not memo.has(key):
+		var word := String(entry[2]).to_upper()
+		var at := 3.2 * lpx
+		var x := at + Style.strong_width(word, lpx) + 0.7 * lpx
+		var room := maxf(0.0, width - x)
+		var lines := PackedStringArray([entry[3]])
+		if Style.width(entry[3], lpx) > room:
+			lines = Style.wrap_lines(entry[3], lpx, room)
+			for i in lines.size():
+				if not lines[i].contains(" "):
+					lines[i] = Style.clip(lines[i], lpx, room)
+		memo[key] = {"word": word, "at": at, "x": x, "room": room, "lines": lines}
+	return memo[key]
+
+## Where a finished Tiny Crossword's grid and its list of `entries` (mini_entries) go in `area`, for body text of `px`
+## and small text of `small`: {"grid", "list" (Rect2), "px" (text size), "line" (line step), "rows"}. A row is a
+## _mini_row with its "head" (7 A) and "y", the centre of its first line: the number and the answer sit there, and a
+## clue too long for the line goes on under itself, broken between words. The list takes the height its rows need and
+## the grid what is left. Where that is too little (stacked: under 3/10 of the area's height for the grid) the text
+## drops toward the small size, then the lines close up, then a stacked grid gives way down to 2/10; only an area
+## that still cannot hold the list cuts the longest clues with …. Pure arithmetic: _mini draws it and tests/test.gd
+## measures it (`memo`: see _mini_row).
+static func mini_layout(area: Rect2, px: float, small: float, entries: Array, memo := {}) -> Dictionary:
 	var wide := area.size.x >= 1.3 * area.size.y
-	var side: float
+	var gap := 0.04 * area.size.x if wide else 0.03 * area.size.y
+	var side := minf(area.size.y, 0.45 * area.size.x) if wide else 0.3 * area.size.y
+	var width := minf(area.size.x - side - gap, 30 * px) if wide else area.size.x
+	var room := area.size.y if wide else area.size.y - gap - side
+	var lpx := px
+	var lines := 0
+	while true:  # the largest text whose rows fit at their usual spacing; the small size when none does
+		lines = 0
+		for entry: Array in entries:
+			lines += _mini_row(entry, lpx, width, memo)["lines"].size()
+		if (lines * _LINE + entries.size() * _ROW) * lpx <= room or lpx <= minf(px, small):
+			break
+		lpx = maxf(minf(px, small), lpx - 1)
+	var rows := []
+	for entry: Array in entries:
+		var row: Dictionary = _mini_row(entry, lpx, width, memo).duplicate()
+		row["head"] = "%d %s" % [entry[0], entry[1].substr(0, 1)]
+		rows.append(row)
+	if not wide:
+		room = clampf(lines * _TIGHT * lpx, room, area.size.y - gap - 0.2 * area.size.y)
+	while lines > rows.size() and lines * _TIGHT * lpx > room:  # still too tall: the row with the most lines loses one
+		var most: Dictionary = rows[0]
+		for row: Dictionary in rows:
+			if row["lines"].size() >= most["lines"].size():
+				most = row
+		var kept: PackedStringArray = most["lines"].duplicate()
+		var n := kept.size()
+		kept[n - 2] = Style.clip(kept[n - 2] + " " + kept[n - 1], lpx, most["room"])
+		kept.remove_at(n - 1)
+		most["lines"] = kept
+		lines -= 1
+	var loose := (lines * _LINE + rows.size() * _ROW) * lpx
+	var tight := lines * _TIGHT * lpx
+	var ease := clampf((room - tight) / maxf(1.0, loose - tight), 0.0, 1.0)  # 1: the usual spacing, 0: closed up
+	var line := minf(lerpf(_TIGHT, _LINE, ease) * lpx, room / maxi(1, lines))
+	var between := ease * _ROW * lpx
+	var height := lines * line + rows.size() * between
+	var square: Rect2
 	var list: Rect2
 	if wide:
-		side = minf(area.size.y, 0.45 * area.size.x)
-		list = Rect2(area.position.x + side + 0.04 * area.size.x, area.position.y, area.size.x - side - 0.04 * area.size.x, area.size.y)
-		var used := side + 0.04 * area.size.x + minf(list.size.x, 30 * px)
-		list.position.x = area.position.x + (area.size.x - used) / 2 + side + 0.04 * area.size.x
-		list.size.x = minf(list.size.x, 30 * px)
-		side = minf(side, area.size.y)
-		var left := area.position.x + (area.size.x - used) / 2
-		_mini_grid(item, Rect2(left, area.position.y + maxf(0.0, (area.size.y - side) / 2), side, side), grid)
-		list.position.y = area.position.y + maxf(0.0, (area.size.y - 10 * step) / 2)
+		var left := area.position.x + (area.size.x - side - gap - width) / 2
+		square = Rect2(left, area.position.y + (area.size.y - side) / 2, side, side)
+		list = Rect2(left + side + gap, area.position.y + (area.size.y - height) / 2, width, height)
 	else:
-		side = minf(area.size.x, maxf(0.3 * area.size.y, area.size.y - 10 * step - 0.03 * area.size.y))
-		_mini_grid(item, _square(area, side), grid)
-		list = Rect2(area.position.x, area.position.y + side + 0.03 * area.size.y, area.size.x, area.end.y - area.position.y - side - 0.03 * area.size.y)
-		step = minf(step, list.size.y / 10)
-	var small := Style.px(item, &"small")
-	var lpx := minf(px, 0.72 * step)
-	lpx = maxf(lpx, minf(small, px))
-	var y := list.position.y + step / 2
-	for entry: Array in mini_entries(grid, e.get("pick")):
-		var head := "%d %s" % [entry[0], entry[1].substr(0, 1)]
-		Style.text(item, Vector2(list.position.x + Style.width(head, lpx) / 2, y), head, lpx, Style.color(&"dim"))
-		var word: String = String(entry[2]).to_upper()
-		var x := list.position.x + 3.2 * lpx
-		Style.title(item, Vector2(x + Style.strong_width(word, lpx) / 2, y), word, lpx, Style.color(&"entry"))
-		x += Style.strong_width(word, lpx) + 0.7 * lpx
-		var clue := Style.clip(entry[3], lpx, maxf(0.0, list.end.x - x))
-		Style.text(item, Vector2(x + Style.width(clue, lpx) / 2, y), clue, lpx, Style.color(&"text"))
-		y += step
+		side = minf(area.size.x, area.size.y - gap - height)
+		square = _square(area, side)
+		list = Rect2(area.position.x, area.position.y + side + gap, width, height)
+	var y := list.position.y
+	for row: Dictionary in rows:
+		row["y"] = y + (between + line) / 2
+		y += row["lines"].size() * line + between
+	return {"grid": square, "list": list, "px": lpx, "line": line, "rows": rows}
+
+static func _mini(item: CanvasItem, area: Rect2, e: Dictionary) -> void:
+	var grid: String = e["grid"]
+	var lay := mini_layout(area, Style.px(item, &"body"), Style.px(item, &"small"), mini_entries(grid, e.get("pick")))
+	_mini_grid(item, lay["grid"], grid)
+	var lpx: float = lay["px"]
+	var left: float = lay["list"].position.x
+	for row: Dictionary in lay["rows"]:
+		var y: float = row["y"]
+		Style.text(item, Vector2(left + Style.width(row["head"], lpx) / 2, y), row["head"], lpx, Style.color(&"dim"))
+		Style.title(item, Vector2(left + row["at"] + Style.strong_width(row["word"], lpx) / 2, y), row["word"], lpx, Style.color(&"entry"))
+		for line: String in row["lines"]:
+			Style.text(item, Vector2(left + row["x"] + Style.width(line, lpx) / 2, y), line, lpx, Style.color(&"text"))
+			y += lay["line"]
 
 static func _mini_grid(item: CanvasItem, r: Rect2, grid: String) -> void:
 	var m := Mini.new()
