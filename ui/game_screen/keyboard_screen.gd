@@ -1,6 +1,7 @@
 extends "res://ui/game_screen/game_screen.gd"
 
 const _ROWS := ["qwertyuiop", "asdfghjkl", "zxcvbnm"]
+const _GAP := 0.007  ## between keys, as a share of the keyboard's width
 
 var _key_hits := []
 
@@ -30,14 +31,14 @@ func side_by_side(area: Rect2, tall := false) -> bool:
 
 ## Keyboard width that makes letter keys `points` wide.
 func keys_width(points: float) -> float:
-	return points * Style.scale() * 10 / 0.91
+	return points * Style.scale() * 10 / (1 - 9 * _GAP)
 
 ## Width and height of a letter key: across the bottom, or in `area` when given.
 func key_size(tall := false, area := Rect2()) -> Vector2:
 	var kbw := area.size.x if area.has_area() else minf(size.x * 0.99, size.y * 1.2)
-	var kw := (kbw - 9 * 0.01 * kbw) / 10
+	var kw := (1 - 9 * _GAP) * kbw / 10
 	if area.has_area():
-		return Vector2(kw, minf((1.5 if tall else 1.45) * kw, (area.size.y - 0.02 * kbw) / 3))
+		return Vector2(kw, minf((1.5 if tall else 1.45) * kw, (area.size.y - 2 * _GAP * kbw) / 3))
 	# Stacked Word Guess keys take 9% of the height, up to 10% where that keeps them at 44 points.
 	var tall_h := maxf(0.09 * size.y, minf(0.1 * size.y, 44 * Style.scale()))
 	return Vector2(kw, minf(1.5 * kw, tall_h) if tall else minf(1.45 * kw, 0.085 * size.y))
@@ -47,7 +48,7 @@ func key_size(tall := false, area := Rect2()) -> Vector2:
 func _keys(tall := false, area := Rect2()) -> float:
 	var start := _hits.size()
 	var kbw := area.size.x if area.has_area() else minf(size.x * 0.99, size.y * 1.2)
-	var kg := 0.01 * kbw
+	var kg := _GAP * kbw
 	var k := key_size(tall, area)
 	var kw := k.x
 	var kh := k.y
@@ -110,9 +111,9 @@ func _draw_keys(marks := {}) -> void:
 		if a == &"delete":
 			_backspace(r, ink)
 
-## Letter size of a key: cap height about 56% of it, the widest capital inside the sides.
+## Letter size of a key: the widest capital fills it side to side, cap height at most 60% of it.
 static func key_letter_px(r: Rect2) -> float:
-	return Style.letter_px(r.size.y, r.size.x, 0.56, 0.86)
+	return Style.letter_px(r.size.y, r.size.x, 0.6, 0.94)
 
 func _backspace(r: Rect2, ink: Color) -> void:
 	var scale_factor := minf(r.size.x, r.size.y) / 40

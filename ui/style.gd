@@ -91,13 +91,15 @@ static func letter(item: CanvasItem, at: Vector2, label: String, px: float, ink:
 
 ## Word Guess shape mark, so a mark never rests on colour alone: a bar along the foot of a right-place (HIT) tile or key,
 ## a dot in the top right corner of a right-letter-elsewhere (NEAR) one. `mark` is WordGuess.HIT / NEAR; others draw nothing.
-static func mark(item: CanvasItem, r: Rect2, mark: int) -> void:
+## A `tile`'s dot is nearer its corner, above the top of the letter.
+static func mark(item: CanvasItem, r: Rect2, mark: int, tile := false) -> void:
 	var s := minf(r.size.x, r.size.y)
 	if mark == WordGuess.HIT:
 		var h := maxf(2.0, 0.05 * s)  # a short bar along the foot, under the letter
 		item.draw_rect(Rect2(r.get_center().x - 0.17 * s, r.end.y - 0.05 * s - h, 0.34 * s, h), color(&"mark_text"))
 	elif mark == WordGuess.NEAR:
-		item.draw_circle(Vector2(r.end.x - 0.12 * s, r.position.y + 0.12 * s), maxf(2.0, 0.055 * s), color(&"near_text"))
+		var at := 0.095 if tile else 0.12
+		item.draw_circle(Vector2(r.end.x - at * s, r.position.y + at * s), maxf(2.0, 0.045 * s), color(&"near_text"))
 
 ## Controls have a soft, downwards shadow. Puzzle markings keep their own edges.
 static func panel(item: CanvasItem, r: Rect2, fill: Color, radius: float, edge: Color = Color.TRANSPARENT) -> void:
@@ -126,9 +128,17 @@ const TYPE := {
 }
 const WORD_GUESS := 1.3  ## Word Guess draws its messages this much larger than body
 
-## Points to pixels: the screen's display scale (2 on Retina).
+const LEAST_POINTS := 320.0  ## short side of the smallest window laid out for
+
+## Points to pixels: the screen's display scale (2 on Retina). A browser that enlarges its pages (a phone set to bigger
+## text) gives the game fewer points on the same screen; the window's short side always counts as LEAST_POINTS or more,
+## so the least text sizes do not grow there and take the room of the board and keys.
 static func scale() -> float:
-	return force_scale if force_scale > 0 else DisplayServer.screen_get_scale()
+	var s := force_scale if force_scale > 0 else DisplayServer.screen_get_scale()
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree != null and tree.root != null:
+		s = minf(s, minf(tree.root.size.x, tree.root.size.y) / LEAST_POINTS)
+	return maxf(s, 0.1)
 
 ## One type unit for a window of `area`: a 24th of its width or a 40th of its height, never under 15 points.
 static func unit(area: Vector2) -> float:

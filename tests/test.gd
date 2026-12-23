@@ -45,7 +45,7 @@ func _initialize() -> void:
 	await _history_clues()
 	# [pixels, display scale]: phones in points (both ways up, and inside the safe area), tablets, desktop windows
 	# down to the smallest (320x400 points: 640x800 pixels on a Retina screen, 320x400 at 1x), TVs.
-	var sizes := [[Vector2i(640, 1136), 2.0], [Vector2i(393, 852), 1.0], [Vector2i(390, 844), 1.0], [Vector2i(390, 763), 1.0], [Vector2i(844, 390), 1.0], [Vector2i(750, 369), 1.0],
+	var sizes := [[Vector2i(640, 1136), 2.0], [Vector2i(393, 852), 1.0], [Vector2i(390, 844), 1.0], [Vector2i(390, 763), 1.0], [Vector2i(430, 721), 1.0], [Vector2i(645, 1081), 3.0], [Vector2i(844, 390), 1.0], [Vector2i(750, 369), 1.0],
 		[Vector2i(667, 375), 1.0], [Vector2i(852, 393), 1.0], [Vector2i(768, 1024), 1.0], [Vector2i(960, 800), 1.0],
 		[Vector2i(1100, 800), 1.0], [Vector2i(1024, 600), 1.0], [Vector2i(1280, 800), 1.0], [Vector2i(1920, 1080), 1.0],
 		[Vector2i(2560, 1080), 1.0], [Vector2i(2560, 1440), 1.0], [Vector2i(640, 800), 2.0], [Vector2i(320, 400), 1.0],
@@ -55,9 +55,45 @@ func _initialize() -> void:
 		await _fit_ui(spec[0])
 		await _edges_ui(spec[0])
 	Style.force_scale = 0.0
+	await _big_letters()
 	await _resize_ui()
 	print("%d failed" % _failed)
 	quit(1 if _failed else 0)
+
+# Word Guess and Tiny Crossword letters use the room a phone has, also in a browser that enlarges its pages for bigger
+# text: the page then has fewer points and pixels on the same screen, and the letters keep their share of it.
+func _big_letters() -> void:
+	var shares := {}
+	for zoom: float in [1.0, 1.25, 1.5, 2.0, 3.0]:
+		Style.force_scale = 3.0
+		var window := Vector2(1290, 2163) / zoom
+		root.size = Vector2i(window)
+		var app := await _open()
+		var ws: Control = app.get_node("WordGuessScreen")
+		var ms: Control = app.get_node("MiniScreen")
+		var out := {}
+		app._show(ws)
+		await process_frame
+		ws._layout()
+		var tile: Rect2 = ws._tiles[0]
+		out["tile letter"] = Style.cap_height(ws.tile_letter_px(tile)) / window.x
+		out["key letter"] = Style.cap_height(ws.key_letter_px(ws.hit_rect("w"))) / window.x
+		app._show(ms)
+		await process_frame
+		ms._layout()
+		out["crossword letter"] = Style.cap_height(ms.letter_px(ms._square(0))) / window.x
+		if zoom == 1.0:
+			shares = out
+			_check("on a phone tile letters are 10.5 percent of the width, key letters 7, crossword letters 8.5", out["tile letter"] >= 0.105 and out["key letter"] >= 0.07 and out["crossword letter"] >= 0.085)
+			var q: Vector2 = ws.tile_letter_at(tile, "q")
+			var qpx := roundi(ws.tile_letter_px(tile))
+			_check("the tail of a Q stays in its tile", q.y + (Style.CAP / 2 + 0.17) * qpx < tile.end.y and q.y - Style.CAP / 2 * qpx > tile.position.y)
+			_check("Word Guess on a phone: the board takes 85% of the width", ws._tiles[4].end.x - tile.position.x >= 0.85 * window.x)
+		for k: String in out:
+			_check("%s stays as big with the page enlarged %.2f times (%.3f, %.3f)" % [k, zoom, out[k], shares[k]], out[k] >= 0.95 * shares[k])
+		app.queue_free()
+		await process_frame
+	Style.force_scale = 0.0
 
 # Watchdog: a script error inside an await would hang the run.
 func _process(_delta: float) -> bool:
@@ -76,6 +112,7 @@ func _check(label: String, ok: bool) -> void:
 func _type_scale() -> void:
 	var order := [&"small", &"body", &"label", &"heading", &"display"]
 	for area in [Vector2(393, 852), Vector2(852, 393), Vector2(1920, 1080), Vector2(3840, 2160)]:
+		root.size = Vector2i(area)
 		var u := Style.unit(area)
 		var grows := u >= 15.0
 		for k in range(1, order.size()):
@@ -691,7 +728,7 @@ func _word_ui(size: Vector2i) -> void:
 		big = big and Style.cap_height(px) >= 0.55 * t.size.y and Style.cap_height(px) <= 0.8 * t.size.y and Style.width("W", px) <= 0.9 * t.size.x
 	_check(where + "Word Guess tile letters fill the tile (cap height 55-80% of it, W inside the sides)", big)
 	var kr: Rect2 = ws.hit_rect("w")
-	_check(where + "Word Guess key letters scale with the key", Style.cap_height(ws.key_letter_px(kr)) >= 0.4 * kr.size.y and Style.width("W", ws.key_letter_px(kr)) <= 0.9 * kr.size.x)
+	_check(where + "Word Guess key letters scale with the key", Style.cap_height(ws.key_letter_px(kr)) >= 0.4 * kr.size.y and Style.strong_width("W", ws.key_letter_px(kr)) <= 0.95 * kr.size.x)
 	for c in "ab":
 		_click(ws, ws.hit_rect(c).get_center())
 	_check(where + "key taps type letters", ws.typed == "ab")

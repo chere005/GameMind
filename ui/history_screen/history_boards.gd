@@ -3,6 +3,7 @@
 ## being played.
 extends RefCounted
 
+const MiniScreen := preload("res://ui/mini_screen/mini_screen.gd")
 const TileBoard := preload("res://ui/tiles_screen/tile_board.gd")
 
 ## Draws `e` of game `id` in `area`.
@@ -211,4 +212,4 @@ static func _mini_grid(item: CanvasItem, r: Rect2, grid: String) -> void:
 		var n := m.starts.find(i)
 		if n >= 0:
 			Style.text(item, cell.position + Vector2.ONE * side * 0.17, str(m.numbers[n]), side * 0.25, Style.color(&"text"))
-		Style.title(item, cell.get_center(), grid[i].to_upper(), side * 0.53, Style.color(&"text"))
+		Style.letter(item, MiniScreen.letter_at(cell), grid[i].to_upper(), MiniScreen.letter_px(cell), Style.color(&"text"))

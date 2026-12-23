@@ -68,7 +68,7 @@ ui/                  everything drawn or touched
     seed_screen.gd   SeedScreen: the seed, New seed, Copy, enter or paste a seed
   game_screen/
     game_screen.gd   Shared top bar, hit list, keys, two-step New
-    keyboard_screen.gd Shared letter keyboard and drawn Backspace key
+    keyboard_screen.gd Shared letter keyboard (letters fill their keys) and drawn Backspace key
   mini_screen/
     mini_screen.gd   Crossword grid and clue navigation
   word_guess_screen/

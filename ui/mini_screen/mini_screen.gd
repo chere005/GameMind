@@ -55,9 +55,9 @@ func _layout_body() -> void:
 	else:  # grid, clue and keyboard stacked; the clue's room is kept first so it never covers the grid or the keys
 		var bottom := _keys()
 		var available := bottom-top
-		var g := 0.02*size.y
+		var g := 0.012*size.y
 		h = maxf(minf(available*0.13,size.x*0.16),2.8*Style.px(self,&"body"))
-		_side = minf(minf(size.x*0.92,available*0.70),available-h-label-2*g)
+		_side = minf(size.x*0.96,available-h-label-2*g)
 		var beside := minf(available-0.9*label-1.5*g,(size.x-3*m)/2)
 		if beside>1.1*_side:  # a near-square window: the clue right of the grid, both above the keys
 			label *= 0.9
@@ -108,7 +108,7 @@ func _body() -> void:
 			Style.text(self,r.position+Vector2.ONE*side*0.17,str(game.numbers[n]),side*0.25,ink)
 		if game.letters[i]!=".":
 			var wrong := checks and game.letters[i]!=game.grid[i]
-			Style.title(self,r.get_center(),game.letters[i].to_upper(),side*0.53,ink)
+			Style.letter(self,letter_at(r),game.letters[i].to_upper(),letter_px(r),ink)
 			if wrong:
 				draw_line(r.position+Vector2(0.15,0.87)*side,r.position+Vector2(0.8,0.87)*side,Style.color(&"conflict"),maxf(2,side*0.055))
 	var h := _clue.size.y
@@ -119,6 +119,13 @@ func _body() -> void:
 	var clue := game.clue()
 	Style.say(self,_clue.get_center(),clue,Style.px(self,&"body"),Style.color(&"text"),_clue.size.x-2*h,2)
 	_draw_keys()
+
+## Letter size that fills a square under its clue number.
+static func letter_px(r: Rect2) -> float:
+	return Style.letter_px(r.size.y,r.size.x,0.54,0.86)
+
+static func letter_at(r: Rect2) -> Vector2:
+	return r.get_center()+Vector2(0,0.05*r.size.y)
 
 func _wrong() -> bool:
 	for i in 25:

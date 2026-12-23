@@ -19,13 +19,14 @@ func _clear() -> void:
 
 func _layout_body() -> void:
 	var bh := bar_height()
-	var line := 1.6 * message_px()
-	var gap := 0.06
+	var line := 1.35 * message_px()
+	var gap := 0.045
 	var rows := WordGuess.TRIES + (WordGuess.TRIES - 1) * gap
 	var cols := WordGuess.LENGTH + (WordGuess.LENGTH - 1) * gap
 	var top: float
 	var avail: float
-	var t: float
+	var t: float  # tile height
+	var tw: float  # and width
 	var x: float
 	var m := 0.03 * size.y
 	var wide_avail := size.y - m - line - (bh + m)
@@ -39,27 +40,37 @@ func _layout_body() -> void:
 		top = bh + m
 		avail = wide_avail
 		t = wide_t
+		tw = t
 		var total := cols * t + m + keys.size.x
 		x = (size.x - total) / 2
 		keys.position.x = x + cols * t + m
 		_keys(true, keys)
 	else:
 		var kb_top := _keys(true)
-		top = bh + 0.012 * size.y
-		avail = kb_top - line - 0.01 * size.y - top
-		t = minf(avail / rows, minf(size.x * 0.97, size.y * 0.75) / cols)
-		x = (size.x - cols * t) / 2
+		top = bh + 0.01 * size.y
+		avail = kb_top - line - 0.005 * size.y - top
+		var room := minf(size.x * 0.97, size.y * 0.75)
+		t = minf(avail / rows, room / cols)
+		tw = minf(1.2 * t, (room - (WordGuess.LENGTH - 1) * gap * t) / WordGuess.LENGTH)  # width left over widens the tiles
+		x = (size.x - _board_w(tw, gap * t)) / 2
 	top += maxf(0.0, avail - rows * t) / 2  # centred in its room
 	_tiles = []
 	for row in WordGuess.TRIES:
 		for col in WordGuess.LENGTH:
-			_tiles.append(Rect2(x + col * (1 + gap) * t, top + row * (1 + gap) * t, t, t))
-	_status_at = Vector2(x + cols * t / 2, top + WordGuess.TRIES * (1 + gap) * t + line / 2 - gap * t / 2)
+			_tiles.append(Rect2(x + col * (tw + gap * t), top + row * (1 + gap) * t, tw, t))
+	_status_at = Vector2(x + _board_w(tw, gap * t) / 2, top + WordGuess.TRIES * (1 + gap) * t + line / 2 - gap * t / 2)
 	_status_w = cols * t + 0.03 * size.y if wide() else 0.95 * size.x
 
-## Letter size that fills the tile: cap height about 68% of it, the widest capital inside the sides.
+static func _board_w(tile_w: float, gap: float) -> float:
+	return WordGuess.LENGTH * tile_w + (WordGuess.LENGTH - 1) * gap
+
+## Letter size that fills the tile: cap height 69% of it (clear of Style.mark()), the widest capital inside the sides.
 static func tile_letter_px(r: Rect2) -> float:
-	return Style.letter_px(r.size.y, r.size.x, 0.68, 0.84)
+	return Style.letter_px(r.size.y, r.size.x, 0.69, 0.88)
+
+## Where a tile's letter is centred: Q sits higher, so its tail stays in the tile.
+static func tile_letter_at(r: Rect2, letter: String) -> Vector2:
+	return r.get_center() - Vector2(0, 0.07 * r.size.y if letter == "q" else 0.0)
 
 ## Word Guess messages: body text made extra big.
 func message_px() -> float:
@@ -91,9 +102,9 @@ func _body() -> void:
 				fill = fill.lerp(Style.color(&"guess_fill"), 0.09)
 			Style.box(self, r, fill, 0.19 * r.size.y, border, 2 if border == Style.color(&"guess") else 1)
 			if letter != "":
-				Style.letter(self, r.get_center(), letter.to_upper(), tile_letter_px(r), ink)
+				Style.letter(self, tile_letter_at(r, letter), letter.to_upper(), tile_letter_px(r), ink)
 			if done:
-				Style.mark(self, r, m[col])
+				Style.mark(self, r, m[col], true)
 	var status := message
 	if status.is_empty() and game.guesses.is_empty():
 		status = "Guess a five-letter word"
