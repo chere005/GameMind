@@ -63,7 +63,7 @@ ui/                  everything drawn or touched
   level_screen/
     level_screen.gd  LevelScreen: Continue and one button per level
   licences_screen/
-    licences_screen.gd LicencesScreen: Info links and, on request, Notices.text() in a scrolling list (touch drag, wheel, Up/Down, PageUp/PageDown, Home/End), built when first shown
+    licences_screen.gd LicencesScreen: Info: Check for updates (Mac and Windows apps with an update key: `Updater.has_button()`), its links and, on request, Notices.text() in a scrolling list (touch drag, wheel, Up/Down, PageUp/PageDown, Home/End), built when first shown
   seed_screen/
     seed_screen.gd   SeedScreen: the seed, New seed, Copy, enter or paste a seed
   game_screen/

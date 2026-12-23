@@ -44,6 +44,7 @@ func _ready() -> void:
 	_home.seed_chosen.connect(_open_seed)
 	_home.licences_chosen.connect(_show.bind(_licences))
 	_licences.back_pressed.connect(_show.bind(_home))
+	_licences.updater = _updater
 	_seed_screen.back_pressed.connect(_show.bind(_home))
 	_history.back_pressed.connect(func() -> void: _show(_history_from))
 	_seed_screen.new_seed_pressed.connect(_set_seed.bind(""))

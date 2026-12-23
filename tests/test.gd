@@ -519,13 +519,16 @@ func _licences_ui(size: Vector2i) -> void:
 	var opened: Array[String] = []
 	screen.open_link = func(url: String) -> void: opened.append(url)
 	_check(where + "Info initially hides notices", _only(app, "LicencesScreen") and not screen._built and not screen._scroll.visible)
-	for i in 3:
+	var updates: bool = screen.updater.has_button()
+	_check(where + "Info lists its actions; the update button comes first where there is one", screen.actions() == (["update"] if updates else []) + ["Support", "Privacy", "Attribution"])
+	_check(where + "Info's title stays clear of the back button", screen.action_rect(0).position.y - 1.24 * screen.action_rect(0).size.y >= 0.5 * screen.back_rect().size.y)
+	for i in screen.actions().size():
 		var r: Rect2 = screen.action_rect(i)
 		_check(where + "Info action fits and can be tapped", screen.body_rect().encloses(r) and r.size.y >= 44 * Style.scale())
-		if i < 2:
+		if screen.actions()[i] in ["Support", "Privacy"]:
 			_click(screen, r.get_center())
 	_check(where + "Support and Privacy open only their web pages", opened == ["https://seancheren.com/support/", "https://seancheren.com/privacy/"] and not screen._built)
-	_click(screen, screen.action_rect(2).get_center())
+	_click(screen, screen.action_rect(screen.actions().find("Attribution")).get_center())
 	await process_frame
 	await process_frame
 	_check(where + "the licence reader shows the notices", _only(app, "LicencesScreen") and screen._built and screen._labels.size() > 1 and screen._labels[0].text.begins_with(Edition.NAME + " ©"))
