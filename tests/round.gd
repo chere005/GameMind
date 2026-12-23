@@ -4,7 +4,7 @@
 ## a curve is under 2 pixels of the screen, a curve has hard steps or a bitmap is stretched.
 ## Scenes: the picker and its quit window, the levels, Sudoku with entries and a chosen cell, Word Guess with
 ## guesses, 2048 after some moves, the crossword with letters and checks, the seed screen, the history of each game
-## (and an empty one) and the licences with a focused row.
+## (and an empty one) and the info screen (a focused row, an update found, the licence notices).
 ## Run through tools/round-check.sh, which keeps the window off-screen and unfocusable. Saves nothing: every
 ## save path is "", as in tests/test.gd.
 extends SceneTree
@@ -103,13 +103,28 @@ func _scenes(app: Control) -> void:
 	await _shot(app, "mini-history")
 	app._open_seed()
 	await _shot(app, "seed")
-	app._show(app.get_node("LicencesScreen"))
-	app.get_node("LicencesScreen")._focus = 0
-	await _shot(app, "licences")
+	await _info(app, app.get_node("LicencesScreen"), app.get_node("Updater"))
 	app._show(home)
 	home.asking = "word_guess"
 	await _shot(app, "home-quit")
 	home.asking = ""
+
+# The info screen behind the ⓘ as the Mac and Windows apps show it: Check for updates first, a button under the
+# pointer, an update found (its bar at the bottom), and the licence notices. Nothing is fetched.
+func _info(app: Control, screen: Control, updater: Control) -> void:
+	updater.os_name = "macOS"
+	app._show(screen)
+	screen._focus = 0
+	await _shot(app, "info")
+	updater.offer = {"version": "99.0.0"}
+	updater.refresh()
+	screen._focus = -1
+	await _shot(app, "info-update")
+	updater.offer = {}
+	updater.refresh()
+	screen._set_reading(true)
+	await _shot(app, "info-notices")
+	updater.os_name = "round-check"
 
 func _shot(app: Control, scene: String) -> void:
 	app.refresh()
