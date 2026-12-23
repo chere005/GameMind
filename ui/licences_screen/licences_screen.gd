@@ -1,4 +1,4 @@
-## Info opens first. Attribution reveals the licence notices (Notices.text(): Godot's, its components', the fonts'), read-only, in a scrolling list.
+## Info opens first; in the Mac and Windows apps its first button checks for updates (updater.gd). Attribution reveals the licence notices (Notices.text(): Godot's, its components', the fonts'), read-only, in a scrolling list.
 ## Built the first time it is shown (the text is long). Scrolls by touch drag, wheel, Up/Down, PageUp/PageDown, Home/End.
 ## Emits back_pressed (button or Escape).
 extends Control
@@ -7,10 +7,16 @@ signal back_pressed
 
 const _BACK := "‹ Games"
 const _LINKS := ["https://seancheren.com/support/", "https://seancheren.com/privacy/"]
-const _ACTIONS := ["Support", "Privacy", "Attribution"]
+const _ACTIONS := ["Support", "Privacy", "Attribution"]  ## after the update button, when there is one
 const _CHUNK := 60  ## lines per Label
 
 var open_link: Callable = OS.shell_open
+var updater: Control:  ## App sets it
+	set(value):
+		updater = value
+		if updater != null and not updater.refreshed.is_connected(_updated):
+			updater.refreshed.connect(_updated)
+var _asked := false  ## the update button was pressed since the screen opened
 var _reading := false
 var _focus := -1
 var _scroll := ScrollContainer.new()
@@ -35,7 +41,16 @@ func _ready() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_VISIBILITY_CHANGED and is_node_ready() and visible:
 		_focus = -1
+		_asked = false
 		_set_reading(false)
+
+func _updated() -> void:
+	_layout()
+	queue_redraw()
+
+## The buttons, top to bottom: "update" (the update button), then _ACTIONS.
+func actions() -> Array:
+	return (["update"] if updater != null and updater.has_button() else []) + _ACTIONS
 
 func _set_reading(active: bool) -> void:
 	_reading = active
@@ -52,10 +67,15 @@ func _back() -> void:
 		back_pressed.emit()
 
 func _choose(index: int) -> void:
-	if index == 2:
+	var id: String = actions()[index] if index >= 0 else ""
+	if id == "update":
+		_asked = true
+		updater.press_button()
+		queue_redraw()
+	elif id == "Attribution":
 		_set_reading(true)
-	elif index >= 0:
-		open_link.call(_LINKS[index])
+	elif id != "":
+		open_link.call(_LINKS[_ACTIONS.find(id)])
 
 func action_rect(index: int) -> Rect2:
 	var px := Style.px(self, &"label")
@@ -63,11 +83,11 @@ func action_rect(index: int) -> Rect2:
 	var w := minf(20.0 * px, size.x * 0.86)
 	var h := clampf(body.size.y * 0.134, 2.25 * px, 3.1 * px)
 	var pitch := h * 1.19
-	var center := body.get_center() + Vector2.DOWN * ((index - 1) * pitch + 0.35 * h)
+	var center := body.get_center() + Vector2.DOWN * ((index - (actions().size() - 1) / 2.0) * pitch + 0.35 * h)
 	return Rect2(center - Vector2(w, h) * 0.5, Vector2(w, h))
 
 func _index(at: Vector2) -> int:
-	for i in _ACTIONS.size():
+	for i in actions().size():
 		if action_rect(i).has_point(at):
 			return i
 	return -1
@@ -79,16 +99,21 @@ func _menu() -> void:
 	var title := Vector2(size.x / 2, first.position.y - h * 0.95)
 	Style.say(self, title, Edition.NAME, 0.58 * h, Style.color(&"heading-1"), first.size.x, 1, &"head")
 	Style.say(self, title + Vector2.DOWN * h * 0.51, "Version " + str(ProjectSettings.get_setting("application/config/version")), 0.29 * h, Style.color(&"dim"), first.size.x)
-	for i in _ACTIONS.size():
+	var list := actions()
+	for i in list.size():
+		var id: String = list[i]
 		var r := action_rect(i)
 		var fill := Style.color(&"key")
 		Style.panel(self, r, fill.lerp(ink, 0.1) if i == _focus else fill, h / 2, ink if i == _focus else Color.TRANSPARENT)
 		var y := r.get_center().y
-		Style.say_left(self, r.position.x + h * 0.5, y, _ACTIONS[i], Style.px(self, &"label"), Style.color(&"text"), r.size.x - h * 1.5, true)
+		Style.say_left(self, r.position.x + h * 0.5, y, updater.button_label(_asked) if id == "update" else id, Style.px(self, &"label"), Style.color(&"text"), r.size.x - h * 1.5, true)
 		var c := Vector2(r.end.x - h * 0.57, y)
 		var d := h * 0.11
 		var stroke := maxf(1.5, h * 0.04)
-		if i < _LINKS.size():
+		if id == "update":  # a down arrow
+			draw_line(c - Vector2(0, 1.4 * d), c + Vector2(0, 1.2 * d), ink, stroke, true)
+			draw_polyline(PackedVector2Array([c + Vector2(-d, 0.2 * d), c + Vector2(0, 1.2 * d), c + Vector2(d, 0.2 * d)]), ink, stroke, true)
+		elif id != "Attribution":
 			draw_line(c + Vector2(-d, d), c + Vector2(d, -d), ink, stroke, true)
 			draw_polyline(PackedVector2Array([c - Vector2(d, d), c + Vector2(d, -d), c + Vector2(d, d)]), ink, stroke, true)
 		else:
@@ -142,10 +167,10 @@ func back_rect() -> Rect2:
 func _back_label() -> String:
 	return "‹ Info" if _reading else _BACK
 
-## The area under the bar that scrolls.
+## The area under the bar (and above the update bar, while that shows): the buttons, or the list that scrolls.
 func body_rect() -> Rect2:
 	var top := back_rect().size.y
-	return Rect2(0, top, size.x, maxf(0.0, size.y - top))
+	return Rect2(0, top, size.x, maxf(0.0, size.y - top - (updater.bar_room() if updater != null else 0.0)))
 
 func _layout() -> void:
 	var body := body_rect()
@@ -204,8 +229,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		return
 	if not _reading:
 		match k.keycode:
-			KEY_UP: _focus = 2 if _focus <= 0 else _focus - 1
-			KEY_DOWN: _focus = (_focus + 1) % _ACTIONS.size()
+			KEY_UP: _focus = actions().size() - 1 if _focus <= 0 else _focus - 1
+			KEY_DOWN: _focus = (_focus + 1) % actions().size()
 			KEY_ENTER, KEY_KP_ENTER, KEY_SPACE:
 				if not k.echo:
 					_choose(_focus)
