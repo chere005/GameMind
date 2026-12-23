@@ -12,6 +12,7 @@ $G --path .                                   # play (opens a window)
 $G --headless --path . --import               # after adding scripts or assets
 $G --headless --path . -s tests/test.gd       # tests; exit code 0 if all pass
 $G --headless --path . -s tests/update.gd     # updater tests (loopback server, throwaway keys); exit code 0 if all pass
+tools/round-check.sh                          # rounded corners: lint, then every screen drawn unseen and measured (--full for four screen scales)
 python3 -I tests/test_editions.py             # stage checks (stages in a temp folder, deleted after)
 python3 -I tools/stage.py /tmp/s/GameMind && $G --headless --path /tmp/s/GameMind --import && $G --headless --path /tmp/s/GameMind -s tests/test.gd   # a stage runs the same tests
 $G --headless --path . -s tools/notices.gd -- COPYRIGHT.txt   # engine licence notices, at release
@@ -55,7 +56,7 @@ data/                words.txt (every accepted word), LICENSE-words.txt (diction
   mini.txt           Clue bank: `word clue | another clue` per 3-5 letter answer (an edition may append lines, which replace the word's; ! marks an edition's flagged clue)
   mini_*.txt         Generated grids, at least 730 per deck (tools/mini.py)
 ui/                  everything drawn or touched
-  style.gd           Style: theme, typography, panels, Word Guess shape marks
+  style.gd           Style: theme, typography, panels, Word Guess shape marks; every rounded shape (box, panel, disc: outlines of at least RING, 2 pixels, on whole pixels)
   art.gd             Picker illustrations and honeycomb geometry
   app.gd             App: owns the games, background, safe area, which screen is shown, saving, boot settings (user://start.cfg)
   home_screen/
@@ -89,6 +90,8 @@ ui/updater.gd        Updater: checks the feed, shows the Install / Later bar, do
 data/update-key.pub.pem  public key the updater verifies with (committed; the private key is never in a repo)
 tests/update.gd      updater checks: feed, asset per platform and arch, signatures, loopback downloads, the Linux swap script
 tests/lane.sh        lane checks: Linux packaging and verification, presets, what tools/dtp.sh builds and signs
+tests/round.gd       the scenes the rounded-corner check draws, dark and light: the picker and its quit window, the levels, each game in play, the seed screen, two histories, the licences
+tools/round-check.sh the rounded-corner check: a lint of the drawing code (`--lint`, any system), then every scene of tests/round.gd drawn by the real renderer in a window nobody sees and measured (`--full`: 100%, 125%, 150% and 200% screens at two window sizes; tools/dtp.sh runs that). The measuring is AgentSuite's `tools/round-check`
 tests/test.gd        headless checks, including damaged saves and settings (the app opens on the picker and Escape leaves every game) and the history's clue list (every grid, every clue of its words and 43-character clues, at six window sizes; the clues each puzzle shows at three near-square ones); runs in any stage too
 tests/test_editions.py  stage checks: GameMind stages as it is, an overlay brings its files, additions, removals and names; the checkout holds GameMind's deck only; opaque RGB iOS icon
 tools/mini.py        Rebuild data/mini_tame.txt from data/mini.txt (--count N grids, default 1095; an edition's flagged clues and grids: --flagged FILE --flagged-out FILE)

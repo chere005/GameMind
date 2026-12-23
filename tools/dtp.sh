@@ -102,6 +102,8 @@ fi
   $0 == "0 failed" { print; passed=1 }
   END { exit !(passed && !error) }
 '
+# Rounded corners: the lint, then every screen drawn and measured on four screen scales (no pixelated curve ships).
+tools/round-check.sh --full
 
 echo "== export $version"
 # .gdignore stops Godot importing its own output.

@@ -100,7 +100,7 @@ func _body() -> void:
 			elif row == game.guesses.size() and not game.finished():
 				border = Style.color(&"guess" if col == typed.length() else &"bold")
 				fill = fill.lerp(Style.color(&"guess_fill"), 0.09)
-			Style.box(self, r, fill, 0.19 * r.size.y, border, 2 if border == Style.color(&"guess") else 1)
+			Style.box(self, r, fill, 0.19 * r.size.y, border, Style.RING)
 			if letter != "":
 				Style.letter(self, tile_letter_at(r, letter), letter.to_upper(), tile_letter_px(r), ink)
 			if done:
