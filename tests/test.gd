@@ -56,6 +56,7 @@ func _initialize() -> void:
 		await _edges_ui(spec[0])
 	Style.force_scale = 0.0
 	await _big_letters()
+	_web_page()
 	await _resize_ui()
 	print("%d failed" % _failed)
 	quit(1 if _failed else 0)
@@ -94,6 +95,13 @@ func _big_letters() -> void:
 		app.queue_free()
 		await process_frame
 	Style.force_scale = 0.0
+
+# The web page corrects its size when Safari's bar grows with the phone's text (export_presets.cfg, head_include).
+func _web_page() -> void:
+	var presets := ConfigFile.new()
+	var read := presets.load("res://export_presets.cfg") == OK
+	var head: String = presets.get_value("preset.0.options", "html/head_include", "")
+	_check("the web page watches the phone's text size and nudges its own", read and head.contains("-apple-system-body") and head.contains("new ResizeObserver") and head.contains("scrollTo(0, 1)") and head.count("<script>") == 1 and head.ends_with("</script>"))
 
 # Watchdog: a script error inside an await would hang the run.
 func _process(_delta: float) -> bool:

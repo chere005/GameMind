@@ -118,6 +118,8 @@ TopBar/Board/Keypad --signal--> PlayScreen --> Game --changed--> App.refresh() -
 
 App creates the Game, the WordGuess and the Tiles (`restore()`, empty when there is no valid save), and hands each to its screens; it opens as the picker paragraph above says. Views reach their screen as `play`. PlayScreen interprets view signals with the selection, the locked digit and the notes mode and calls the Game; the Game changes, saves and emits `changed`. All play layout is computed in `PlayScreen._layout()` from one cell size.
 
+Web page: `export_presets.cfg` (`html/head_include`) holds the page colours and a script that corrects the page size when Safari's bar grows with the phone's text while the game is open.
+
 No flash at launch: `project.godot` sets `config/project_settings_override` to `user://start.cfg`, which Godot reads before it makes the window. App rewrites it on focus-out, pause and close and when the theme changes: the current `bg` colour (boot splash and clear colour) and, on desktop, the window size and position. Window size on macOS defaults to 900x1400 px (`window_*_override.macos` in `project.godot`; the saved size is written under the same tagged key) and is only corrected when the saved rect is on no screen. The web shell (`html/head_include` in `export_presets.cfg`) and the iPhone launch screen (`tools/ios.sh`) take the same two colours from the system theme.
 
 ## Extend
