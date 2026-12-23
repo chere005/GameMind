@@ -3,8 +3,8 @@
 ## tools/round-check/godot/round_check.gd), which tools/round-check.sh then measures. It fails when an outline on
 ## a curve is under 2 pixels of the screen, a curve has hard steps or a bitmap is stretched.
 ## Scenes: the picker and its quit window, the levels, Sudoku with entries and a chosen cell, Word Guess with
-## guesses, 2048 after some moves, the crossword with letters and checks, the seed screen, the history of two games
-## and the licences with a focused row.
+## guesses, 2048 after some moves, the crossword with letters and checks, the seed screen, the history of each game
+## (and an empty one) and the licences with a focused row.
 ## Run through tools/round-check.sh, which keeps the window off-screen and unfocusable. Saves nothing: every
 ## save path is "", as in tests/test.gd.
 extends SceneTree
@@ -65,7 +65,12 @@ func _scenes(app: Control) -> void:
 			app.game.place(i, 1 + (i + placed) % 9)  # some right, some in conflict
 			placed += 1
 			play.selected = i
+	play.get_node("Board")._hover = 80  # the pointer's ring, in the board's own corner
 	await _shot(app, "sudoku")
+	play.selected = 0  # the chosen cell in the corner
+	play.get_node("Board")._hover = -1
+	await _shot(app, "sudoku-corner")
+	app._deal("sudoku", "Easy")  # the one dropped goes to the history
 	app._open_history("sudoku", play)
 	await _shot(app, "sudoku-history")
 	app._game_chosen("word_guess")
@@ -74,17 +79,28 @@ func _scenes(app: Control) -> void:
 		if tried < 3 and word != app.word_guess.answer and app.word_guess.guess(word) == "":
 			tried += 1
 	await _shot(app, "word-guess")
+	app._deal("word_guess")
 	app._open_history("word_guess", app.get_node("WordGuessScreen"))
 	await _shot(app, "word-guess-history")
 	app._game_chosen("tiles")
 	for k in 14:
 		app.tiles.move([Vector2i.LEFT, Vector2i.DOWN, Vector2i.RIGHT, Vector2i.DOWN][k % 4])
 	await _shot(app, "tiles")
+	app._deal("tiles")
+	app._open_history("tiles", app.get_node("TilesScreen"))
+	await _shot(app, "tiles-history")
 	app._game_chosen("mini")
 	for letter: String in ["A", "E", "S"]:
 		app.mini.type_letter(letter)
 	app.get_node("MiniScreen").checks = true
 	await _shot(app, "mini")
+	app._open_history("mini", app.get_node("MiniScreen"))
+	await _shot(app, "history-empty")
+	app.mini.letters = app.mini.grid
+	var solved := History.stamp(History.SOLVED, 0, {})
+	solved.merge({"tone": app.mini.tone, "grid": app.mini.grid})
+	app.mini.history.append(solved)
+	await _shot(app, "mini-history")
 	app._open_seed()
 	await _shot(app, "seed")
 	app._show(app.get_node("LicencesScreen"))

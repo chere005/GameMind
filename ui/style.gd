@@ -67,17 +67,29 @@ static func _round(item: CanvasItem, r: Rect2, radius: float, stroke_px: float, 
 	if rounds is Array:
 		rounds.append({"item": item, "rect": r, "r": radius, "stroke": stroke_px, "stroke_color": stroke_color, "shadow": shadow, "stack": get_stack()})
 
+## Where item's drawing lands in its window: Godot draws a Control from a whole pixel, wherever its layout put it.
+static func origin(item: CanvasItem) -> Transform2D:
+	var t := item.get_global_transform_with_canvas()
+	if item is Control and item.get_viewport().gui_snap_controls_to_pixels:
+		t.origin = t.origin.round()
+	return t
+
 ## r with its edges on whole pixels of the screen when item draws upright and unscaled, so an outline lies on whole
 ## rows and columns instead of being spread thin over the two beside each edge.
 static func snap(item: CanvasItem, r: Rect2) -> Rect2:
 	if not item.is_inside_tree():
 		return r
-	var t := item.get_global_transform_with_canvas()
+	var t := origin(item)
 	if not (is_equal_approx(t.x.x, 1.0) and is_equal_approx(t.y.y, 1.0) and is_zero_approx(t.x.y) and is_zero_approx(t.y.x)):
 		return r
 	var a := (r.position + t.origin).round() - t.origin
 	var b := (r.end + t.origin).round() - t.origin
 	return Rect2(a, b - a)
+
+## What an outline `border_px` wide drawn on r by box() leaves inside it. Square fills and lines kept in here end
+## under the outline's curve; drawn to r's own corners they would show outside it.
+static func within(item: CanvasItem, r: Rect2, border_px: float) -> Rect2:
+	return snap(item, r).grow(-ceilf(maxf(border_px, RING)))
 
 ## Anti-aliased rounded rect, optional inner border: at least RING wide on rounded corners, on whole pixels.
 static func box(item: CanvasItem, r: Rect2, c: Color, radius: float, border: Color = Color.TRANSPARENT, border_px: float = 0) -> void:

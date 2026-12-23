@@ -25,12 +25,13 @@ static func _sudoku(item: CanvasItem, area: Rect2, e: Dictionary) -> void:
 	var c := side / 9
 	var bold := Style.color(&"bold")
 	var line_w := maxf(2, 0.042 * c)
-	Style.box(item, r, Style.color(&"cell"), 0.06 * c)
+	var inside := Style.within(item, r, line_w)
+	Style.box(item, r, Style.color(&"cell"), 0.12 * c)
 	for k in range(1, 9):
 		if k % 3 != 0:
-			_rule(item, r, k * c, Style.color(&"line"), maxf(1, 0.02 * c))
+			_rule(item, r, inside, k * c, Style.color(&"line"), maxf(1, 0.02 * c))
 	for k in [3, 6]:
-		_rule(item, r, k * c, bold, line_w)
+		_rule(item, r, inside, k * c, bold, line_w)
 	Style.box(item, r, Color.TRANSPARENT, 0.12 * c, bold, line_w)
 	var givens: String = e["givens"]
 	var grid: String = e["grid"]
@@ -42,9 +43,9 @@ static func _sudoku(item: CanvasItem, area: Rect2, e: Dictionary) -> void:
 		elif solution[i] != "0":  # given up: the answer, dimmed
 			Style.title(item, at, solution[i], 0.59 * c, Style.color(&"dim"))
 
-static func _rule(item: CanvasItem, r: Rect2, at: float, color: Color, width: float) -> void:
-	item.draw_line(r.position + Vector2(at, 0), r.position + Vector2(at, r.size.y), color, width)
-	item.draw_line(r.position + Vector2(0, at), r.position + Vector2(r.size.x, at), color, width)
+static func _rule(item: CanvasItem, r: Rect2, inside: Rect2, at: float, color: Color, width: float) -> void:
+	item.draw_line(Vector2(r.position.x + at, inside.position.y), Vector2(r.position.x + at, inside.end.y), color, width)
+	item.draw_line(Vector2(inside.position.x, r.position.y + at), Vector2(inside.end.x, r.position.y + at), color, width)
 
 static func _word_guess(item: CanvasItem, area: Rect2, e: Dictionary) -> void:
 	var gap := 0.06
