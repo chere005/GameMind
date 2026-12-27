@@ -6,6 +6,10 @@
   <a href="https://seancheren.com/installers/">Download</a> ·
   <a href="https://seancheren.com/support/">Support</a>
 </p>
+<p align="center">
+  <img src="docs/screenshots/2048.webp" width="49%" alt="GameMind: 2048, part way through a game">
+  <img src="docs/screenshots/word-guess.webp" width="49%" alt="GameMind: Word Guess after three guesses">
+</p>
 
 **Stack** · Godot 4.6 · GDScript · Source Sans 3
 
