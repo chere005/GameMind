@@ -3,6 +3,7 @@
 # Usage: tools/ios.sh [--edition <overlay dir>] [build dir] [--patch-only]   (stops after export + patch; no mount needed with a dir)
 # Exports a stage (tools/stage.py) of GameMind, or of the edition in the overlay.
 # Default dir is in the ClaudeDev build image (APFS, ~/Library/Developer/ClaudeDev).
+# Adds tap to share (export/ios/tap-share.swift) and its URL scheme, the edition's slug.
 # Godot writes one fixed launch colour; the patch swaps it for a dark (#0f1115)/light (#f6f5f2) set matching Style.
 # Needs Godot 4.8 iOS template, Xcode, a signed-in Apple Development team.
 set -euo pipefail
@@ -27,7 +28,7 @@ while [ $# -gt 0 ]; do
 done
 store_flag=
 if [ -n "${MIND_STORE_VERSION:-}" ] && [ -z "$overlay" ]; then store_flag=--app-store; fi
-read -r edition _ bundle < <(python3 -I tools/stage.py --info $store_flag ${overlay:+--edition "$overlay"})
+read -r edition slug bundle < <(python3 -I tools/stage.py --info $store_flag ${overlay:+--edition "$overlay"})
 [ -n "$bundle" ] || { echo "no edition settings" >&2; exit 1; }
 dir=${args[0]:-$area/$edition/ios}
 case "$dir" in /*) ;; *) dir=$here/$dir ;; esac  # the export runs from the stage
@@ -93,6 +94,18 @@ if n != 1 or m != 1:
     sys.exit("launch screen storyboard has an unexpected layout")
 board.write_text(xml)
 PY
+echo "== tap to share"
+# Godot's template compiles an empty dummy.swift and a dummy.cpp: the Swift file takes the first one's place, the second starts it.
+[ "$(grep -vcE '^/\*.*\*/$|^$' "$dir/$edition/dummy.swift")" = 1 ] || { echo "dummy.swift is not the empty one this lane replaces" >&2; exit 1; }
+cp export/ios/tap-share.swift "$dir/$edition/dummy.swift"
+cat >> "$dir/$edition/dummy.cpp" <<'CPP'
+
+// tools/ios.sh: tap to share, in dummy.swift
+extern "C" void tap_share_start(void);
+__attribute__((constructor)) static void tap_share_load() { tap_share_start(); }
+CPP
+if plutil -extract CFBundleURLTypes xml1 -o /dev/null "$plist" 2>/dev/null; then echo "$plist already has URL types" >&2; exit 1; fi
+plutil -insert CFBundleURLTypes -json "[{\"CFBundleURLName\":\"$bundle\",\"CFBundleURLSchemes\":[\"$slug\"]}]" "$plist"
 if [ "$patch_only" = 1 ]; then echo "patched $dir"; exit 0; fi
 
 echo "== build"

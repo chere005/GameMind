@@ -35,7 +35,7 @@ project.godot        project settings
 main.tscn            the one scene: App > HomeScreen, LevelScreen, PlayScreen > TopBar, Board, Keypad; WordGuessScreen, TilesScreen, MiniScreen, SeedScreen, HistoryScreen, LicencesScreen
 icon.svg             source mark for tools/icons.gd and export/icons/ (GameMind)
 palette/palette.json light and dark colours shared by all screens
-export/              files read at export time, never packed: ios-launch.png (1x1 transparent, so only the launch background colour shows), icons/ (from tools/icons.gd)
+export/              files read at export time, never packed: ios-launch.png (1x1 transparent, so only the launch background colour shows), icons/ (from tools/icons.gd), ios/tap-share.swift (the iPhone half of tap to share, compiled in by tools/ios.sh)
 export_presets.cfg   Web, macOS and iOS export targets
 core/                rules and state; knows nothing of ui/
   edition.gd         Edition: this app's name, deck (TONE), update feed and answer lists (GameMind: tame)
@@ -46,6 +46,7 @@ core/                rules and state; knows nothing of ui/
   mini.gd            Tiny Crossword: crossword of this app's deck dealt from the seed, one clue per word per puzzle, entry selection and progress
   shared_seed.gd     SharedSeed: seed text, `sequence(seed, game, n)`, `deal` (a deck dealt without repeats) and the seeded random helpers (pure static)
   seed_state.gd      SeedState: the one seed and each game's puzzle counter, saved in user://shared-sequence.cfg
+  tap_share.gd       TapShare: the seed passed between two iPhones held together, through two small files shared with export/ios/tap-share.swift
   tiles.gd           Tiles: one 2048 game: slide and merge, score, best, save/load
   notices.gd         Notices: `text()`, the app's own notice and licence (Edition), the engine's, its components' and the font and dictionary licence notices (no nodes; the attribution reader and COPYRIGHT.txt)
   history.gd         History: the capped list of finished puzzles every model keeps, entry checks, time and date text (pure static)
@@ -102,7 +103,7 @@ tools/linux.sh       packages and verifies the Linux tar.gz downloads
 tools/icons.gd       every platform icon from icon.svg (or an overlay's: -- <overlay>)
 tools/stage.py       copies an isolated project: GameMind, or an edition from an overlay
 tools/dtp.sh         release lane: tools/dtp.sh [--edition <overlay>]
-tools/ios.sh         iPhone lane: export, themed launch screen, build, install: tools/ios.sh [--edition <overlay>]
+tools/ios.sh         iPhone lane: export, themed launch screen, tap to share, build, install: tools/ios.sh [--edition <overlay>]
 tools/appstore.sh    App Store lane: archive, Distribution .ipa, optional upload: tools/appstore.sh --version X.Y.Z [--edition <overlay>] [--plan | --check | --upload]
 ```
 

@@ -40,6 +40,7 @@ func _ready() -> void:
 	seeds = SeedState.restore()
 	_home.seeds = seeds
 	_seed_screen.seeds = seeds
+	_seed_screen.tap = TapShare.available()
 	_restore_games()
 	_load_mini()
 	_home.seed_chosen.connect(_open_seed)
@@ -75,6 +76,13 @@ func _ready() -> void:
 		_fit_window(w)
 	_layout()
 	_show(_home)
+	_take_tapped()
+	if TapShare.available():  # iOS says nothing when a link reaches the app in front, so look for one
+		var look := Timer.new()
+		look.wait_time = 0.5
+		look.autostart = true
+		look.timeout.connect(_take_tapped)
+		add_child(look)
 	_wake()
 
 func _restore_games() -> void:
@@ -103,6 +111,13 @@ func _open_history(which: String, from: Control) -> void:
 	_history.open(which)
 	_show(_history)
 
+## A seed that came by tap opens the Seed screen, where the player decides.
+func _take_tapped() -> void:
+	var code := TapShare.take()
+	if not code.is_empty():
+		_open_seed()
+		_seed_screen.receive(code)
+
 func _open_seed() -> void:
 	_seed_screen.busy = (game.in_progress() and game.has_entries()) or word_guess.has_entries() or tiles.has_entries() or mini.in_progress()
 	_seed_screen.show_seed()
@@ -123,6 +138,7 @@ func _set_seed(code: String) -> void:
 		screen.reset()
 	_seed_screen.busy = false
 	_seed_screen.show_seed("New seed. Every game starts at its first puzzle.")
+	_offer_seed()
 	refresh()
 
 func _notification(what: int) -> void:
@@ -252,7 +268,12 @@ func _quit_chosen(which: String) -> void:
 func _show(screen: Control) -> void:
 	for s: Control in [_home, _level, _play, _word_guess, _tiles, _mini, _seed_screen, _history, _licences]:
 		s.visible = s == screen
+	_offer_seed()
 	refresh()
+
+## The seed can be taken by tap from the two screens that show it: the picker and the Seed screen.
+func _offer_seed() -> void:
+	TapShare.offer(seeds.code if _home.visible or _seed_screen.visible else "")
 
 ## Writes start_path (boot settings); keeps the old window rect while fullscreen/minimised. A deck choice saved by an
 ## older version is left there and never read.

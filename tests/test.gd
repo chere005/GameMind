@@ -35,6 +35,7 @@ func _initialize() -> void:
 	for size in [Vector2i(393, 852), Vector2i(1920, 1080)]:
 		await _ui(size)
 		await _seed_ui(size)
+		await _tap_ui(size)
 		await _word_ui(size)
 		await _mini_ui(size)
 		await _tiles_ui(size)
@@ -50,11 +51,15 @@ func _initialize() -> void:
 		[Vector2i(1100, 800), 1.0], [Vector2i(1024, 600), 1.0], [Vector2i(1280, 800), 1.0], [Vector2i(1920, 1080), 1.0],
 		[Vector2i(2560, 1080), 1.0], [Vector2i(2560, 1440), 1.0], [Vector2i(640, 800), 2.0], [Vector2i(320, 400), 1.0],
 		[Vector2i(640, 800), 1.0]]
-	for spec: Array in sizes:
+	for i in sizes.size():
+		var spec: Array = sizes[i]
+		TapShare.folder = OS.get_cache_dir() if i < 10 else ""  # phones: the Seed screen also says how to tap
 		Style.force_scale = spec[1]
 		await _fit_ui(spec[0])
 		await _edges_ui(spec[0])
 	Style.force_scale = 0.0
+	TapShare.offer("")
+	TapShare.folder = ""
 	await _big_letters()
 	_web_page()
 	await _resize_ui()
@@ -1233,6 +1238,11 @@ func _seed_ui(size: Vector2i) -> void:
 	_click(home, home.seed_rect().get_center())
 	_check(where + "the picker's Seed button opens the Seed screen showing the seed", _only(app, "SeedScreen") and screen._seed.text == SharedSeed.display(app.seeds.code))
 	var kept: String = app.seeds.code
+	_check(where + "the empty field's button pastes", screen._go.text == "Paste")
+	screen._set_paste("004217")
+	_check(where + "with a seed in it, the button uses it", screen._go.text == "Use seed")
+	screen._put("")
+	_check(where + "four buttons: Games, Copy, New seed and the field's", screen.find_children("*", "Button", true, false).size() == 4)
 	_check(where + "the seed field asks for the number pad", screen._field.virtual_keyboard_type == LineEdit.KEYBOARD_TYPE_NUMBER)
 	screen._field.text = "k7m!"
 	screen._field.text_changed.emit("k7m!")
@@ -1260,6 +1270,7 @@ func _seed_ui(size: Vector2i) -> void:
 	_check(where + "an older letters seed is refused", app.seeds.code == kept and screen._message.text != "" and _only(app, "SeedScreen"))
 	screen._field.text = "004 217"
 	screen._use()
+	_check(where + "and the field is empty again, its button Paste", screen._field.text == "" and screen._go.text == "Paste")
 	_check(where + "an entered seed becomes the seed", app.seeds.code == "004217" and screen._seed.text == "004 217" and app.seeds.counts.is_empty())
 	screen._new()
 	_check(where + "New seed makes another valid seed", app.seeds.code != "004217" and SharedSeed.normalize(app.seeds.code) == app.seeds.code and app.seeds.code.length() == 6 and screen._seed.text == SharedSeed.display(app.seeds.code))
@@ -1267,6 +1278,9 @@ func _seed_ui(size: Vector2i) -> void:
 	_check(where + "Copy puts the seed on the clipboard", DisplayServer.get_name() == "headless" or DisplayServer.clipboard_get() == app.seeds.code)
 	_key(KEY_ESCAPE)
 	_check(where + "Escape leaves the Seed screen", _only(app, "HomeScreen"))
+	app._open_seed()
+	screen._games.pressed.emit()
+	_check(where + "so does ‹ Games", _only(app, "HomeScreen"))
 	_click(home, home.seed_rect().get_center())
 	# every game takes its puzzles from the seed
 	app._set_seed("001234")
@@ -1583,9 +1597,63 @@ func _fit_ui(size: Vector2i) -> void:
 	await process_frame
 	await process_frame
 	var column: Control = app.get_node("SeedScreen").find_children("*", "VBoxContainer", true, false)[0]
-	_check(where + "the Seed screen fits without scrolling", window.encloses(Rect2(column.global_position, column.size)))
+	var games: Rect2 = app.get_node("SeedScreen")._games.get_global_rect()
+	_check(where + "the Seed screen fits without scrolling, clear of ‹ Games (%s under %.0f)" % [column.get_global_rect(), games.end.y], window.encloses(column.get_global_rect()) and column.global_position.y >= games.end.y - 0.5)
 	app.queue_free()
 	await process_frame
+
+# Tap to share: the seed is offered on the picker and the Seed screen only, and one that arrives waits for the player, as a typed one does.
+func _tap_ui(size: Vector2i) -> void:
+	var where := "tap at %dx%d: " % [size.x, size.y]
+	_check(where + "off anywhere but on an iPhone", not TapShare.available() and TapShare.take() == "")
+	var folder := OS.get_cache_dir().path_join("gamemind-test-tap")
+	DirAccess.make_dir_recursive_absolute(folder)
+	var offer := folder.path_join(TapShare.OFFER)
+	var received := folder.path_join(TapShare.RECEIVED)
+	var arrive := func(text: String) -> void:
+		var file := FileAccess.open(received, FileAccess.WRITE)
+		file.store_string(text)
+		file.close()
+	TapShare.folder = folder
+	arrive.call("004217")
+	TapShare.offer("999999")  # left behind by a killed app
+	root.size = size
+	var app := await _open()
+	var screen: Control = app.get_node("SeedScreen")
+	var kept: String = app.seeds.code
+	_check(where + "a seed that opened the app waits on the Seed screen", _only(app, "SeedScreen") and screen._field.text == "004 217" and app.seeds.code == kept and not FileAccess.file_exists(received))
+	_check(where + "the screen's own seed is offered, not an old one", FileAccess.get_file_as_string(offer) == kept)
+	_check(where + "the Seed screen says how to tap", screen._help.text.ends_with(screen.TAP_HELP))
+	screen._use()
+	_check(where + "Use seed takes it, and then offers it", app.seeds.code == "004217" and FileAccess.get_file_as_string(offer) == "004217")
+	app._show(app.get_node("HomeScreen"))
+	_check(where + "the picker offers it too", FileAccess.get_file_as_string(offer) == "004217")
+	app._game_chosen("word_guess")
+	_check(where + "nothing is offered in a game", not FileAccess.file_exists(offer))
+	app._show(app.get_node("LicencesScreen"))
+	_check(where + "nor on the info screen", not FileAccess.file_exists(offer))
+	app._show(app.get_node("WordGuessScreen"))
+	app.word_guess.guess(Words.word_guess_answers()[0 if app.word_guess.answer != Words.word_guess_answers()[0] else 1])
+	arrive.call("123456")
+	await create_timer(0.8).timeout  # nothing tells the app: it looks
+	_check(where + "a seed that comes during a game opens the Seed screen", _only(app, "SeedScreen") and screen.busy and screen._field.text == "123 456")
+	screen._use()
+	_check(where + "with a game under way it asks first", app.seeds.code == "004217" and screen._message.text.contains("again"))
+	screen._use()
+	_check(where + "and a second press takes it", app.seeds.code == "123456" and app.word_guess.answer == "")
+	arrive.call("123456")
+	app._take_tapped()
+	_check(where + "the seed it already has changes nothing", screen._field.text == "" and screen._message.text.contains("already"))
+	app._show(app.get_node("HomeScreen"))
+	for bad: String in ["", "12345", "1234567", "G2-12345ABC"]:
+		arrive.call(bad)
+		app._take_tapped()
+		_check(where + "'%s' is no seed: dropped, nothing opens" % bad, _only(app, "HomeScreen") and app.seeds.code == "123456" and not FileAccess.file_exists(received))
+	app.queue_free()
+	await process_frame
+	TapShare.offer("")
+	TapShare.folder = ""
+	DirAccess.remove_absolute(folder)
 
 # Smallest side of the smallest letter key laid out on `screen`.
 func _least_key(screen: Control) -> float:
@@ -1642,6 +1710,7 @@ func _edges_ui(size: Vector2i) -> void:
 	await process_frame
 	await process_frame
 	var column: Control = seed_screen.find_children("*", "VBoxContainer", true, false)[0]
+	_check(where + "the Seed screen keeps clear of ‹ Games", column.global_position.y >= seed_screen._games.get_global_rect().end.y - 0.5)
 	_check(where + "the Seed screen fits unscrolled with a message showing", window.encloses(Rect2(column.global_position, column.size)) and seed_screen._message.visible)
 	app.queue_free()
 	await process_frame

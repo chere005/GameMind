@@ -103,6 +103,9 @@ func _scenes(app: Control) -> void:
 	await _shot(app, "mini-history")
 	app._open_seed()
 	await _shot(app, "seed")
+	app.get_node("SeedScreen").receive("123456")  # its button is the bright one now
+	app.get_node("SeedScreen")._field.grab_focus()
+	await _shot(app, "seed-received")
 	await _info(app, app.get_node("LicencesScreen"), app.get_node("Updater"))
 	app._show(home)
 	home.asking = "word_guess"
