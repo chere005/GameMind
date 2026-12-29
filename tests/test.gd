@@ -456,7 +456,7 @@ func _damaged_ui(size: Vector2i) -> void:
 		"text": "not a save [[[",
 		"a list": "[1, 2]",
 		"null": "null",
-		"binary": char(0) + char(255) + "{",
+		"binary": char(1) + char(255) + "{",
 		"wrong kinds": JSON.stringify({"level": 5, "givens": "x", "grid": {}, "notes": 3, "tone": [1], "answer": 4, "guesses": 7, "center": 9, "outer": "z", "found": 2, "score": "a", "best": null}),
 	}
 	var screens := {"sudoku": "LevelScreen", "word_guess": "WordGuessScreen", "tiles": "TilesScreen", "mini": "MiniScreen"}
@@ -494,7 +494,7 @@ func _damaged_ui(size: Vector2i) -> void:
 
 func _notices() -> void:
 	var text := Notices.text()
-	_check("the CA certificate notice links to the matching source", text.contains("https://github.com/godotengine/godot/blob/4.6-stable/thirdparty/certs/ca-bundle.crt"))
+	_check("the CA certificate notice links to the matching source", text.contains("https://github.com/godotengine/godot/blob/4.8-stable/thirdparty/certs/ca-bundle.crt"))
 	_check("the notices open with this app's own notice", text.begins_with(Edition.NOTICE) and (Edition.LICENSE_FILE == "" or text.contains(FileAccess.get_file_as_string(Edition.LICENSE_FILE))))
 	if Edition.NAME == "GameMind":
 		_check("GameMind's notice is AGPL-3.0-or-later with a source link and the full licence", text.contains("AGPL-3.0-or-later") and text.contains("https://github.com/chere005/GameMind") and text.contains("GNU AFFERO GENERAL PUBLIC LICENSE"))
@@ -1107,7 +1107,7 @@ func _seed_core() -> void:
 	_check("a bad seed changes nothing", not s.set_code("G2-xyz") and not s.set_code("K7M-4QX") and not s.set_code("") and s.code == "001234" and s.count("tiles") == 1)
 	s.generate()
 	_check("a generated seed starts every counter over", SharedSeed.normalize(s.code) == s.code and s.counts.is_empty() and SeedState.restore().code == s.code)
-	var junk := ["", "not a cfg [[[", "[1, 2]", char(0) + char(255) + "{", "[sequence]\nseed=7\ncounts=3\n", "[sequence]\nseed=\"G2-12\"\n", "[sequence]\nseed=[1]\ncounts=\"x\"\n"]
+	var junk := ["", "not a cfg [[[", "[1, 2]", char(1) + char(255) + "{", "[sequence]\nseed=7\ncounts=3\n", "[sequence]\nseed=\"G2-12\"\n", "[sequence]\nseed=[1]\ncounts=\"x\"\n"]
 	for text: String in junk:
 		var file := FileAccess.open(SeedState.save_path, FileAccess.WRITE)
 		file.store_string(text)

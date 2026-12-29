@@ -11,7 +11,7 @@
   <img src="docs/screenshots/word-guess.webp" width="49%" alt="GameMind: Word Guess after three guesses">
 </p>
 
-**Stack** · Godot 4.6 · GDScript · Source Sans 3
+**Stack** · Godot 4.8 · GDScript · Source Sans 3
 
 **Privacy** · Games and progress stay on your device. Desktop builds check for updates. [Privacy policy](https://seancheren.com/privacy/)
 

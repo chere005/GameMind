@@ -2,7 +2,7 @@
 # Usage: tools/dtp.sh [--check-signing] [--edition <overlay dir>]   (GameMind without one; an edition overlay is a separate repo)
 # Release lane for one app, built from a stage (tools/stage.py: an isolated copy, with the overlay's files if any): test, export, publish web + Mac (arm64, Intel) + Windows (zip + setup.exe) + Linux (x86_64, arm64 tar.gz) downloads, a signed SHA256SUMS.txt, install Mac app, tag, push, build/install iPhone app.
 # dtp = tdtp: tests always run.
-# Needs a clean `main` with an untagged config/version, Godot 4.6 + Web/macOS/Windows(x86_64)/Linux(x86_64, arm64)/iOS templates,
+# Needs a clean `main` with an untagged config/version, Godot 4.8 + Web/macOS/Windows(x86_64)/Linux(x86_64, arm64)/iOS templates,
 # ssh to the web host, the Developer ID cert, Xcode (iPhone step), makensis (brew install makensis) for the Windows setup,
 # and the update signing key (default ~/.mindgames/update-key.pem or $MIND_UPDATE_KEY; README: Updates).
 # Downloads + release.json (read by the seancheren.com installers page) sit in /<slug>/downloads/ (slug: gamemind, or

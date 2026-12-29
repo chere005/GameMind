@@ -8,9 +8,9 @@ static func text() -> String:
 	if Edition.LICENSE_FILE != "":
 		out.append("\n" + FileAccess.get_file_as_string(Edition.LICENSE_FILE))
 	out.append("\n== Godot Engine\n" + Engine.get_license_text())
-	# Godot 4.6 embeds the compressed certificate bundle. Point recipients to the same source.
-	out.append("\n== Mozilla CA certificates (MPL-2.0)\nSource code and data: https://github.com/godotengine/godot/blob/4.6-stable/thirdparty/certs/ca-bundle.crt")
-	out.append("\nThis software uses the FreeType Project (https://freetype.org/), copyright © 1996–2025 David Turner, Robert Wilhelm, and Werner Lemberg.")
+	# Godot 4.8 embeds the compressed certificate bundle. Point recipients to the same source.
+	out.append("\n== Mozilla CA certificates (MPL-2.0)\nSource code and data: https://github.com/godotengine/godot/blob/4.8-stable/thirdparty/certs/ca-bundle.crt")
+	out.append("\nThis software uses the FreeType Project (https://freetype.org/), copyright © 1996–2026 David Turner, Robert Wilhelm, and Werner Lemberg.")
 	if OS.get_name() in ["macOS", "iOS"]:
 		out.append("\n== MoltenVK (Apache-2.0)\nhttps://github.com/KhronosGroup/MoltenVK")
 		out.append("\n== cereal (bundled with MoltenVK)\n" + FileAccess.get_file_as_string("res://data/LICENSE-cereal.txt"))

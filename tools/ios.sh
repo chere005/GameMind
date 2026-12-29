@@ -4,7 +4,7 @@
 # Exports a stage (tools/stage.py) of GameMind, or of the edition in the overlay.
 # Default dir is in the ClaudeDev build image (APFS, ~/Library/Developer/ClaudeDev).
 # Godot writes one fixed launch colour; the patch swaps it for a dark (#0f1115)/light (#f6f5f2) set matching Style.
-# Needs Godot 4.6 iOS template, Xcode, a signed-in Apple Development team.
+# Needs Godot 4.8 iOS template, Xcode, a signed-in Apple Development team.
 set -euo pipefail
 here=$PWD
 cd "$(dirname "$0")/.."

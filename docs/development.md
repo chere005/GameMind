@@ -2,7 +2,7 @@
 
 # Build and test
 
-Open [project.godot](../project.godot) in Godot 4.6 and press **F5** to play. To build a standalone copy, install the matching Godot export templates and select **Project → Export**. The commands below run from the repository root on macOS.
+Open [project.godot](../project.godot) in Godot 4.8 and press **F5** to play. To build a standalone copy, install the matching Godot export templates and select **Project → Export**. The commands below run from the repository root on macOS.
 
 ## Run and test
 
@@ -20,7 +20,7 @@ $G --headless --path . -s tools/notices.gd -- COPYRIGHT.txt   # engine licence n
 
 ## Project overview
 
-Single-player puzzle games in Godot 4.6 (the multiplayer games are in QuipMind and BoardMind). Today: Sudoku, Word Guess (a five-letter word in six tries), 2048 and Tiny Crossword, on Wacom pen displays, iPhone (touch), Mac (mouse and keyboard) and the web. GameMind keeps the bundle ID `com.seancheren.sudokumind` and the `SudokuMind` save folder from PuzzleMind. Existing games carry over.
+Single-player puzzle games in Godot 4.8 (the multiplayer games are in QuipMind and BoardMind). Today: Sudoku, Word Guess (a five-letter word in six tries), 2048 and Tiny Crossword, on Wacom pen displays, iPhone (touch), Mac (mouse and keyboard) and the web. GameMind keeps the bundle ID `com.seancheren.sudokumind` and the `SudokuMind` save folder from PuzzleMind. Existing games carry over.
 
 The interface uses Source Sans 3 Regular for body text, Medium for headings and Semibold for emphasis. Both themes use softly shaded violet controls, brighter primary actions and rounded edges.
 
