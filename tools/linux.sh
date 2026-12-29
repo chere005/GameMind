@@ -9,10 +9,11 @@ work=${LINUX_WORK:-${TMPDIR:-/tmp}}
 
 files() { printf '%s\n' "$1/" "$1/$1" "$1/$1.desktop" "$1/$1.png" "$1/COPYRIGHT.txt" "$1/README.txt"; }
 
+# What file(1) says of a binary, as an extended regular expression. Godot 4.8 builds a "pie executable", 4.6 did not.
 elf_arch() {
   case "$1" in
-    x86_64) echo "ELF 64-bit LSB executable, x86-64" ;;
-    arm64) echo "ELF 64-bit LSB executable, ARM aarch64" ;;
+    x86_64) echo "ELF 64-bit LSB (pie )?executable, x86-64" ;;
+    arm64) echo "ELF 64-bit LSB (pie )?executable, ARM aarch64" ;;
     *) echo "unknown architecture $1" >&2; return 1 ;;
   esac
 }
@@ -68,7 +69,7 @@ verify() {
   tar -xzf "$archive" -C "$tmp"
   local bin=$tmp/$app/$app ok=1
   [ -x "$bin" ] || { echo "$archive: $app is not executable" >&2; ok=0; }
-  file -b "$bin" | grep -q "^$want" || { echo "$archive: $(file -b "$bin") is not $want" >&2; ok=0; }
+  file -b "$bin" | grep -Eq "^$want" || { echo "$archive: $(file -b "$bin") is not $want" >&2; ok=0; }
   # Embedded pck: the file ends with the GDPC magic and lists the game's own files.
   [ "$(tail -c 4 "$bin")" = GDPC ] || { echo "$archive: no embedded pck" >&2; ok=0; }
   for f in main.tscn ui/app.gdc data/words.txt project.binary; do

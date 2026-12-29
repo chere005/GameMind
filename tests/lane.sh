@@ -12,11 +12,14 @@ trap 'rm -rf "$tmp"' EXIT
 export LINUX_WORK=$tmp
 
 # A 64-byte ELF64 header for the machine (62 x86-64, 183 aarch64), a body naming the game's files, the GDPC trailer.
+# The fourth argument "pie" makes the position-independent kind Godot 4.8 builds: a dynamic section flagged PIE.
 fake_elf() {
-  python3 -I - "$1" "$2" "${3:-1}" <<'PY'
+  python3 -I - "$1" "$2" "${3:-1}" "${4:-}" <<'PY'
 import struct, sys
-path, machine, pck = sys.argv[1], int(sys.argv[2]), sys.argv[3] == "1"
-head = b"\x7fELF" + bytes([2, 1, 1, 0]) + bytes(8) + struct.pack("<HHIQQQIHHHHHH", 2, machine, 1, 0x400000, 0, 0, 0, 64, 56, 0, 64, 0, 0)
+path, machine, pck, pie = sys.argv[1], int(sys.argv[2]), sys.argv[3] == "1", sys.argv[4] == "pie"
+head = b"\x7fELF" + bytes([2, 1, 1, 0]) + bytes(8) + struct.pack("<HHIQQQIHHHHHH", 3 if pie else 2, machine, 1, 0x400000, 64 if pie else 0, 0, 0, 64, 56, int(pie), 64, 0, 0)
+if pie:
+    head += struct.pack("<IIQQQQQQ", 2, 6, 120, 120, 120, 32, 32, 8) + struct.pack("<QQQQ", 0x6ffffffb, 0x08000000, 0, 0)
 body = b"GDPC main.tscn ui/app.gdc data/words.txt project.binary GDPC" if pck else b"no pack here"
 open(path, "wb").write(head + bytes(64) + body)
 PY
@@ -48,6 +51,13 @@ menu_entry() {
     && grep -qx "Icon=$d/GameMind/GameMind.png" "$home/.local/share/applications/GameMind.desktop"
 }
 check "linux: the README's menu entry quotes the program's path" menu_entry
+for arch in x86_64 arm64; do
+  fake_elf "$tmp/$arch/GameMind" "$([ $arch = arm64 ] && echo 183 || echo 62)" 1 pie
+  mkdir -p "$tmp/pie"
+  archive=$(tools/linux.sh package GameMind 9.8.0 "$arch" "$tmp/$arch/GameMind" export/icons/linux.png "$tmp/COPYRIGHT.txt" "$tmp/pie")
+  check "linux $arch: a position-independent binary (Godot 4.8) is verified" 'file -b "$tmp/$arch/GameMind" | grep -q "pie executable" && tools/linux.sh verify "$archive" GameMind "$arch" 2>/dev/null'
+done
+check "linux: the wrong architecture is refused, position-independent too" '! tools/linux.sh verify "$tmp/pie/GameMind-9.8.0-linux-arm64.tar.gz" GameMind x86_64 2>/dev/null'
 check "linux: the wrong architecture is refused" '! tools/linux.sh verify "$tmp/out/GameMind-9.8.0-linux-arm64.tar.gz" GameMind x86_64 2>/dev/null'
 check "linux: unknown architectures are refused" '! tools/linux.sh package GameMind 9.8.0 x86_32 "$tmp/x86_64/GameMind" export/icons/linux.png "$tmp/COPYRIGHT.txt" "$tmp/out" 2>/dev/null'
 fake_elf "$tmp/x86_64/GameMind" 62 0
