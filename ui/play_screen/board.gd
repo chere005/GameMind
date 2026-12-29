@@ -30,7 +30,8 @@ func _draw() -> void:
 	var focus := play.focus_digit()
 	var bold := Style.color(&"bold")
 	var line_w := maxf(2, 0.042 * c)
-	Style.box(self, Rect2(Vector2.ZERO, size), Style.color(&"cell"), 0.06 * c)
+	var inside := Style.within(self, Rect2(Vector2.ZERO, size), line_w)
+	Style.box(self, Rect2(Vector2.ZERO, size), Style.color(&"cell"), 0.12 * c)
 	for i in 81:
 		var role := &""
 		if i == play.selected:
@@ -41,17 +42,18 @@ func _draw() -> void:
 			role = &"peer"
 		if role != &"":
 			if role == &"select":
-				Style.box(self, _rect(i).grow(-0.04 * c), Style.color(role), 0.16 * c, Style.color(&"entry"), maxf(1, c * 0.04))
+				# clear of the lines around it and of the board's outline: two outlines that touch read as one thick one
+				Style.box(self, _rect(i).grow(-maxf(0.04 * c, 0.5 * line_w + Style.RING)).intersection(inside.grow(-Style.RING)), Style.color(role), 0.16 * c, Style.color(&"entry"), maxf(1, c * 0.04))
 			else:
-				draw_rect(_rect(i), Style.color(role))
+				draw_rect(_rect(i).intersection(inside), Style.color(role))
 	for k in range(1, 9):
 		if k % 3 != 0:
-			_rule(k * c, Style.color(&"line"), maxf(1, 0.02 * c))
+			_rule(inside, k * c, Style.color(&"line"), maxf(1, 0.02 * c))
 	for k in [3, 6]:
-		_rule(k * c, bold, line_w)
+		_rule(inside, k * c, bold, line_w)
 	Style.box(self, Rect2(Vector2.ZERO, size), Color.TRANSPARENT, 0.12 * c, bold, line_w)
-	if _hover >= 0 and not DisplayServer.is_touchscreen_available():
-		Style.box(self, _rect(_hover).grow(-0.06 * c), Color.TRANSPARENT, 0.1 * c, Style.color(&"dim"), 0.04 * c)
+	if _hover >= 0 and _hover != play.selected and not DisplayServer.is_touchscreen_available():  # the chosen cell has its own outline
+		Style.box(self, _rect(_hover).grow(-maxf(0.06 * c, 0.5 * line_w + Style.RING)).intersection(inside.grow(-Style.RING)), Color.TRANSPARENT, 0.1 * c, Style.color(&"dim"), 0.04 * c)
 	for i in 81:
 		var r := _rect(i)
 		if grid[i] != 0:
@@ -71,9 +73,9 @@ func _cell_at(p: Vector2) -> int:
 	var c := size.x / 9
 	return clampi(floori(p.y / c), 0, 8) * 9 + clampi(floori(p.x / c), 0, 8)
 
-func _rule(at: float, color: Color, width: float) -> void:
-	draw_line(Vector2(at, 0), Vector2(at, size.y), color, width)
-	draw_line(Vector2(0, at), Vector2(size.x, at), color, width)
+func _rule(inside: Rect2, at: float, color: Color, width: float) -> void:
+	draw_line(Vector2(at, inside.position.y), Vector2(at, inside.end.y), color, width)
+	draw_line(Vector2(inside.position.x, at), Vector2(inside.end.x, at), color, width)
 
 func _set_hover(i: int) -> void:
 	if i != _hover:

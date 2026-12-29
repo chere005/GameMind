@@ -50,15 +50,65 @@ static func text(item: CanvasItem, center: Vector2, s: String, px: float, c: Col
 	var base := center + Vector2(-width(s, px) / 2, (_body.get_ascent(size) - _body.get_descent(size)) / 2)
 	item.draw_string(_body, base, s, HORIZONTAL_ALIGNMENT_LEFT, -1, size, c)
 
-## Anti-aliased rounded rect, optional inner border.
+## The least width of an outline on a curve, in pixels of the screen: a thinner anti-aliased line breaks into
+## steps on a rounded corner. A window pixel is a screen pixel here (stretch off, hidpi on).
+const RING := 2.0
+
+## A drawn line's width: w, but never under RING.
+static func stroke(w: float) -> float:
+	return maxf(RING, w)
+
+## The rounded-corner check (tests/round.gd): a list that takes every rounded shape as it is drawn, and no shadows,
+## which the meter would read as a soft edge. Never set by the app.
+static var rounds: Variant = null
+static var shots := false
+
+static func _round(item: CanvasItem, r: Rect2, radius: float, stroke_px: float, stroke_color: Color, shadow := 0.0) -> void:
+	if rounds is Array:
+		rounds.append({"item": item, "rect": r, "r": radius, "stroke": stroke_px, "stroke_color": stroke_color, "shadow": shadow, "stack": get_stack()})
+
+## Where item's drawing lands in its window: Godot draws a Control from a whole pixel, wherever its layout put it.
+static func origin(item: CanvasItem) -> Transform2D:
+	var t := item.get_global_transform_with_canvas()
+	if item is Control and item.get_viewport().gui_snap_controls_to_pixels:
+		t.origin = t.origin.round()
+	return t
+
+## r with its edges on whole pixels of the screen when item draws upright and unscaled, so an outline lies on whole
+## rows and columns instead of being spread thin over the two beside each edge.
+static func snap(item: CanvasItem, r: Rect2) -> Rect2:
+	if not item.is_inside_tree():
+		return r
+	var t := origin(item)
+	if not (is_equal_approx(t.x.x, 1.0) and is_equal_approx(t.y.y, 1.0) and is_zero_approx(t.x.y) and is_zero_approx(t.y.x)):
+		return r
+	var a := (r.position + t.origin).round() - t.origin
+	var b := (r.end + t.origin).round() - t.origin
+	return Rect2(a, b - a)
+
+## What an outline `border_px` wide drawn on r by box() leaves inside it. Square fills and lines kept in here end
+## under the outline's curve; drawn to r's own corners they would show outside it.
+static func within(item: CanvasItem, r: Rect2, border_px: float) -> Rect2:
+	return snap(item, r).grow(-ceilf(maxf(border_px, RING)))
+
+## Anti-aliased rounded rect, optional inner border: at least RING wide on rounded corners, on whole pixels.
 static func box(item: CanvasItem, r: Rect2, c: Color, radius: float, border: Color = Color.TRANSPARENT, border_px: float = 0) -> void:
+	r = snap(item, r)
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = c
 	sb.border_color = border
 	sb.set_corner_radius_all(roundi(minf(radius, 0.5 * minf(r.size.x, r.size.y))))
-	sb.corner_detail = clampi(ceili(radius / 2.0), 6, 20)
-	sb.set_border_width_all(ceili(border_px))
+	sb.corner_detail = clampi(ceili(radius / 2.0), 8, 20)
+	if border.a > 0 and border_px > 0 and radius > 0:
+		border_px = maxf(border_px, RING)
+	sb.set_border_width_all(ceili(border_px) if border.a > 0 else 0)  # a border nobody sees would leave the fill a hard edge
 	item.draw_style_box(sb, r)
+	_round(item, r, sb.corner_radius_top_left, sb.border_width_left if border.a > 0 else 0, border)
+
+## A filled circle with a smooth edge.
+static func disc(item: CanvasItem, center: Vector2, radius: float, c: Color) -> void:
+	item.draw_circle(center, radius, c, true, -1.0, true)
+	_round(item, Rect2(center - Vector2.ONE * radius, Vector2.ONE * 2 * radius), radius, 0, Color.TRANSPARENT)
 
 static func title(item: CanvasItem, at: Vector2, label: String, px: float, ink: Color, limit := INF, face: Variant = true) -> void:
 	var f := font(face)
@@ -99,22 +149,25 @@ static func mark(item: CanvasItem, r: Rect2, mark: int, tile := false) -> void:
 		item.draw_rect(Rect2(r.get_center().x - 0.17 * s, r.end.y - 0.05 * s - h, 0.34 * s, h), color(&"mark_text"))
 	elif mark == WordGuess.NEAR:
 		var at := 0.095 if tile else 0.12
-		item.draw_circle(Vector2(r.end.x - at * s, r.position.y + at * s), maxf(2.0, 0.045 * s), color(&"near_text"))
+		disc(item, Vector2(r.end.x - at * s, r.position.y + at * s), maxf(2.0, 0.045 * s), color(&"near_text"))
 
 ## Controls have a soft, downwards shadow. Puzzle markings keep their own edges.
 static func panel(item: CanvasItem, r: Rect2, fill: Color, radius: float, edge: Color = Color.TRANSPARENT) -> void:
+	r = snap(item, r)
 	var surface := StyleBoxFlat.new()
 	surface.bg_color = fill
 	surface.set_corner_radius_all(roundi(minf(radius, minf(r.size.x, r.size.y) / 2)))
 	surface.corner_detail = clampi(ceili(radius / 2), 8, 24)
 	if edge.a > 0:
-		surface.set_border_width_all(roundi(clampf(scale(), 1, 2)))
+		surface.set_border_width_all(ceili(RING))  # 2 pixels on every screen: 1 breaks up on the curve
 		surface.border_color = edge
 	var depth := clampf(minf(r.size.x, r.size.y) * 0.09, 2, 12 * scale())
-	surface.shadow_color = Color(color(&"shadow"), 0.26 if _dark else 0.12)
-	surface.shadow_size = ceili(depth)
-	surface.shadow_offset = Vector2.DOWN * depth * 0.42
+	if not shots:
+		surface.shadow_color = Color(color(&"shadow"), 0.26 if _dark else 0.12)
+		surface.shadow_size = ceili(depth)
+		surface.shadow_offset = Vector2.DOWN * depth * 0.42
 	item.draw_style_box(surface, r)
+	_round(item, r, surface.corner_radius_top_left, surface.border_width_left if edge.a > 0 else 0, edge, 0.0 if shots else depth)
 
 ## Type scale: every string a screen draws (bars, buttons, labels, hints, messages, scores) takes one role. Its size is
 ## the role's share of unit(), which comes from the window, so all screens agree and text grows from phone to TV.
@@ -222,7 +275,7 @@ static func history_icon(item: CanvasItem, hit: Rect2) -> void:
 	var c := hit.get_center()
 	var rad := minf(0.49 * px(item, &"label"), 0.32 * hit.size.y)
 	var ink := color(&"link")
-	var line := maxf(1.5, rad * 0.19)
+	var line := stroke(rad * 0.19)
 	# Open clock with a return arrow. Rounded hand ends keep the icon crisp at small sizes.
 	item.draw_arc(c, rad, -PI, 0.79 * PI, 48, ink, line, true)
 	var tip := c + Vector2.LEFT * rad

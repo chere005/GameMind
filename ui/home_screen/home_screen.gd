@@ -82,7 +82,7 @@ func _draw_info() -> void:
 	var c := info_rect().get_center()
 	var px := Style.px(self, &"small")
 	var ink := Style.color(&"dim")
-	draw_arc(c, 0.55 * px, 0, TAU, 32, ink, maxf(1.0, 0.09 * px), true)
+	draw_arc(c, 0.55 * px, 0, TAU, 32, ink, Style.stroke(0.09 * px), true)
 	Style.text(self, c, "i", 0.85 * px, ink)
 
 ## Touch target of the ⓘ button: a touch-size square in the bottom right corner, inset a little. In a window so

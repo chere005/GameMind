@@ -13,6 +13,7 @@ const HistoryScreen := preload("res://ui/history_screen/history_screen.gd")
 
 ## Boot settings read next launch (project_settings_override); "" disables (tests).
 static var start_path := "user://start.cfg"
+static var place_window := true  ## tests that draw in a window of their own turn this off: the app then leaves its size and place alone
 
 var game: Game
 var word_guess: WordGuess
@@ -68,7 +69,7 @@ func _ready() -> void:
 	_level.continue_pressed.connect(_show.bind(_play))
 	_play.new_pressed.connect(_deal.bind("sudoku"))
 	_play.back_pressed.connect(_show.bind(_level))
-	if not (OS.has_feature("mobile") or OS.has_feature("web")):
+	if place_window and not (OS.has_feature("mobile") or OS.has_feature("web")):
 		var w := get_window()  # pixels at the largest display scale
 		w.min_size = Vector2i(Vector2(320, 400) * DisplayServer.screen_get_max_scale())
 		_fit_window(w)
