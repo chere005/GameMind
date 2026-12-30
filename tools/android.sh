@@ -3,13 +3,18 @@
 #   tools/android.sh build <new folder>    stages, exports (ARM, 32 and 64 bit), signs and verifies; prints the APK path
 #   tools/android.sh check                 the key, SDK and Java are here (tools/dtp.sh asks before it starts)
 #   tools/android.sh verify <apk>          package, version, no permissions, architectures, alignment, signature, notices
-# Needs Godot 4.8 with its Android templates, ANDROID_HOME (build-tools 35 or newer), JAVA_HOME (17 or newer) and the key:
+# Needs Godot 4.8 with its Android templates, Java 17 or newer, the Android SDK's build-tools (35 or newer) and platform-tools
+# (in ~/.config/gamemind/android-sdk, or the SDK of $GAMEMIND_ANDROID_SDK) and the key:
 # ~/.config/gamemind/android-release.keystore with its password in android-release.keystore.password, or
 # $GAMEMIND_ANDROID_KEYSTORE. Android refuses an update signed with another key, so never replace it. Its certificate:
 CERTIFICATE=f441f4933c16eb5d43fc48a3623be114473ede5953e0fc8186c12058410d2c1a
 set -euo pipefail
 cd "$(dirname "$0")/.."
 root=$PWD
+ANDROID_HOME=${GAMEMIND_ANDROID_SDK:-$HOME/.config/gamemind/android-sdk}
+JAVA_HOME=${JAVA_HOME:-/opt/homebrew/opt/openjdk/libexec/openjdk.jdk/Contents/Home}
+export ANDROID_HOME JAVA_HOME
+PATH=$JAVA_HOME/bin:$PATH
 package=com.seancheren.gamemind
 godot=${GODOT:-/Applications/Godot.app/Contents/MacOS/Godot}
 key=${GAMEMIND_ANDROID_KEYSTORE:-$HOME/.config/gamemind/android-release.keystore}
@@ -20,7 +25,7 @@ code=$((major * 10000 + minor * 100 + patch))  # 2.13.0 is 21300: every release 
 die() { echo "$*" >&2; exit 1; }
 tool() { # the newest build-tools copy of a program
   local found
-  found=$(ls -d "${ANDROID_HOME:?set ANDROID_HOME}"/build-tools/*/"$1" 2>/dev/null | sort -V | tail -1)
+  found=$(ls -d "$ANDROID_HOME"/build-tools/*/"$1" 2>/dev/null | sort -V | tail -1)
   [ -n "$found" ] || die "no $1 in $ANDROID_HOME/build-tools"
   echo "$found"
 }
@@ -44,7 +49,7 @@ verify() {
 
 check() {
   [ -s "$key" ] && [ -s "$key.password" ] || die "the Android key or its password is missing: $key"
-  [ -x "${JAVA_HOME:?set JAVA_HOME}/bin/java" ] || die "no Java in $JAVA_HOME"
+  [ -x "$JAVA_HOME/bin/java" ] || die "no Java in $JAVA_HOME"
   tool aapt2 > /dev/null; tool zipalign > /dev/null; tool apksigner > /dev/null
   [ -s "$HOME/Library/Application Support/Godot/export_templates/4.8.stable/android_release.apk" ] || die "Godot 4.8's Android template is missing"
 }
@@ -101,10 +106,10 @@ PRESET
   ln -s "$HOME/Library/Application Support/Godot/export_templates" "$settings/export_templates"
   printf '[gd_resource type="EditorSettings" format=3]\n\n[resource]\nexport/android/android_sdk_path = "%s"\nexport/android/java_sdk_path = "%s"\n' \
     "$work/sdk" "$JAVA_HOME" > "$settings/editor_settings-4.8.tres"
-  # Godot 4.8 insists on a build-tools/36.1.0 folder even for an unsigned export, which runs nothing from it. The tools
-  # that align and sign below are the real SDK's.
-  mkdir -p "$work/sdk/build-tools"
-  for f in "$ANDROID_HOME"/*; do [ "$(basename "$f")" = build-tools ] || ln -s "$f" "$work/sdk/"; done
+  # Godot 4.8 insists on these folders even for an unsigned export, which runs nothing from them. The tools that align
+  # and sign below are the real SDK's.
+  mkdir -p "$work/sdk/build-tools" "$work/sdk/platforms/android-36" "$work/sdk/cmdline-tools/latest" "$work/sdk/cmake/3.22.1"
+  ln -s "$ANDROID_HOME/platform-tools" "$work/sdk/platform-tools"
   ln -s "$(dirname "$(tool apksigner)")" "$work/sdk/build-tools/36.1.0"
   local step
   for step in import export; do
