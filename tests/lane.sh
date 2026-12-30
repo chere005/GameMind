@@ -88,8 +88,10 @@ check "dtp: runs an edition's own tests when the stage has them" 'grep -q "tests
 check "ios: takes an overlay, stages it, checks the export-compliance key" 'grep -q -- "--edition) \[ -d" tools/ios.sh && grep -Fq "tools/stage.py \$store_flag \${overlay:+--edition \"\$overlay\"}" tools/ios.sh && grep -q "ITSAppUsesNonExemptEncryption" tools/ios.sh'
 check "ios: adds tap to share and its link; both halves name the same two files" 'grep -Fxq "cp export/ios/tap-share.swift \"\$dir/\$edition/dummy.swift\"" tools/ios.sh && grep -q "plutil -insert CFBundleURLTypes" tools/ios.sh && grep -q "tap_share_start" tools/ios.sh && [ "$(cat core/tap_share.gd export/ios/tap-share.swift | grep -oE "\"tap-(offer|seed)\.txt\"" | sort | uniq -c | awk "\$1 == 2" | wc -l | tr -d " ")" = 2 ]'
 check "stage: GameMind by default (checkout only: a stage has no stage.py)" '[ ! -f tools/stage.py ] || [ "$(python3 -I tools/stage.py --info)" = "GameMind gamemind com.seancheren.sudokumind" ]'
-check "lanes: both scripts parse" 'bash -n tools/dtp.sh && bash -n tools/ios.sh && bash -n tools/linux.sh'
-check "dtp: the signed sums list the Linux archives" 'grep -q "shasum -a 256 \*.zip \*-setup.exe \*.tar.gz > SHA256SUMS.txt" tools/dtp.sh'
+check "lanes: both scripts parse" 'bash -n tools/dtp.sh && bash -n tools/ios.sh && bash -n tools/linux.sh && bash -n tools/android.sh'
+check "dtp: the signed sums list the Linux archives" 'grep -q "shasum -a 256 \*.zip \*-setup.exe \*.tar.gz \$apk > SHA256SUMS.txt" tools/dtp.sh'
+check "dtp: GameMind's Android app is built, checked for its key first, and only for GameMind" 'grep -Fqx "[ -n \"\$overlay\" ] || tools/android.sh check" tools/dtp.sh && grep -B1 "tools/android.sh\" build" tools/dtp.sh | grep -Fq "if [ -z \"\$overlay\" ]"'
+check "android: the certificate is pinned and the key stays outside the repository" 'grep -Eqx "CERTIFICATE=[0-9a-f]{64}" tools/android.sh && ! git ls-files 2>/dev/null | grep -q "\.keystore"'
 check "dtp: release.json lists every download" 'grep -q "for f in sorted(dl.glob(\"\*\")) if f.name != \"release.json\"" tools/dtp.sh'
 check "dtp: runs these lane checks and the updater tests" 'grep -qx "tests/lane.sh" tools/dtp.sh && grep -q "tests/update.gd" tools/dtp.sh'
 

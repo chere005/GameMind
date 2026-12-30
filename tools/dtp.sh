@@ -1,9 +1,10 @@
 #!/bin/bash
 # Usage: tools/dtp.sh [--check-signing] [--edition <overlay dir>]   (GameMind without one; an edition overlay is a separate repo)
-# Release lane for one app, built from a stage (tools/stage.py: an isolated copy, with the overlay's files if any): test, export, publish web + Mac (arm64, Intel) + Windows (zip + setup.exe) + Linux (x86_64, arm64 tar.gz) downloads, a signed SHA256SUMS.txt, install Mac app, tag, push, build/install iPhone app.
+# Release lane for one app, built from a stage (tools/stage.py: an isolated copy, with the overlay's files if any): test, export, publish web + Mac (arm64, Intel) + Windows (zip + setup.exe) + Linux (x86_64, arm64 tar.gz) + Android (apk, GameMind only) downloads, a signed SHA256SUMS.txt, install Mac app, tag, push, build/install iPhone app.
 # dtp = tdtp: tests always run.
 # Needs a clean `main` with an untagged config/version, Godot 4.8 + Web/macOS/Windows(x86_64)/Linux(x86_64, arm64)/iOS templates,
 # ssh to the web host, the Developer ID cert, Xcode (iPhone step), makensis (brew install makensis) for the Windows setup,
+# the Android SDK, Java and GameMind's Android key (tools/android.sh),
 # and the update signing key (default ~/.mindgames/update-key.pem or $MIND_UPDATE_KEY; README: Updates).
 # Downloads + release.json (read by the seancheren.com installers page) sit in /<slug>/downloads/ (slug: gamemind, or
 # the overlay's edition.json); GitHub serves none. Only the GameMind run tags and pushes; an edition ships the same
@@ -62,6 +63,7 @@ if [ -z "$overlay" ] && git rev-parse -q --verify "refs/tags/$version" >/dev/nul
   echo "$version is already tagged: bump config/version" >&2; exit 1
 fi
 
+[ -n "$overlay" ] || tools/android.sh check
 command -v makensis >/dev/null || { echo "makensis is missing: brew install makensis" >&2; exit 1; }
 check_release_signing
 echo "== stage $name"
@@ -162,8 +164,15 @@ for arch in x86_64 arm64; do
   LINUX_WORK=build tools/linux.sh package "$name" "$version" "$arch" "build/linux-$arch/$name" export/icons/linux.png build/web/COPYRIGHT.txt "$dl" > /dev/null
   LINUX_WORK=build tools/linux.sh verify "$dl/$name-$version-linux-$arch.tar.gz" "$name" "$arch"
 done
+# Android: GameMind only, from the checkout (a stage has no tools/stage.py), signed with its own key.
+apk=
+if [ -z "$overlay" ]; then
+  "$checkout/tools/android.sh" build "$PWD/build/android" > /dev/null
+  apk=$name-$version-android.apk
+  cp "build/android/$apk" "$dl/"
+fi
 # The apps verify this signature with the key built into them before they trust any download.
-(cd "$dl" && shasum -a 256 *.zip *-setup.exe *.tar.gz > SHA256SUMS.txt \
+(cd "$dl" && shasum -a 256 *.zip *-setup.exe *.tar.gz $apk > SHA256SUMS.txt \
   && openssl dgst -sha256 -sign "$updatekey" -out SHA256SUMS.txt.sig SHA256SUMS.txt)
 openssl dgst -sha256 -verify "$updatepub" -signature "$dl/SHA256SUMS.txt.sig" "$dl/SHA256SUMS.txt" > /dev/null
 # release.json mimics a GitHub release (what the installers page reads).

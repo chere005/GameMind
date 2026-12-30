@@ -64,6 +64,10 @@ Private editions cannot use this lane. For the App Store, `tools/appstore.sh --v
 
 Exports need Godot's export templates for the editor's exact version (Web, macOS, iOS) in `~/Library/Application Support/Godot/export_templates/`.
 
+## Android download
+
+`tools/android.sh build <new folder>` makes `GameMind-<version>-android.apk` (Android 7 or newer, ARM 32 and 64 bit, no permissions) with Godot 4.8's own Android template, signs it with GameMind's Android key and verifies it. `tools/dtp.sh` runs it and publishes the file beside the other downloads. It needs `ANDROID_HOME`, `JAVA_HOME` and the key; `tools/android.sh check` says what is missing. The app does not update itself: people install a newer APK over the old one, which works only while the key stays the same.
+
 ## Google Play
 
 `python3 -IB tools/play.py --version 1.0.0 --code 1 --plan` previews a separate Android version. Increment the version code on each upload. Confirm the package name before first use. Only record `google-play/android/X.Y.Z` in private history after publication. Staging, testing and uploading never tag a release.
