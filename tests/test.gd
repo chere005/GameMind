@@ -486,6 +486,19 @@ func _damaged_ui(size: Vector2i) -> void:
 		_check(where + "the Licences screen opens over %s settings" % label, _only(app, "LicencesScreen"))
 		_key(KEY_ESCAPE)
 		_check(where + "Escape leaves the Licences screen", _only(app, "HomeScreen"))
+		_check(where + "Android's Back on the picker closes the app", not app.go_back() and _only(app, "HomeScreen"))
+		for game: String in screens:
+			app._game_chosen(game)
+			_check(where + "Back leaves %s for the picker" % game, app.go_back() and _only(app, "HomeScreen"))
+		app._game_chosen("sudoku")
+		app._level_chosen("Easy")
+		_check(where + "Back leaves a Sudoku for its levels, then the picker", app.go_back() and _only(app, "LevelScreen") and app.go_back() and _only(app, "HomeScreen"))
+		app._open_seed()
+		_check(where + "Back leaves the Seed screen", app.go_back() and _only(app, "HomeScreen"))
+		app._show(app.get_node("LicencesScreen"))
+		_check(where + "Back leaves the Licences screen", app.go_back() and _only(app, "HomeScreen"))
+		app.get_node("HomeScreen").asking = "sudoku"
+		_check(where + "Back answers the picker's question first", app.go_back() and app.get_node("HomeScreen").asking == "")
 		app.queue_free()
 		await process_frame
 	for name: String in files:

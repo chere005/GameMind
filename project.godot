@@ -12,6 +12,7 @@ config/custom_user_dir_name="SudokuMind"
 config/project_settings_override="user://start.cfg"
 config/version="2.0.0"
 run/main_scene="res://main.tscn"
+config/quit_on_go_back=false
 config/features=PackedStringArray("4.8", "GL Compatibility")
 run/low_processor_mode=true
 boot_splash/show_image=false

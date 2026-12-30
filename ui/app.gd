@@ -152,6 +152,23 @@ func _notification(what: int) -> void:
 		NOTIFICATION_APPLICATION_FOCUS_IN, NOTIFICATION_APPLICATION_RESUMED:
 			refresh()  # picks up system theme change
 			_wake()
+		NOTIFICATION_WM_GO_BACK_REQUEST:
+			if not go_back():
+				_save_all()
+				get_tree().quit()
+
+## Android's Back: leaves a screen the way its own Back button or Escape does. False on the picker, where it closes the app.
+func go_back() -> bool:
+	if _home.visible and _home.asking == "":
+		return false
+	if _play.visible:  # Escape only clears the selection there
+		_show(_level)
+		return true
+	var escape := InputEventKey.new()
+	escape.keycode = KEY_ESCAPE
+	escape.pressed = true
+	get_viewport().push_input(escape)
+	return true
 
 ## The update is verified and its installer is about to run: save, then leave.
 func _quit_for_update() -> void:
