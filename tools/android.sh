@@ -1,7 +1,10 @@
 #!/bin/bash
-# The Android download: GameMind-<version>-android.apk, signed with GameMind's own Android key (not Google Play: tools/play.py).
+# The Android download, GameMind-<version>-android.apk, and the Google Play file, GameMind-<version>-<code>.aab, both signed
+# with GameMind's own Android key: with the same key in Play App Signing, either can update the other.
 #   tools/android.sh build <new folder>    stages, exports (ARM, 32 and 64 bit), signs and verifies; prints the APK path
 #   tools/android.sh check                 the key, SDK and Java are here (tools/dtp.sh asks before it starts)
+#   tools/android.sh bundle <new folder> [code]   the Google Play file (needs the whole SDK in ~/Library/Android/sdk or
+#                                          $GAMEMIND_PLAY_SDK, and Java 17). Every upload to Play needs a higher code.
 #   tools/android.sh verify <apk>          package, version, no permissions, architectures, alignment, signature, notices
 # Needs Godot 4.8 with its Android templates, Java 17 or newer, the Android SDK's build-tools (35 or newer) and platform-tools
 # (in ~/.config/gamemind/android-sdk, or the SDK of $GAMEMIND_ANDROID_SDK) and the key:
@@ -54,8 +57,66 @@ check() {
   [ -s "$HOME/Library/Application Support/Godot/export_templates/4.8.stable/android_release.apk" ] || die "Godot 4.8's Android template is missing"
 }
 
+# Godot reads the SDK and Java folders from the editor's settings only: a home folder of its own leaves Sean's alone.
+editor_home() {
+  local settings="$work/home/Library/Application Support/Godot"
+  mkdir -p "$settings"
+  ln -s "$HOME/Library/Application Support/Godot/export_templates" "$settings/export_templates"
+  printf '[gd_resource type="EditorSettings" format=3]\n\n[resource]\nexport/android/android_sdk_path = "%s"\nexport/android/java_sdk_path = "%s"\n' \
+    "$work/sdk" "$JAVA_HOME" > "$settings/editor_settings-4.8.tres"
+}
+
+# Imports the stage and exports its Android preset to $1.
+export_to() {
+  local step file=$1
+  for step in import export; do
+    set -- --import
+    [ $step = import ] || set -- --export-release Android "$file"
+    if ! HOME="$work/home" "$godot" --headless --path "$stage" "$@" > "$work/$step.log" 2>&1 \
+      || grep -Eq '^(SCRIPT )?ERROR:' "$work/$step.log"; then
+      tail -40 "$work/$step.log" >&2; die "Android $step failed"
+    fi
+  done
+  test -s "$file" || die "nothing came out"
+}
+
+bundle() {
+  local out=$1 work stage aab f alias
+  [ ! -e "$out" ] || die "choose a new folder"
+  [[ $code =~ ^[0-9]+$ ]] || die "the code is a number"
+  check
+  ANDROID_HOME=${GAMEMIND_PLAY_SDK:-$HOME/Library/Android/sdk}
+  JAVA_HOME=$(/usr/libexec/java_home -v 17) || die "Java 17 is missing"
+  PATH=$JAVA_HOME/bin:$PATH
+  for f in platforms/android-36 build-tools/36.0.0 ndk/27.1.12297006; do [ -d "$ANDROID_HOME/$f" ] || die "no $f in $ANDROID_HOME"; done
+  mkdir -p "$out"
+  out=$(cd "$out" && pwd)
+  work=$out/work
+  stage=$work/GameMind
+  python3 -IB tools/play.py --version "$version" --code "$code" --stage "$stage" \
+    --template "$HOME/Library/Application Support/Godot/export_templates/4.8.stable/android_source.zip"
+  editor_home
+  # The real SDK, plus the two folders Godot 4.8 asks for by name; the build itself uses the versions tools/play.py sets.
+  mkdir -p "$work/sdk/build-tools" "$work/sdk/ndk"
+  for f in "$ANDROID_HOME"/* "$ANDROID_HOME"/build-tools/* "$ANDROID_HOME"/ndk/*; do
+    [ -e "$work/sdk/${f#"$ANDROID_HOME"/}" ] || ln -s "$f" "$work/sdk/${f#"$ANDROID_HOME"/}"
+  done
+  [ -e "$work/sdk/build-tools/36.1.0" ] || ln -s "$ANDROID_HOME/build-tools/36.0.0" "$work/sdk/build-tools/36.1.0"
+  [ -e "$work/sdk/ndk/29.0.14206865" ] || ln -s "$ANDROID_HOME/ndk/27.1.12297006" "$work/sdk/ndk/29.0.14206865"
+  export ANDROID_HOME=$work/sdk GRADLE_USER_HOME=${GRADLE_USER_HOME:-$HOME/.gradle}
+  export_to "$work/unsigned.aab"
+  aab=$out/GameMind-$version-$code.aab
+  alias=$(keytool -list -keystore "$key" -storepass:file "$key.password" 2>/dev/null | sed -n 's/^\(.*\), .*PrivateKeyEntry.*/\1/p' | cut -d, -f1)
+  jarsigner -keystore "$key" -storepass:file "$key.password" -signedjar "$aab" "$work/unsigned.aab" "$alias" > "$work/sign.log" 2>&1 \
+    || { tail -5 "$work/sign.log" >&2; die "signing failed"; }
+  [ "$(keytool -printcert -jarfile "$aab" | sed -n 's/^.*SHA256: //p' | head -1 | tr -d : | tr A-F a-f)" = $CERTIFICATE ] || die "not signed with GameMind's Android key"
+  cp "$work/export.log" "$out/export.log"
+  rm -rf "$work"
+  echo "$aab"
+}
+
 build() {
-  local out=$1 work stage settings apk f
+  local out=$1 work stage apk
   [ ! -e "$out" ] || die "choose a new folder"
   check
   mkdir -p "$out"
@@ -100,27 +161,13 @@ user_data_backup/allow=false
 permissions/internet=false
 PRESET
   ! grep -c '^\[preset\.6\]$' "$stage/export_presets.cfg" | grep -qv '^1$' || die "preset 6 is taken"
-  # Godot reads the SDK and Java folders from the editor's settings only: a home folder of its own leaves Sean's alone.
-  settings="$work/home/Library/Application Support/Godot"
-  mkdir -p "$settings"
-  ln -s "$HOME/Library/Application Support/Godot/export_templates" "$settings/export_templates"
-  printf '[gd_resource type="EditorSettings" format=3]\n\n[resource]\nexport/android/android_sdk_path = "%s"\nexport/android/java_sdk_path = "%s"\n' \
-    "$work/sdk" "$JAVA_HOME" > "$settings/editor_settings-4.8.tres"
+  editor_home
   # Godot 4.8 insists on these folders even for an unsigned export, which runs nothing from them. The tools that align
   # and sign below are the real SDK's.
   mkdir -p "$work/sdk/build-tools" "$work/sdk/platforms/android-36" "$work/sdk/cmdline-tools/latest" "$work/sdk/cmake/3.22.1"
   ln -s "$ANDROID_HOME/platform-tools" "$work/sdk/platform-tools"
   ln -s "$(dirname "$(tool apksigner)")" "$work/sdk/build-tools/36.1.0"
-  local step
-  for step in import export; do
-    set -- --import
-    [ $step = import ] || set -- --export-release Android "$work/unsigned.apk"
-    if ! HOME="$work/home" "$godot" --headless --path "$stage" "$@" > "$work/$step.log" 2>&1 \
-      || grep -Eq '^(SCRIPT )?ERROR:' "$work/$step.log"; then
-      tail -40 "$work/$step.log" >&2; die "Android $step failed"
-    fi
-  done
-  test -s "$work/unsigned.apk" || die "no APK came out"
+  export_to "$work/unsigned.apk"
   apk=$out/GameMind-$version-android.apk
   "$(tool zipalign)" -P 16 4 "$work/unsigned.apk" "$work/aligned.apk"
   "$(tool apksigner)" sign --ks "$key" --ks-pass "file:$key.password" --v4-signing-enabled false --out "$apk" "$work/aligned.apk"
@@ -132,6 +179,7 @@ PRESET
 case "${1:-}" in
   check) check ;;
   build) [ $# = 2 ] || die "usage: tools/android.sh build <new folder>"; build "$2" ;;
+  bundle) [ $# = 2 ] || [ $# = 3 ] || die "usage: tools/android.sh bundle <new folder> [code]"; code=${3:-$code}; bundle "$2" ;;
   verify) [ $# = 2 ] && [ -f "$2" ] || die "usage: tools/android.sh verify <apk>"; verify "$2" ;;
-  *) die "usage: tools/android.sh check | build <new folder> | verify <apk>" ;;
+  *) die "usage: tools/android.sh check | build <new folder> | bundle <new folder> [code] | verify <apk>" ;;
 esac

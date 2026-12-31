@@ -91,6 +91,7 @@ check "stage: GameMind by default (checkout only: a stage has no stage.py)" '[ !
 check "lanes: both scripts parse" 'bash -n tools/dtp.sh && bash -n tools/ios.sh && bash -n tools/linux.sh && bash -n tools/android.sh'
 check "dtp: the signed sums list the Linux archives" 'grep -q "shasum -a 256 \*.zip \*-setup.exe \*.tar.gz \$apk > SHA256SUMS.txt" tools/dtp.sh'
 check "dtp: GameMind's Android app is built, checked for its key first, and only for GameMind" 'grep -Fqx "[ -n \"\$overlay\" ] || tools/android.sh check" tools/dtp.sh && grep -B1 "tools/android.sh\" build" tools/dtp.sh | grep -Fq "if [ -z \"\$overlay\" ]"'
+check "play: the bundle is signed with the pinned key, and its build installs no SDK packages by itself" 'grep -Fq "= \$CERTIFICATE ] || die \"not signed" tools/android.sh && grep -Fq "android.builder.sdkDownload=false" tools/play.py'
 check "android: the certificate is pinned and the key stays outside the repository" 'grep -Eqx "CERTIFICATE=[0-9a-f]{64}" tools/android.sh && ! git ls-files 2>/dev/null | grep -q "\.keystore"'
 check "dtp: release.json lists every download" 'grep -q "for f in sorted(dl.glob(\"\*\")) if f.name != \"release.json\"" tools/dtp.sh'
 check "dtp: runs these lane checks and the updater tests" 'grep -qx "tests/lane.sh" tools/dtp.sh && grep -q "tests/update.gd" tools/dtp.sh'

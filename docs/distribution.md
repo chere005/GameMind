@@ -72,16 +72,9 @@ Exports need Godot's export templates for the editor's exact version (Web, macOS
 
 `python3 -IB tools/play.py --version 1.0.0 --code 1 --plan` previews a separate Android version. Increment the version code on each upload. Confirm the package name before first use. Only record `google-play/android/X.Y.Z` in private history after publication. Staging, testing and uploading never tag a release.
 
-To prepare an **unsigned** Android App Bundle, use the matching Godot 4.6 stable `android_source.zip`, JDK 17, Android SDK 36 and the Android export templates. Set the Android and Java SDK paths for the editor. Pick a new directory outside the checkout on the build volume.
+`tools/android.sh bundle <new folder> [code]` builds the Android App Bundle, signs it with GameMind's Android key and checks the signature. The version code defaults to the download's (2.0.0 is 20000). It needs Godot 4.8's Android source template, JDK 17 and an Android SDK with platform 36, build tools 36.0.0 and NDK 27.1.12297006, in `~/Library/Android/sdk` or `$GAMEMIND_PLAY_SDK`. The disposable project uses Android API 36 and disables backups and Internet access. `tools/play.py --stage` makes that project alone; test it with `python3 -IB tests/play-version.py "$TEMPLATE"`.
 
-```sh
-python3 -IB tests/play-version.py "$TEMPLATE"
-python3 -IB tools/play.py --version 1.0.0 --code 1 --stage "$STAGE" --template "$TEMPLATE"
-godot --headless --path "$STAGE" --import
-godot --headless --path "$STAGE" --export-release Android "$STAGE/../GameMind-1.0.0-1.aab"
-```
-
-The disposable project uses Android API 36 and disables backups and Internet access. Run bundletool validation, inspect the final manifest and check 16 KB page support before device testing. Keep upload signing separate from desktop updates. The staging script has no signing or upload step.
+Give Play App Signing the same key as the download's, before the first release: only then can the website's app and the Play app update each other. Before uploading, run `bundletool validate`, and check with `zipalign -c -P 16 4` that the APKs `bundletool build-apks` makes from it support 16 KB pages. An old bundletool aligns them to 4 KB whatever the bundle asks for; 1.18.1 is right. Nothing here uploads.
 
 ## Runtime source notices
 

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Plan or stage an unsigned Google Play AAB without changing any website presets.
 
-Supply an unmodified Godot 4.6 stable Android source template and a new stage
-outside the checkout. Use JDK 17, Android SDK 36 and Godot 4.6 to export
-the staged Android preset as a release bundle. No credentials or uploads.
+Supply an unmodified Godot 4.8 stable Android source template and a new stage
+outside the checkout. tools/android.sh bundle does the rest: it exports the stage
+as a release bundle, signs and checks it. No credentials or uploads here.
 """
 import argparse
 from pathlib import Path
@@ -84,23 +84,18 @@ def stage(dest, template, version, code):
     android = dest / "android"
     android.mkdir()
     (android / ".gdignore").touch()
-    (android / ".build_version").write_text("4.6.stable\n", encoding="utf-8")
+    (android / ".build_version").write_text("4.8.stable\n", encoding="utf-8")
     build = android / "build"
     with zipfile.ZipFile(template) as archive:
         archive.extractall(build)
     (build / "gradlew").chmod(0o755)
-    # Godot 4.6 defaults to API 35. This affects only the disposable Android build.
+    # The installed tools. The NDK only strips libraries here, and Godot ships them stripped.
     config = build / "config.gradle"
-    for before, after in [
-        ("androidGradlePlugin: '8.6.1'", "androidGradlePlugin: '8.12.0'"),
-        ("compileSdk         : 35", "compileSdk         : 36"),
-        ("targetSdk          : 35", "targetSdk          : 36"),
-        ("buildTools         : '35.0.1'", "buildTools         : '36.0.0'"),
-        ("ndkVersion         : '28.1.13356709'", "ndkVersion         : '27.1.12297006'"),
-    ]:
-        replace_one(config, before, after)
-    wrapper = build / "gradle/wrapper/gradle-wrapper.properties"
-    replace_one(wrapper, "gradle-8.11.1-bin.zip", "gradle-8.13-bin.zip")
+    replace_one(config, "buildTools         : '36.1.0'", "buildTools         : '36.0.0'")
+    replace_one(config, "ndkVersion         : '29.0.14206865'", "ndkVersion         : '27.1.12297006'")
+    # Never let the build install SDK packages by itself: their licences are Sean's to accept.
+    with (build / "gradle.properties").open("a", encoding="utf-8") as stream:
+        stream.write("\nandroid.builder.sdkDownload=false\n")
 
 
 def main():
