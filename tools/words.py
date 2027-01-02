@@ -2,7 +2,8 @@
 """Builds data/words.txt: every word GameMind accepts.
 
 Input: Hunspell en_US folder (.dic + .aff). Suffixes expand everywhere, prefixes on bare stems only; keeps a-z, 4-15
-letters. "!"-flagged (offensive) words are always dropped, so no slur is typeable.
+letters. "!"-flagged (offensive) words are always dropped, and so are the slurs the dictionary does not flag (SLURS,
+kept as fingerprints: the public tree spells none out), so no slur is typeable.
 
 The words an edition adds back, and the words GameMind leaves out, are not in this repo: --blocklist reads them from a
 file (an edition overlay's), with two sections of space-separated stems, each taken with its common forms:
@@ -16,6 +17,7 @@ it plus the extra words (WORD_GUESS: five letters).
 Usage (repo root): python3 tools/words.py <dictionary folder> [--blocklist FILE --extra-out FILE] [--lists FILE ...]
 """
 import argparse
+import hashlib
 import re
 from pathlib import Path
 
@@ -36,6 +38,20 @@ def read_blocklist(path):
         else:
             sections[current] += line.split()
     return sections
+
+
+# Slurs without a "!" flag: fingerprint(word) of every form. Add one: python3 -c "import words; print(words.fingerprint('word'))".
+SLURS = set("""
+    044eb98b1876 0ce875d62007 17bde8b40646 1e02eec4f109 268651b3ece9 27a62b68179c 3772b731871d 3ff994714803
+    448b303c89be 56d9e1f65737 58e92fa13a0d 63bd9333b1a0 693ee9961bef 701033ae2641 75255a43c436 7e176c4f2315
+    82159dd02870 83bd72f7a1be 8f5083e3e5c7 9059c1e10857 98b52c4b6b7d a40ccba874d2 ad6cacf3af98 bb87adf8aa78
+    be00f1af522e c1b4ed05397d c3de533e9b7f c70e3e7c47f0 cc02032349c8 ce20df725915 d873147a3546 eda887476f1d
+    eea2991640d1 eef3bd091670
+""".split())
+
+
+def fingerprint(word):
+    return hashlib.sha256(word.encode()).hexdigest()[:12]
 
 
 SUFFIXES = ["", "s", "es", "ed", "d", "ing", "er", "ers", "y", "ly", "ies", "ier", "iest", "ness"]
@@ -107,7 +123,7 @@ def main():
     swearing = set()
     for s in lists["swearing"]:
         swearing |= forms(s)
-    dropped = offensive - swearing
+    dropped = (offensive - swearing) | {w for w in words if fingerprint(w) in SLURS}
     words -= dropped
     left_out = set()
     for s in lists["tame_blocked"] + lists["swearing"]:

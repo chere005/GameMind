@@ -15907,9 +15907,6 @@ daftly
 daftness
 dagger
 daggers
-dago
-dagoes
-dagos
 dags
 daguerreotype
 daguerreotyped
@@ -16061,8 +16058,6 @@ darkening
 darkens
 darker
 darkest
-darkie
-darkies
 darkly
 darkness
 darkroom
@@ -23180,14 +23175,6 @@ faff
 faffed
 faffing
 faffs
-fagged
-fagging
-faggot
-faggots
-fagot
-fagoting
-fagots
-fags
 faience
 fail
 failed
@@ -27675,8 +27662,6 @@ golfers
 golfing
 golfs
 gollies
-golliwog
-golliwogs
 golly
 gonadal
 gondola
@@ -27731,8 +27716,6 @@ googling
 googly
 gooier
 gooiest
-gook
-gooks
 goon
 goons
 goop
@@ -30670,10 +30653,8 @@ honk
 honked
 honker
 honkers
-honkies
 honking
 honks
-honky
 honor
 honorable
 honorableness
@@ -35310,8 +35291,6 @@ kidskin
 kielbasa
 kielbasas
 kielbasi
-kike
-kikes
 killdeer
 killdeers
 killings
@@ -48721,8 +48700,6 @@ poodles
 pooed
 poof
 poofs
-poofter
-poofters
 pooh
 poohed
 poohing
@@ -52758,8 +52735,6 @@ redraws
 redress
 redrew
 reds
-redskin
-redskins
 reduce
 reduced
 reducer
@@ -57813,7 +57788,6 @@ sheds
 sheen
 sheenier
 sheeniest
-sheeny
 sheep
 sheepdog
 sheepdogs
@@ -60797,7 +60771,6 @@ sphincter
 sphincters
 sphinx
 sphinxes
-spic
 spice
 spiced
 spices
@@ -60806,7 +60779,6 @@ spiciest
 spicily
 spiciness
 spicing
-spics
 spicule
 spicules
 spicy
@@ -61338,14 +61310,12 @@ squatter
 squatters
 squattest
 squatting
-squaw
 squawk
 squawked
 squawker
 squawkers
 squawking
 squawks
-squaws
 squeak
 squeaked
 squeaker
@@ -71924,8 +71894,6 @@ westernmost
 westerns
 westward
 westwards
-wetback
-wetbacks
 wetland
 wetlands
 wetly
@@ -72707,7 +72675,6 @@ woefullest
 woefully
 woefulness
 woes
-wogs
 woke
 woken
 woks
@@ -73314,7 +73281,6 @@ yesteryear
 yeti
 yetis
 yews
-yids
 yield
 yielded
 yielding

@@ -127,6 +127,15 @@ class Editions(unittest.TestCase):
         self.assertTrue(clues and not [c for c in clues if c.split(" ", 1)[1].startswith("!")])
         self.assertIn('TONE := "tame"', (src / "core/edition.gd").read_text(encoding="utf-8"))
 
+    def test_dictionary_has_no_slurs(self):
+        words_spec = importlib.util.spec_from_file_location("words", src / "tools/words.py")
+        words = importlib.util.module_from_spec(words_spec)
+        words_spec.loader.exec_module(words)
+        listed = (src / "data/words.txt").read_text(encoding="utf-8").split()
+        self.assertGreater(len(listed), 50000)
+        self.assertEqual(len(words.SLURS), 34)
+        self.assertEqual([w for w in listed if words.fingerprint(w) in words.SLURS], [])
+
     def test_ios_icon_has_no_alpha(self):
         colour, chunks = png_header(src / "export/icons/ios.png")
         self.assertEqual(colour, 2, "colour type %d: App Store Connect wants RGB" % colour)
